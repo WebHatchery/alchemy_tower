@@ -26,6 +26,10 @@ pub struct Game {
 }
 
 impl Game {
+    pub fn analytics_playing(&self) -> bool {
+        matches!(self.state, Some(GameState::Gameplay(_)))
+    }
+
     pub async fn new() -> Self {
         game_bootstrap::load_game().await
     }

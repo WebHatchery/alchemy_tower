@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "endpoint": "https://webhatchery.au/game_analytics/api/v1/events",
+  "game": "alchemy_tower",
+  "write_key": "hs-12fe11445f8249f95d0d0be81d3b8666442bb16cd6355222"
+}
