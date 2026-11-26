@@ -61,6 +61,23 @@ fn validate_item_sources(data: &GameData) -> Result<(), String> {
             ));
         }
     }
+    let available_catalyst_tags: HashSet<_> = data
+        .items
+        .iter()
+        .filter(|item| sources.contains(item.id.as_str()))
+        .flat_map(|item| item.catalyst_tags.iter().map(String::as_str))
+        .collect();
+    for recipe in &data.recipes {
+        for morph in &recipe.morph_targets {
+            let tag = morph.catalyst_tag.as_str();
+            if !tag.is_empty() && !available_catalyst_tags.contains(tag) {
+                return Err(format!(
+                    "recipe {} has no source for morph catalyst {tag}",
+                    recipe.id
+                ));
+            }
+        }
+    }
     for item in &data.items {
         if item.category == ItemCategory::Ingredient && !inputs.contains(item.id.as_str()) {
             return Err(format!("ingredient {} has no authored use", item.id));

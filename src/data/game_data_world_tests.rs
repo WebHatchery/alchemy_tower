@@ -1,10 +1,6 @@
 //! Whether the authored world can actually be walked: that everything the
 //! player must reach can be stood next to, and that the townsfolk are somewhere
 //! findable at every hour rather than frozen on one mark.
-//!
-//! Split out of `game_data_reference_tests.rs` at 731 lines. That file asks
-//! whether the content's references resolve; this one asks whether the content
-//! is where it says it is.
 
 #[cfg(test)]
 mod tests {

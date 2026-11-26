@@ -14,8 +14,6 @@ mod game_data_progression_tests;
 #[cfg(test)]
 mod game_data_rapport_tests;
 #[cfg(test)]
-mod game_data_reference_tests;
-#[cfg(test)]
 mod game_data_schema_tests;
 mod game_data_validation;
 #[cfg(test)]

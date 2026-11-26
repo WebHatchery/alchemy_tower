@@ -1,14 +1,12 @@
-use crate::content::ui_copy;
+//! Resolves gameplay labels and the bottle-quality ordering.
+
+use crate::content::{ui_copy, QUALITY_BAND_KEYS};
 
 pub(super) fn quality_band_rank(band: &str) -> u8 {
-    match band {
-        value if value == ui_copy("quality_band_crude") => 0,
-        value if value == ui_copy("quality_band_serviceable") => 1,
-        value if value == ui_copy("quality_band_fine") => 2,
-        value if value == ui_copy("quality_band_excellent") => 3,
-        value if value == ui_copy("quality_band_masterwork") => 4,
-        _ => 0,
-    }
+    QUALITY_BAND_KEYS
+        .iter()
+        .position(|key| band == ui_copy(key))
+        .unwrap_or_default() as u8
 }
 
 pub(super) fn planter_stage_label(growth_days: u32, total_days: u32) -> &'static str {
