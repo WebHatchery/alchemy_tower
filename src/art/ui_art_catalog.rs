@@ -1,3 +1,5 @@
+//! Loads UI asset keys and validates the toast fallback binding.
+
 use std::sync::OnceLock;
 
 use serde::Deserialize;
@@ -37,13 +39,25 @@ pub(super) struct UiIconAssetDefinition {
 pub(super) fn ui_art_catalog() -> &'static UiArtCatalog {
     static CATALOG: OnceLock<UiArtCatalog> = OnceLock::new();
     CATALOG.get_or_init(|| {
-        macroquad_toolkit::data_loader::load_embedded_json_labeled(
-            "ui_art.json",
-            macroquad_toolkit::include_json_str!("../../assets/data/ui_art.json"),
-        )
-        .unwrap_or_else(|error| panic!("embedded ui_art.json should be valid: {error}"))
+        load_ui_art_catalog()
+            .unwrap_or_else(|error| panic!("embedded ui_art.json should be valid: {error}"))
     })
 }
 
-#[cfg(test)]
-mod tests;
+pub(super) fn load_ui_art_catalog() -> Result<UiArtCatalog, String> {
+    let catalog: UiArtCatalog = macroquad_toolkit::data_loader::load_embedded_json_labeled(
+        "ui_art.json",
+        macroquad_toolkit::include_json_str!("../../assets/data/ui_art.json"),
+    )?;
+    if !catalog
+        .toast_icons
+        .iter()
+        .any(|icon| icon.key == catalog.default_toast_icon)
+    {
+        return Err(format!(
+            "unknown default toast icon {}",
+            catalog.default_toast_icon
+        ));
+    }
+    Ok(catalog)
+}

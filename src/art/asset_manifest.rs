@@ -1,3 +1,5 @@
+//! Builds texture mappings from world content and authored UI asset keys.
+
 use std::collections::HashMap;
 
 use super::asset_keys::{
@@ -177,5 +179,6 @@ fn push_texture_config_with_filter(
     });
 }
 
-#[cfg(test)]
-mod tests;
+#[path = "texture_checks.rs"]
+mod texture_checks;
+pub(crate) use texture_checks::validate_texture_files;

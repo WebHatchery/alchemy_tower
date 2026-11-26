@@ -42,9 +42,16 @@ pub fn validate_content_replacement(label: &str, json: &str) -> Result<(), Strin
 }
 
 fn validate_loaded_content(authored: &data::GameData) -> Result<(), String> {
+    art::validate_embedded_catalog()?;
     data::validate_authored_references(authored)?;
     state::validate_world_placement(authored)?;
     alchemy::validate_recipe_sequences(authored)?;
     alchemy::validate_salvage_outputs(authored)?;
     content::validate_embedded(authored)
+}
+
+/// Check the runtime texture manifest against files under the game root.
+pub fn validate_texture_files(root: &std::path::Path) -> Result<(), String> {
+    art::validate_embedded_catalog()?;
+    art::validate_texture_files(&data::load_embedded()?, root)
 }
