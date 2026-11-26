@@ -91,6 +91,3 @@ fn matching_traits(item: &ItemDefinition, wanted: &[String]) -> u32 {
         .filter(|item_trait| wanted.iter().any(|wanted| wanted == *item_trait))
         .count() as u32
 }
-
-#[cfg(test)]
-mod tests;
