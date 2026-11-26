@@ -1,0 +1,125 @@
+//! Checks recipe selection, gathering routes, and item sources after loading.
+
+use std::collections::{HashMap, HashSet};
+
+use super::GameData;
+
+pub(crate) fn validate_authored_references(data: &GameData) -> Result<(), String> {
+    validate_recipe_signatures(data)?;
+    validate_gathering_routes(data)?;
+    validate_item_sources(data)
+}
+
+/// Check that requested items have a source and that every other item has
+/// a source or an authored use as an input.
+fn validate_item_sources(data: &GameData) -> Result<(), String> {
+    let mut sources = HashSet::from(crate::alchemy::SALVAGE_OUTPUT_ITEM_IDS);
+    let mut inputs = HashSet::new();
+    for area in &data.areas {
+        sources.extend(area.gather_nodes.iter().map(|node| node.item_id.as_str()));
+    }
+    for station in &data.stations {
+        sources.extend(station.stock.iter().map(|stock| stock.item_id.as_str()));
+        sources.insert(station.habitat_output_item_id.as_str());
+        inputs.extend(station.planter_seed_ids.iter().map(String::as_str));
+    }
+    for recipe in &data.recipes {
+        sources.extend([
+            recipe.output_item_id.as_str(),
+            recipe.unstable_output_item_id.as_str(),
+        ]);
+        sources.extend(
+            recipe
+                .morph_targets
+                .iter()
+                .map(|target| target.output_item_id.as_str()),
+        );
+        inputs.extend(
+            recipe
+                .ingredients
+                .iter()
+                .map(|ingredient| ingredient.item_id.as_str()),
+        );
+    }
+    for recipe in &data.rune_recipes {
+        sources.insert(recipe.output_item_id.as_str());
+        inputs.extend([recipe.input_item_id.as_str(), recipe.rune_item_id.as_str()]);
+    }
+    for npc in &data.npcs {
+        sources.extend([
+            npc.friendship_reward_item_id.as_str(),
+            npc.trusted_reward_item_id.as_str(),
+        ]);
+    }
+    for quest in &data.quests {
+        if !quest.required_item_id.is_empty() && !sources.contains(quest.required_item_id.as_str())
+        {
+            return Err(format!(
+                "quest {} requests item {} with no source",
+                quest.id, quest.required_item_id
+            ));
+        }
+    }
+    for item in &data.items {
+        if !sources.contains(item.id.as_str()) && !inputs.contains(item.id.as_str()) {
+            return Err(format!("item {} has no source or use as an input", item.id));
+        }
+    }
+    Ok(())
+}
+
+fn validate_recipe_signatures(data: &GameData) -> Result<(), String> {
+    let mut seen = HashMap::new();
+    for recipe in &data.recipes {
+        let mut ingredients: Vec<_> = recipe
+            .ingredients
+            .iter()
+            .map(|ingredient| (ingredient.item_id.as_str(), ingredient.amount))
+            .collect();
+        ingredients.sort_unstable();
+        let signature = (recipe.station_id.as_str(), ingredients);
+        if let Some(existing) = seen.insert(signature, recipe.id.as_str()) {
+            return Err(format!(
+                "{existing} and {} share an ingredient set at station {}",
+                recipe.id, recipe.station_id
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn validate_gathering_routes(data: &GameData) -> Result<(), String> {
+    let mut populated = HashSet::new();
+    for area in &data.areas {
+        for node in &area.gather_nodes {
+            // The journal records the node's route as its source.
+            let route = data.route(&node.route_id).ok_or_else(|| {
+                format!("gather node {} in {} has no valid route", node.id, area.id)
+            })?;
+            if route.area_id != area.id {
+                return Err(format!(
+                    "gather node {} in {} uses route {} in {}",
+                    node.id, area.id, route.id, route.area_id
+                ));
+            }
+            if node.seasons.is_empty() && node.weathers.is_empty() && node.time_windows.is_empty() {
+                return Err(format!(
+                    "gather node {} has no availability condition",
+                    node.id
+                ));
+            }
+            populated.insert(route.id.as_str());
+        }
+    }
+    if let Some(route) = data
+        .gathering_routes
+        .iter()
+        .find(|route| !populated.contains(route.id.as_str()))
+    {
+        return Err(format!(
+            "gathering route {} in {} has no nodes",
+            route.id, route.area_id
+        ));
+    }
+    Ok(())
+}

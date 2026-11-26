@@ -1,5 +1,6 @@
 //! Data definitions and embedded content loading.
 
+mod authored_checks;
 mod game_data;
 #[cfg(test)]
 mod game_data_apply_target_tests;
@@ -24,6 +25,7 @@ mod player_gender;
 mod save_models;
 mod schema;
 
+pub(crate) use authored_checks::validate_authored_references;
 pub(crate) use game_data::GameData;
 pub(crate) use game_data::GameDataParts;
 pub(crate) use loader::load_embedded;

@@ -10,7 +10,6 @@ mod volatility;
 
 pub(crate) use brewing::{resolve_brew, BrewResolution};
 pub(crate) use fallback::validate_salvage_outputs;
-#[cfg(test)]
 pub(crate) use fallback::SALVAGE_OUTPUT_ITEM_IDS;
 pub(crate) use matching::match_recipe;
 pub(crate) use matching::validate_recipe_sequences;
