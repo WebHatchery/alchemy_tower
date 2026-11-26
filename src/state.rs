@@ -4,6 +4,7 @@ mod gameplay;
 mod menu;
 mod pause;
 
+pub(crate) use gameplay::gameplay_world_checks::validate_world_placement;
 pub(crate) use gameplay::GameplayState;
 pub(crate) use menu::MenuState;
 pub(crate) use pause::PauseState;

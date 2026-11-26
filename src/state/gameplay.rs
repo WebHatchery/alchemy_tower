@@ -344,6 +344,8 @@ mod gameplay_vitality;
 mod gameplay_warps;
 #[path = "gameplay_world.rs"]
 mod gameplay_world;
+#[path = "gameplay_world_checks.rs"]
+pub(crate) mod gameplay_world_checks;
 #[path = "gameplay_world_labels.rs"]
 mod gameplay_world_labels;
 #[path = "gameplay_world_prompt.rs"]
