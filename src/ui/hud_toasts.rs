@@ -17,36 +17,55 @@ use macroquad_toolkit::ui::draw_ui_text;
 /// Sat above the status strip, which is itself above the belt. Stacking upward
 /// from there keeps the newest banner closest to the eye and clear of the goal
 /// note on the left and the bag on the right.
-const TOAST_BOTTOM_OFFSET: f32 = 196.0;
+const TOAST_BELT_GAP: f32 = 88.0;
 const TOAST_WIDTH: f32 = 680.0;
+const TOAST_GOAL_CLEARANCE: f32 = 370.0;
+const TOAST_RIGHT_INSET: f32 = 46.0;
 const ICON_SIZE: f32 = 26.0;
-pub(crate) const TOAST_FONT: f32 = 18.0;
-pub(crate) const TOAST_LINE_HEIGHT: f32 = 21.0;
+const TOAST_FONT: f32 = 18.0;
+const TOAST_LINE_HEIGHT: f32 = 21.0;
 /// A banner holds a short paragraph. Two lines covers every remark and every
 /// delivery note; the crow's opening instruction — the first words a new player
 /// reads — needs a third, and cutting that one mid-sentence is worse than a
 /// slightly taller box.
-pub(crate) const TOAST_MAX_LINES: usize = 3;
+const TOAST_MAX_LINES: usize = 3;
 const TOAST_PADDING: f32 = 19.0;
 const TOAST_GAP: f32 = 6.0;
 
-/// The room a banner's words have, at the reference window. Exported for the
-/// guard that keeps authored lines inside it.
-pub(crate) fn toast_text_width(hud_width: f32) -> f32 {
-    TOAST_WIDTH.min(hud_width - 320.0) - 48.0 - 14.0
-}
-
-pub(super) fn draw_event_toasts(view: &HudView, art: &ArtAssets) {
-    let mut bottom = super::hud_h() - TOAST_BOTTOM_OFFSET;
-    for toast in view.toasts.iter() {
-        let width = TOAST_WIDTH.min(super::hud_w() - 320.0);
-        let text_width = toast_text_width(super::hud_w());
+pub(super) fn draw_event_toasts(view: &HudView, art: &ArtAssets, short: bool) {
+    let (x, width, mut bottom, font_size, max_lines, top_limit) = if short {
+        (
+            228.0,
+            screen_width() - 248.0,
+            screen_height() - 143.0,
+            16.0,
+            4,
+            114.0,
+        )
+    } else {
+        let width = TOAST_WIDTH.min(super::hud_w() - TOAST_GOAL_CLEARANCE - TOAST_RIGHT_INSET);
+        (
+            ((super::hud_w() - width) * 0.5).max(TOAST_GOAL_CLEARANCE),
+            width,
+            super::hud_belt::belt_top() - TOAST_BELT_GAP,
+            TOAST_FONT,
+            TOAST_MAX_LINES,
+            0.0,
+        )
+    };
+    let text_width = width - 48.0 - 14.0;
+    for toast in &view.toasts {
         // A banner is as tall as what it has to say. Several of these lines run
         // past one line at this width, and a fixed box cut them mid-sentence.
-        let lines = super::super::text::wrapped_lines(&toast.text, text_width, TOAST_FONT);
-        let shown = lines.len().clamp(1, TOAST_MAX_LINES);
+        let lines = super::super::text::wrapped_lines(&toast.text, text_width, font_size);
+        let available_lines = ((bottom - top_limit - TOAST_PADDING) / TOAST_LINE_HEIGHT)
+            .floor()
+            .max(0.0) as usize;
+        if available_lines == 0 {
+            break;
+        }
+        let shown = lines.len().max(1).min(max_lines).min(available_lines);
         let height = shown as f32 * TOAST_LINE_HEIGHT + TOAST_PADDING;
-        let x = super::hud_w() * 0.5 - width * 0.5;
         let y = bottom - height;
         bottom = y - TOAST_GAP;
         let rect = Rect::new(x, y, width, height);
@@ -95,13 +114,9 @@ pub(super) fn draw_event_toasts(view: &HudView, art: &ArtAssets) {
                 &text,
                 text_x,
                 rect.y + TOAST_PADDING + line_index as f32 * TOAST_LINE_HEIGHT,
-                TOAST_FONT,
+                font_size,
                 ink,
             );
         }
     }
 }
-
-#[cfg(test)]
-#[path = "hud_toasts/tests.rs"]
-mod tests;

@@ -2,7 +2,7 @@ use super::GameplayState;
 use crate::audio::AudioAssets;
 use crate::data::GameData;
 use crate::input::{
-    interact_pressed, left_mouse_down, left_mouse_pressed, mouse_position_point,
+    interact_pressed, left_mouse_down, left_mouse_released, mouse_position_point,
     movement_direction, rect_contains_point,
 };
 
@@ -88,8 +88,10 @@ impl GameplayState {
     }
 
     fn interaction_requested(&self, area: &crate::data::AreaDefinition, data: &GameData) -> bool {
+        // The release opens the next screen. It cannot also hit that screen's
+        // confirm control if the two targets share the same space.
         interact_pressed()
-            || (left_mouse_pressed()
+            || (left_mouse_released()
                 && self.world_prompt_view(area, data).is_some_and(|prompt| {
                     rect_contains_point(
                         crate::ui::interaction_prompt_rect(&prompt.text),

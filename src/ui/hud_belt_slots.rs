@@ -11,7 +11,7 @@ mod hud_belt_slot_art;
 
 pub(super) fn draw_hotbar_slot(rect: Rect, slot: &HudPotionSlot, art: &ArtAssets, index: usize) {
     draw_empty_hotbar_slot(rect, index);
-    if !slot.key_label.is_empty() {
+    if rect.w >= 58.0 && !slot.key_label.is_empty() {
         draw_keycap(
             Rect::new(rect.x + 5.0, rect.y + 5.0, 20.0, 18.0),
             slot.key_label,
@@ -19,14 +19,15 @@ pub(super) fn draw_hotbar_slot(rect: Rect, slot: &HudPotionSlot, art: &ArtAssets
         );
     }
     if let Some(icon_id) = &slot.icon_id {
-        hud_belt_slot_art::draw_glass_potion_bottle(rect, slot_glow(index), 0.28);
         if let Some(texture) = art.item_icon(icon_id) {
             draw_texture_centered(
                 texture,
                 vec2(rect.x + rect.w * 0.5, rect.y + rect.h * 0.55),
-                vec2(46.0, 46.0),
+                Vec2::splat(rect.w - 12.0),
                 WHITE,
             );
+        } else {
+            hud_belt_slot_art::draw_glass_potion_bottle(rect, slot_glow(index), 0.75);
         }
         hud_belt_slot_art::draw_slot_sparkle(rect, slot_glow(index), 0.42);
         draw_ui_text(

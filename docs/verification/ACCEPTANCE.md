@@ -10,9 +10,8 @@ Reviewed 2026-09-21 after the responsive overlay and brewing-preview pass.
   controls.
 - `ui_*` overlay samples: 1280x720 design-size reference captures.
 - `ui_gameplay_wide.png`: 1920x1080 wide capture.
-- `ui_gameplay_stress.png`: 640x360 stress capture. This remains a known
-  limitation: the design-sized HUD intentionally overlaps at this viewport
-  until a dedicated stress-size reflow is implemented.
+- `ui_gameplay_stress.png` and `ui_toasts_stress.png` show the compact exploration
+  HUD and event feedback at 640x360.
 
 ## Interaction coverage
 
@@ -42,6 +41,26 @@ inventory below was checked through Pause → Save in browser storage.
    balance was 5 with one Whisper Moss.
 3. Reopen Browse shop, tap the Sell tab → Sell → Close. The saved balance
    was 9 with an empty bag.
+
+Holding ACT for 180 ms then releasing at the same coordinates reproduced
+an accidental Sunleaf purchase before the fix. After the change, releasing
+opened the shop and Close left the original 12 coins and empty inventory
+intact. Repeating the held press followed by a separate Buy tap bought
+exactly one Sunleaf.
+
+## Exploration HUD
+
+The native gameplay and event-toast captures were checked at 640x360,
+960x540, and 1280x720. At 640x360, the clock clears Pause, the goal clears
+Bag and Journal, and the potion controls clear ACT.
+
+In Chromium at 640x360, a save at the apothecary with 19 vitality and eight
+potions showed the vitality warning. Two taps in the rightmost potion slot
+drank Soothing Tonic and then Field Poultice as the belt shrank. Pause → Save
+confirmed that both potions were gone and vitality increased. Bag and
+Journal opened and closed, ACT opened the shop for a purchase, and holding
+Right moved the player. After resizing to 960x540, tapping the sixth slot
+drank Healing Draught and Pause → Save confirmed that it was spent.
 
 ## Pause and save recovery
 

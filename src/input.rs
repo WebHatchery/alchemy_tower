@@ -109,10 +109,6 @@ pub(crate) fn load_pressed() -> bool {
     pressed_label(&input_bindings().global.load)
 }
 
-pub(crate) fn left_mouse_pressed() -> bool {
-    is_mouse_button_pressed(MouseButton::Left)
-}
-
 /// Discrete UI actions commit when the pointer is released on the control.
 /// `Pointer` keeps mouse and touch gestures on the same release-based path.
 pub(crate) fn left_mouse_released() -> bool {

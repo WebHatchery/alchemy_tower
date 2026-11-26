@@ -60,10 +60,9 @@ showing those toolkit fields alone would create ineffective controls.
 ## UI screen briefs and support contract
 
 The normal design canvas is 1280x720. The supported responsive range is 960x540
-and larger in landscape; 1920x1080 is a wide-layout check. 640x360 landscape
-and 360x640 portrait remain stress cases until the responsive overlay pass
-provides a readable stacked layout, so those sizes are expected to letterbox
-and are not claimed as supported gameplay canvases.
+and larger in landscape. 1920x1080 is a wide-layout check. 640x360 landscape
+has a dedicated exploration HUD and shop layout. Other overlays and 360x640
+portrait still use the scaled layout where applicable.
 
 Exploration: the current decision is “what should I do next in this place?”
 The dominant focus is the valley and the nearby target. The primary action is
@@ -72,6 +71,9 @@ near the edges without competing with the world. Bag, Journal, and PAUSE are
 separate visible touch controls. Area names appear briefly on arrival rather
 than as a permanent title. Empty potion slots collapse to one discoverable
 slot, while active potions remain available from the belt.
+In short landscape the HUD places vitality, day and time, and Pause in a
+single row. The goal and urgent warnings sit below it. Movement, Bag, and
+Journal stay on the left. The potion belt sits above ACT on the right.
 
 Brewing: the current decision is “what will this setup consume and produce?”
 The dominant focus is the selected materials, slots, and predicted outcome.

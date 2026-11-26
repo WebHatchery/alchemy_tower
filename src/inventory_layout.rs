@@ -63,7 +63,3 @@ pub(crate) fn inventory_use_rect() -> Rect {
         30.0,
     )
 }
-
-pub(crate) fn inventory_hud_rect() -> Rect {
-    Rect::new(crate::ui_scale::ui_w() - 104.0, 214.0, 84.0, 78.0)
-}

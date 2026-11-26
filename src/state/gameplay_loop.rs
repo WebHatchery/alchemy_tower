@@ -3,8 +3,8 @@ use super::GameplayState;
 use crate::audio::AudioAssets;
 use crate::data::GameData;
 use crate::input::{
-    cancel_pressed, hud_mouse_position_point, journal_pressed, left_mouse_released,
-    mouse_position_point, rect_contains_point, sort_pressed,
+    cancel_pressed, journal_pressed, left_mouse_released, mouse_position_point,
+    rect_contains_point, sort_pressed,
 };
 use crate::state::StateTransition;
 use macroquad::prelude::get_frame_time;
@@ -84,24 +84,15 @@ impl GameplayState {
             self.ui.inventory_index = 0;
             return None;
         }
-        if left_mouse_released()
-            && rect_contains_point(
-                crate::inventory_layout::inventory_hud_rect(),
-                hud_mouse_position_point(),
-            )
-        {
-            self.set_overlay(OverlayScreen::Inventory);
-            self.ui.inventory_index = 0;
-            return None;
-        }
         if sort_pressed() {
             self.cycle_inventory_sort_mode();
         }
         if self.runtime.gather_pause_seconds <= 0.0 {
             self.update_movement(data, frame_time);
             self.update_footstep_audio(data, audio, frame_time);
-            self.handle_potion_inputs(data);
-            self.handle_interactions(data, audio);
+            if !self.handle_potion_inputs(data) {
+                self.handle_interactions(data, audio);
+            }
         }
         None
     }

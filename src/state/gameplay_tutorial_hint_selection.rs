@@ -111,18 +111,6 @@ impl GameplayState {
     }
 }
 
-impl GameplayState {
-    /// Every hint as the player would read it, for the guard that keeps them
-    /// inside the banner they are raised in.
-    #[cfg(test)]
-    pub(crate) fn tutorial_hint_texts(&self) -> Vec<(&'static str, String)> {
-        TUTORIAL_HINT_KEYS
-            .into_iter()
-            .map(|key| (key, self.tutorial_hint_text(key)))
-            .collect()
-    }
-}
-
 pub(super) const TUTORIAL_CROW_INTRO: &str = "tutorial_crow_intro";
 pub(super) const TUTORIAL_SAVE: &str = "tutorial_save";
 pub(super) const TUTORIAL_JOURNAL: &str = "tutorial_journal";

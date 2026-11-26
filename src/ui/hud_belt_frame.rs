@@ -1,5 +1,4 @@
 use super::hud_primitives::*;
-use super::HOTBAR_SLOT_COUNT;
 use macroquad::prelude::*;
 
 pub(super) fn draw_belt_backplate(rect: Rect) {
@@ -14,7 +13,7 @@ pub(super) fn draw_belt_backplate(rect: Rect) {
     draw_panel_texture(back, 13.0, Color::from_rgba(112, 78, 43, 138), 0.72);
 }
 
-pub(super) fn draw_belt_hardware(rect: Rect, slot_size: f32, gap: f32) {
+pub(super) fn draw_belt_hardware(rect: Rect, slot_count: usize, slot_size: f32, gap: f32) {
     let rail = Rect::new(rect.x + 26.0, rect.y + 10.0, rect.w - 52.0, rect.h - 25.0);
     draw_beveled_rect(rail, 10.0, Color::from_rgba(24, 19, 16, 92));
     draw_beveled_rect_lines(rail, 10.0, 0.9, Color::from_rgba(238, 196, 119, 76));
@@ -60,7 +59,7 @@ pub(super) fn draw_belt_hardware(rect: Rect, slot_size: f32, gap: f32) {
         draw_small_diamond(center, Color::from_rgba(85, 222, 207, 146));
     }
 
-    for index in 1..HOTBAR_SLOT_COUNT {
+    for index in 1..slot_count {
         let x = rect.x + 40.0 + index as f32 * slot_size + (index as f32 - 0.5) * gap;
         draw_line(
             x,

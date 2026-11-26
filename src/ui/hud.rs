@@ -1,5 +1,5 @@
 use crate::art::{draw_texture_centered, ArtAssets};
-use crate::view_models::hud::{HudFeedbackView, HudPotionSlot, HudView, HOTBAR_SLOT_COUNT};
+use crate::view_models::hud::{HudFeedbackView, HudPotionSlot, HudView};
 use macroquad::prelude::*;
 
 #[path = "hud_atmosphere.rs"]
@@ -22,6 +22,8 @@ mod hud_chrome_goal;
 mod hud_chrome_medallion;
 #[path = "hud_chrome_plaque.rs"]
 mod hud_chrome_plaque;
+#[path = "hud_compact.rs"]
+mod hud_compact;
 #[path = "hud_decor.rs"]
 mod hud_decor;
 #[path = "hud_gem_icons.rs"]
@@ -79,6 +81,11 @@ pub(crate) fn draw_hud_view(view: &HudView, art: &ArtAssets) {
     draw_hud_vignette();
     draw_hud_feedbacks(&view.feedbacks, art);
 
+    if crate::ui_scale::uses_short_landscape_hud() {
+        hud_compact::draw_short_hud(view, art);
+        return;
+    }
+
     let scaled = crate::ui_scale::begin_ui_camera();
     draw_arrival_banner(view);
     // Which panels exist at all is a display preference — see `hud_density`.
@@ -91,15 +98,13 @@ pub(crate) fn draw_hud_view(view: &HudView, art: &ArtAssets) {
             HudPanel::TimePanel => draw_time_panel(view),
             HudPanel::PotionBelt => draw_potion_belt(view, art),
             HudPanel::StatusStrip => draw_status_strip(view),
-            HudPanel::EventToasts => hud_toasts::draw_event_toasts(view, art),
+            HudPanel::EventToasts => hud_toasts::draw_event_toasts(view, art, false),
         }
     }
     crate::ui_scale::end_ui_camera(scaled);
 }
 
-pub(crate) fn hud_potion_slot_rect(index: usize) -> Rect {
-    hud_belt::potion_slot_rect(index)
-}
+pub(crate) use hud_belt::potion_slot_rect as hud_potion_slot_rect;
 
 fn draw_hud_feedbacks(feedbacks: &[HudFeedbackView], art: &ArtAssets) {
     for feedback in feedbacks {

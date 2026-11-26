@@ -22,6 +22,7 @@ const UI_COMPACT_W: f32 = 1200.0;
 const UI_COMPACT_H: f32 = 675.0;
 pub(crate) const WORLD_SAFE_TOP: f32 = 76.0;
 pub(crate) const WORLD_SAFE_BOTTOM_BAND: f32 = 180.0;
+const SHORT_LANDSCAPE_SAFE_TOP: f32 = 120.0;
 
 thread_local! {
     // True while overlay mouse coordinates are being read, so the transform only
@@ -52,6 +53,16 @@ fn virtual_ui() -> Option<VirtualUi> {
 
 pub(crate) fn is_scaling() -> bool {
     virtual_ui().is_some()
+}
+
+/// The landscape HUD reflows in real window coordinates before its panels
+/// would collide with the unscaled movement and interaction controls.
+pub(crate) fn uses_short_landscape_hud() -> bool {
+    is_short_landscape(vec2(screen_width(), screen_height()))
+}
+
+fn is_short_landscape(viewport: Vec2) -> bool {
+    viewport.x >= 600.0 && (360.0..UI_SUPPORTED_H).contains(&viewport.y) && viewport.x >= viewport.y
 }
 
 /// Layout width the UI anchors to: the design width when scaling, else the real
@@ -86,8 +97,13 @@ pub(crate) fn world_safe_rect() -> Rect {
 }
 
 fn safe_play_rect(viewport: Vec2) -> Rect {
-    let height = (viewport.y - WORLD_SAFE_TOP - WORLD_SAFE_BOTTOM_BAND).max(1.0);
-    Rect::new(0.0, WORLD_SAFE_TOP, viewport.x, height)
+    let top = if is_short_landscape(viewport) {
+        SHORT_LANDSCAPE_SAFE_TOP
+    } else {
+        WORLD_SAFE_TOP
+    };
+    let height = (viewport.y - top - WORLD_SAFE_BOTTOM_BAND).max(1.0);
+    Rect::new(0.0, top, viewport.x, height)
 }
 
 /// Install the scaled UI camera. Returns whether a camera was set (i.e. whether

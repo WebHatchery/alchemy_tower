@@ -7,15 +7,23 @@ use crate::art::ArtAssets;
 use macroquad::prelude::*;
 use macroquad_toolkit::ui::draw_ui_text;
 
+const SLOT_SIZE: f32 = 58.0;
+const SLOT_GAP: f32 = 12.0;
+const BELT_INSET: f32 = 40.0;
+const SHORT_SLOT_SIZE: f32 = 44.0;
+const SHORT_SLOT_GAP: f32 = 4.0;
+const SHORT_BELT_BOTTOM: f32 = 91.0;
+
+pub(super) fn belt_top() -> f32 {
+    super::hud_h() - 190.0
+}
+
 pub(super) fn draw_potion_belt(view: &HudView, art: &ArtAssets) {
-    let slot_size = 58.0;
-    let gap = 12.0;
     let slot_count = displayed_slot_count(view);
-    let width =
-        40.0 + slot_size * slot_count as f32 + gap * slot_count.saturating_sub(1) as f32 + 40.0;
+    let width = slot_span(slot_count, SLOT_SIZE, SLOT_GAP) + BELT_INSET * 2.0;
     let height = 96.0;
     let x = super::hud_w() * 0.5 - width * 0.5;
-    let y = super::hud_h() - 108.0;
+    let y = belt_top();
     let rect = Rect::new(x, y, width, height);
     draw_belt_backplate(rect);
     draw_ornate_panel(rect, Color::from_rgba(43, 35, 28, 224), 0.92);
@@ -49,12 +57,19 @@ pub(super) fn draw_potion_belt(view: &HudView, art: &ArtAssets) {
         1.0,
         Color::from_rgba(0, 0, 0, 92),
     );
-    draw_belt_hardware(rect, slot_size, gap);
+    draw_belt_hardware(rect, slot_count, SLOT_SIZE, SLOT_GAP);
     draw_gem(vec2(rect.x + rect.w * 0.5, rect.y + rect.h + 2.0), 9.0);
 
     for (index, slot) in view.potions.iter().take(slot_count).enumerate() {
-        let slot_rect = potion_slot_rect_for_count(index, slot_count);
+        let slot_rect = potion_slot_rect(index, slot_count);
         draw_hotbar_slot(slot_rect, slot, art, index);
+    }
+}
+
+pub(super) fn draw_short_potion_belt(view: &HudView, art: &ArtAssets) {
+    let slot_count = displayed_slot_count(view);
+    for (index, slot) in view.potions.iter().take(slot_count).enumerate() {
+        draw_hotbar_slot(potion_slot_rect(index, slot_count), slot, art, index);
     }
 }
 
@@ -66,23 +81,28 @@ fn displayed_slot_count(view: &HudView) -> usize {
         .unwrap_or(1)
 }
 
-pub(crate) fn potion_slot_rect(index: usize) -> Rect {
-    let slot_count = crate::view_models::hud::HOTBAR_SLOT_COUNT;
-    potion_slot_rect_for_count(index, slot_count)
-}
+pub(crate) fn potion_slot_rect(index: usize, slot_count: usize) -> Rect {
+    if crate::ui_scale::uses_short_landscape_hud() {
+        let width = slot_span(slot_count, SHORT_SLOT_SIZE, SHORT_SLOT_GAP);
+        return Rect::new(
+            screen_width() - 20.0 - width + index as f32 * (SHORT_SLOT_SIZE + SHORT_SLOT_GAP),
+            screen_height() - SHORT_BELT_BOTTOM - SHORT_SLOT_SIZE,
+            SHORT_SLOT_SIZE,
+            SHORT_SLOT_SIZE,
+        );
+    }
 
-fn potion_slot_rect_for_count(index: usize, slot_count: usize) -> Rect {
-    const SLOT_SIZE: f32 = 58.0;
-    const GAP: f32 = 12.0;
-    let width = 40.0 + SLOT_SIZE * slot_count as f32 + GAP * (slot_count - 1) as f32 + 40.0;
-    let x = super::hud_w() * 0.5 - width * 0.5;
-    let y = super::hud_h() - 108.0;
+    let slot_width = slot_span(slot_count, SLOT_SIZE, SLOT_GAP);
     Rect::new(
-        x + 40.0 + index as f32 * (SLOT_SIZE + GAP),
-        y + 16.0,
+        (super::hud_w() - slot_width) * 0.5 + index as f32 * (SLOT_SIZE + SLOT_GAP),
+        belt_top() + 16.0,
         SLOT_SIZE,
         SLOT_SIZE,
     )
+}
+
+fn slot_span(slot_count: usize, slot_size: f32, gap: f32) -> f32 {
+    slot_size * slot_count as f32 + gap * slot_count.saturating_sub(1) as f32
 }
 
 pub(super) fn draw_status_strip(view: &HudView) {
@@ -92,7 +112,7 @@ pub(super) fn draw_status_strip(view: &HudView) {
 
     let width = (super::hud_w() - 320.0).min(560.0);
     let x = super::hud_w() * 0.5 - width * 0.5;
-    let y = super::hud_h() - 148.0;
+    let y = belt_top() - 40.0;
     let rect = Rect::new(x, y, width, 34.0);
     draw_ornate_panel(rect, Color::from_rgba(17, 17, 19, 168), 0.66);
     draw_ui_text(

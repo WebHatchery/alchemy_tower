@@ -14,8 +14,11 @@ pub(super) fn draw_slot_corner_dots(rect: Rect, glow: Color) {
 }
 
 pub(super) fn draw_glass_potion_bottle(rect: Rect, liquid: Color, alpha: f32) {
-    let cx = rect.x + rect.w * 0.5;
-    let top = rect.y + 16.0;
+    let center_x = rect.x + rect.w * 0.5;
+    let top = rect.y + rect.h * 0.13;
+    let scale = rect.w / 70.0;
+    let x = |offset| center_x + offset * scale;
+    let y = |offset| top + offset * scale;
     let glass = Color::new(parchment().r, parchment().g, parchment().b, alpha * 0.9);
     let outline = Color::new(
         brass_light().r,
@@ -25,27 +28,27 @@ pub(super) fn draw_glass_potion_bottle(rect: Rect, liquid: Color, alpha: f32) {
     );
     let liquid_color = Color::new(liquid.r, liquid.g, liquid.b, alpha);
 
-    draw_rectangle(cx - 5.0, top, 10.0, 13.0, glass);
+    draw_rectangle(x(-5.0), top, 10.0 * scale, 13.0 * scale, glass);
     draw_rectangle(
-        cx - 8.0,
-        top - 3.0,
-        16.0,
-        5.0,
+        x(-8.0),
+        y(-3.0),
+        16.0 * scale,
+        5.0 * scale,
         Color::new(0.44, 0.33, 0.24, alpha),
     );
-    draw_rectangle(cx - 13.0, top + 15.0, 26.0, 21.0, glass);
-    draw_circle(cx, top + 38.0, 14.0, glass);
-    draw_rectangle(cx - 10.0, top + 29.0, 20.0, 11.0, liquid_color);
-    draw_circle(cx, top + 38.0, 10.5, liquid_color);
+    draw_rectangle(x(-13.0), y(15.0), 26.0 * scale, 21.0 * scale, glass);
+    draw_circle(center_x, y(38.0), 14.0 * scale, glass);
+    draw_rectangle(x(-10.0), y(29.0), 20.0 * scale, 11.0 * scale, liquid_color);
+    draw_circle(center_x, y(38.0), 10.5 * scale, liquid_color);
     draw_circle(
-        cx - 5.0,
-        top + 26.0,
-        3.0,
+        x(-5.0),
+        y(26.0),
+        3.0 * scale,
         Color::new(1.0, 1.0, 1.0, alpha * 0.72),
     );
-    draw_line(cx - 9.0, top + 17.0, cx - 12.0, top + 35.0, 1.2, outline);
-    draw_line(cx + 9.0, top + 17.0, cx + 12.0, top + 35.0, 1.2, outline);
-    draw_circle_lines(cx, top + 38.0, 14.0, 1.2, outline);
+    draw_line(x(-9.0), y(17.0), x(-12.0), y(35.0), 1.2, outline);
+    draw_line(x(9.0), y(17.0), x(12.0), y(35.0), 1.2, outline);
+    draw_circle_lines(center_x, y(38.0), 14.0 * scale, 1.2, outline);
 }
 
 pub(super) fn draw_slot_sparkle(rect: Rect, color: Color, alpha: f32) {
