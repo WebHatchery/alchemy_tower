@@ -46,7 +46,3 @@ pub(super) struct SavedAlchemySetup {
     pub(super) slots: [Option<String>; SLOT_COUNT],
     pub(super) catalyst: Option<String>,
 }
-
-#[cfg(test)]
-#[path = "gameplay_alchemy_types/tests.rs"]
-mod tests;

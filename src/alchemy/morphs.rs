@@ -1,9 +1,61 @@
 //! Evaluates alternate brew outputs and prepares branch hints.
 
 use crate::content::{ui_copy, ui_format};
-use crate::data::{ItemDefinition, MorphDefinition, RecipeDefinition};
+use crate::data::{GameData, ItemCategory, ItemDefinition, MorphDefinition, RecipeDefinition};
 
 use super::matching::sequence_matches;
+use super::quality::room_bonus_applies;
+
+/// Check the dial and the runtime rule for awarding a station's room bonus.
+pub(crate) fn validate_bench_requirements(data: &GameData) -> Result<(), String> {
+    let tuning = &data.config.balance.alchemy;
+    let heat_range = tuning.min_heat..=tuning.max_heat;
+    let catalysts = data
+        .items
+        .iter()
+        .filter(|item| item.category == ItemCategory::Catalyst);
+    for recipe in &data.recipes {
+        if !heat_range.contains(&recipe.required_heat) {
+            return Err(format!("recipe {} requires heat off the dial", recipe.id));
+        }
+        for morph in &recipe.morph_targets {
+            if !heat_range.contains(&morph.required_heat) {
+                return Err(format!(
+                    "recipe {} morph {} requires heat off the dial",
+                    recipe.id, morph.output_item_id
+                ));
+            }
+        }
+        if !recipe
+            .morph_targets
+            .iter()
+            .any(|morph| morph.room_bonus_required)
+        {
+            continue;
+        }
+        let station = data
+            .stations
+            .iter()
+            .find(|station| station.id == recipe.station_id)
+            .ok_or_else(|| format!("recipe {} has no station {}", recipe.id, recipe.station_id))?;
+        let reagents = recipe
+            .ingredients
+            .iter()
+            .filter_map(|ingredient| data.item(&ingredient.item_id))
+            .collect::<Vec<_>>();
+        if !room_bonus_applies(station, &reagents, None)
+            && !catalysts
+                .clone()
+                .any(|catalyst| room_bonus_applies(station, &reagents, Some(catalyst)))
+        {
+            return Err(format!(
+                "recipe {} cannot earn the room bonus at {}",
+                recipe.id, station.id
+            ));
+        }
+    }
+    Ok(())
+}
 
 fn catalyst_matches(morph: &MorphDefinition, catalyst: Option<&ItemDefinition>) -> bool {
     morph.catalyst_tag.is_empty()

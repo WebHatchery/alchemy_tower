@@ -226,6 +226,13 @@ fn validate_item_sources(data: &GameData) -> Result<(), String> {
         .flat_map(|item| item.catalyst_tags.iter().map(String::as_str))
         .collect();
     for recipe in &data.recipes {
+        let recipe_tag = recipe.catalyst_tag.as_str();
+        if !recipe_tag.is_empty() && !available_catalyst_tags.contains(recipe_tag) {
+            return Err(format!(
+                "recipe {} has no source for catalyst {recipe_tag}",
+                recipe.id
+            ));
+        }
         for morph in &recipe.morph_targets {
             let tag = morph.catalyst_tag.as_str();
             if !tag.is_empty() && !available_catalyst_tags.contains(tag) {

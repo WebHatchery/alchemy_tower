@@ -46,6 +46,7 @@ fn validate_loaded_content(authored: &data::GameData) -> Result<(), String> {
     data::validate_authored_references(authored)?;
     state::validate_world_placement(authored)?;
     alchemy::validate_recipe_sequences(authored)?;
+    alchemy::validate_bench_requirements(authored)?;
     alchemy::validate_salvage_outputs(authored)?;
     content::validate_embedded(authored)?;
     state::validate_world_sources(authored)
