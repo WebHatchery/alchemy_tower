@@ -1,3 +1,5 @@
+//! Matches gathered variants against the current season, weather, and hour.
+
 use super::GameplayState;
 use crate::data::{GameData, WildVariantDefinition};
 
@@ -40,7 +42,3 @@ impl GameplayState {
             || condition.contains(self.current_time_window())
     }
 }
-
-#[cfg(test)]
-#[path = "gameplay_item_conditions/tests.rs"]
-mod tests;

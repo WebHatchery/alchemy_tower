@@ -90,8 +90,8 @@ pub(crate) fn validate_world_sources(data: &GameData) -> Result<(), String> {
     validate_gather_node_spawns(data)
 }
 
-/// Exercise the normal spawn system over several season and weather cycles
-/// with quest and journal gates satisfied.
+/// Check that nodes spawn and variants win the runtime condition match on
+/// a day when a source node is actually available.
 fn validate_gather_node_spawns(data: &GameData) -> Result<(), String> {
     let mut state = GameplayState::new(data);
     state
@@ -99,6 +99,15 @@ fn validate_gather_node_spawns(data: &GameData) -> Result<(), String> {
         .completed_quests
         .extend(data.quests.iter().map(|quest| quest.id.clone()));
     let day_length = state.world.day_length_seconds;
+    let mut unseen_variants = data
+        .items
+        .iter()
+        .flat_map(|item| {
+            item.wild_variants
+                .iter()
+                .map(|variant| (item.id.as_str(), variant.id.as_str()))
+        })
+        .collect::<std::collections::BTreeSet<_>>();
     for area in &data.areas {
         state.world.current_area_id.clone_from(&area.id);
         for node in &area.gather_nodes {
@@ -111,14 +120,20 @@ fn validate_gather_node_spawns(data: &GameData) -> Result<(), String> {
             .iter()
             .map(|node| node.id.as_str())
             .collect();
-        'days: for day in 0..60 {
+        for day in 0..60 {
             state.world.day_index = day;
             for fraction in [0.30, 0.50, 0.75, 0.95] {
                 state.world.day_clock_seconds = day_length * fraction;
                 state.refresh_available_nodes(data);
                 unseen.retain(|id| !state.world.available_nodes.contains(*id));
-                if unseen.is_empty() {
-                    break 'days;
+                for node in area
+                    .gather_nodes
+                    .iter()
+                    .filter(|node| state.world.available_nodes.contains(&node.id))
+                {
+                    if let Some(variant) = state.matching_wild_variant(data, &node.item_id) {
+                        unseen_variants.remove(&(node.item_id.as_str(), variant.id.as_str()));
+                    }
                 }
             }
         }
@@ -131,6 +146,11 @@ fn validate_gather_node_spawns(data: &GameData) -> Result<(), String> {
                 missing.join(", ")
             ));
         }
+    }
+    if let Some((item, variant)) = unseen_variants.first() {
+        return Err(format!(
+            "variant {variant} of {item} did not appear on an available gather node"
+        ));
     }
     Ok(())
 }
