@@ -85,10 +85,14 @@ pub(crate) struct DialogueBindings {
 pub(crate) fn input_bindings() -> &'static InputBindings {
     static INPUTS: OnceLock<InputBindings> = OnceLock::new();
     INPUTS.get_or_init(|| {
-        load_embedded_json_labeled(
-            "input_bindings.json",
-            macroquad_toolkit::include_json_str!("../../assets/data/input_bindings.json"),
-        )
-        .unwrap_or_else(|error| panic!("embedded input_bindings.json should be valid: {error}"))
+        load_input_bindings()
+            .unwrap_or_else(|error| panic!("embedded input_bindings.json should be valid: {error}"))
     })
+}
+
+pub(super) fn load_input_bindings() -> Result<InputBindings, String> {
+    load_embedded_json_labeled(
+        "input_bindings.json",
+        macroquad_toolkit::include_json_str!("../../assets/data/input_bindings.json"),
+    )
 }

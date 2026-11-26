@@ -197,19 +197,19 @@ struct NarrativeReactions {
 pub(crate) fn narrative_text() -> &'static NarrativeText {
     static TEXT: OnceLock<NarrativeText> = OnceLock::new();
     TEXT.get_or_init(|| {
-        let mut text: NarrativeText = load_embedded_json_labeled(
-            "narrative_text.json",
-            macroquad_toolkit::include_json_str!("../../assets/data/narrative_text.json"),
-        )
-        .unwrap_or_else(|error| panic!("embedded narrative_text.json should be valid: {error}"));
-        text.reactions = REACTION_SOURCES
-            .iter()
-            .flat_map(|(label, source)| {
-                let spoken: NarrativeReactions = load_embedded_json_labeled(label, source)
-                    .unwrap_or_else(|error| panic!("embedded {label} should be valid: {error}"));
-                spoken.reactions
-            })
-            .collect();
-        text
+        load_narrative_text().unwrap_or_else(|error| panic!("Invalid embedded narrative: {error}"))
     })
+}
+
+pub(super) fn load_narrative_text() -> Result<NarrativeText, String> {
+    let mut text: NarrativeText = load_embedded_json_labeled(
+        "narrative_text.json",
+        macroquad_toolkit::include_json_str!("../../assets/data/narrative_text.json"),
+    )?;
+    text.reactions.clear();
+    for (label, source) in REACTION_SOURCES {
+        let spoken: NarrativeReactions = load_embedded_json_labeled(label, source)?;
+        text.reactions.extend(spoken.reactions);
+    }
+    Ok(text)
 }

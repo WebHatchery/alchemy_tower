@@ -105,15 +105,18 @@ impl UiText {
 pub(crate) fn ui_text() -> &'static UiText {
     static TEXT: OnceLock<UiText> = OnceLock::new();
     TEXT.get_or_init(|| {
-        load_embedded_json_labeled(
-            "ui_text.json",
-            macroquad_toolkit::include_json_str!("../../assets/data/ui_text.json"),
-        )
-        .unwrap_or_else(|error| {
+        load_ui_text().unwrap_or_else(|error| {
             eprintln!("Failed to load embedded ui_text.json: {error}");
             UiText::fallback()
         })
     })
+}
+
+pub(super) fn load_ui_text() -> Result<UiText, String> {
+    load_embedded_json_labeled(
+        "ui_text.json",
+        macroquad_toolkit::include_json_str!("../../assets/data/ui_text.json"),
+    )
 }
 
 pub(crate) fn ui_copy(key: &str) -> &'static str {

@@ -131,31 +131,6 @@ mod tests {
         );
     }
 
-    /// Every content file the game embeds has to parse *strictly*, here, rather
-    /// than at runtime. Two of these load through `parse_json_or_else`, which
-    /// falls back to placeholder copy and carries on — so without this the
-    /// strictness above would turn a typo into a game where every line of text
-    /// reads "[missing ...]" instead of into a red test.
-    #[test]
-    fn every_embedded_content_file_still_parses() {
-        crate::data::load_embedded().expect("the game data should load");
-        // Touching these forces the lazy parses, which panic or fall back.
-        let ui = crate::content::ui_copy("hud_vitality_label");
-        assert!(
-            !ui.starts_with("[missing"),
-            "ui_text.json failed to parse and fell back to placeholders"
-        );
-        let narrative = crate::content::narrative_text();
-        assert!(
-            !narrative.epilogue_beats.is_empty(),
-            "narrative_text.json failed to parse"
-        );
-        assert!(
-            !narrative.reactions.is_empty(),
-            "the narrative reaction files failed to parse"
-        );
-    }
-
     /// Every `.rs` file under `src`, so the sweep cannot miss a schema by
     /// living somewhere nobody thought of. The struct that started all this —
     /// `UiArtCatalog` — is in `src/art`, not in `src/data`, and a hand-written

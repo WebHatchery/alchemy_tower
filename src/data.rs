@@ -26,7 +26,6 @@ mod schema;
 
 pub(crate) use game_data::GameData;
 pub(crate) use game_data::GameDataParts;
-#[cfg(test)]
 pub(crate) use loader::load_embedded;
 pub(crate) use loader::load_embedded_or_fallback;
 pub(crate) use player_gender::PlayerGender;
