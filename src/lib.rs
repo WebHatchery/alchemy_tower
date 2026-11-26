@@ -35,5 +35,5 @@ pub fn validate_embedded_content() -> Result<(), String> {
     data::validate_authored_references(&authored)?;
     alchemy::validate_recipe_sequences(&authored)?;
     alchemy::validate_salvage_outputs(&authored)?;
-    content::validate_embedded()
+    content::validate_embedded(&authored)
 }

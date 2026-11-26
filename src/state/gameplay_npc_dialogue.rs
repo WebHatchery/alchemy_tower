@@ -197,24 +197,6 @@ impl GameplayState {
         selection
     }
 
-    /// Key for remembering that a line has been said.
-    ///
-    /// Reactions carry no id, and speaker-plus-order will not serve: seven of
-    /// them already share an order with a sibling, which would mark both said
-    /// the moment either was. Hashing the words themselves gives a short stable
-    /// key that survives reordering and re-authoring elsewhere in the file, and
-    /// two byte-identical lines from one speaker are interchangeable anyway.
-    fn reaction_key(reaction: &NarrativeReaction) -> String {
-        // FNV-1a. Small, dependency-free, and stable across builds — which a
-        // key written into save files has to be.
-        let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
-        for byte in reaction.npc_id.bytes().chain(reaction.line.bytes()) {
-            hash ^= u64::from(byte);
-            hash = hash.wrapping_mul(0x1000_0000_01b3);
-        }
-        format!("{hash:016x}")
-    }
-
     /// The reaction this townsperson would offer next.
     ///
     /// This used to be `max_by_key(order)` over everything earned, and earning
@@ -243,7 +225,7 @@ impl GameplayState {
         let already_said = |reaction: &NarrativeReaction| {
             self.progression
                 .spoken_reactions
-                .contains(&Self::reaction_key(reaction))
+                .contains(&reaction.spoken_key())
         };
         let furthest_said = earned()
             .filter(|reaction| already_said(reaction))
@@ -266,7 +248,10 @@ impl GameplayState {
     /// player advances the conversation — that is the moment they have read it —
     /// so the next one is waiting the next time they come by.
     pub(super) fn mark_followup_spoken(&mut self, npc_id: &str) {
-        let Some(key) = self.npc_phase1_followup(npc_id).map(Self::reaction_key) else {
+        let Some(key) = self
+            .npc_phase1_followup(npc_id)
+            .map(NarrativeReaction::spoken_key)
+        else {
             return;
         };
         self.progression.spoken_reactions.insert(key);

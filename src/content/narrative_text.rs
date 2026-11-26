@@ -213,3 +213,17 @@ pub(super) fn load_narrative_text() -> Result<NarrativeText, String> {
     }
     Ok(text)
 }
+
+impl NarrativeReaction {
+    /// Stable key stored in saves when the player reads this reaction.
+    pub(crate) fn spoken_key(&self) -> String {
+        // FNV-1a. Small, dependency-free, and stable across builds — which a
+        // key written into save files has to be.
+        let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+        for byte in self.npc_id.bytes().chain(self.line.bytes()) {
+            hash ^= u64::from(byte);
+            hash = hash.wrapping_mul(0x1000_0000_01b3);
+        }
+        format!("{hash:016x}")
+    }
+}
