@@ -32,10 +32,19 @@ pub fn window_conf() -> Conf {
 /// Validate the embedded game, narrative, interface, and input data without
 /// creating a game window. Intended for headless content checks.
 pub fn validate_embedded_content() -> Result<(), String> {
-    let authored = data::load_embedded()?;
-    data::validate_authored_references(&authored)?;
-    state::validate_world_placement(&authored)?;
-    alchemy::validate_recipe_sequences(&authored)?;
-    alchemy::validate_salvage_outputs(&authored)?;
-    content::validate_embedded(&authored)
+    validate_loaded_content(&data::load_embedded()?)
+}
+
+/// Validate a replacement for the embedded configuration or one recipe file
+/// against the rest of the authored bundle. Labels omit the JSON extension.
+pub fn validate_content_replacement(label: &str, json: &str) -> Result<(), String> {
+    validate_loaded_content(&data::load_content_replacement(label, json)?)
+}
+
+fn validate_loaded_content(authored: &data::GameData) -> Result<(), String> {
+    data::validate_authored_references(authored)?;
+    state::validate_world_placement(authored)?;
+    alchemy::validate_recipe_sequences(authored)?;
+    alchemy::validate_salvage_outputs(authored)?;
+    content::validate_embedded(authored)
 }

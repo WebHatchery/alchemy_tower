@@ -1,3 +1,5 @@
+//! Assembles the authored content files before cross-reference validation.
+
 use serde::Deserialize;
 
 use crate::data::{
@@ -419,20 +421,43 @@ fn load_quests() -> Result<Vec<QuestDefinition>, String> {
     Ok(quests)
 }
 
-fn load_recipes() -> Result<Vec<RecipeDefinition>, String> {
+fn load_recipes(replacement: Option<(&str, &str)>) -> Result<Vec<RecipeDefinition>, String> {
     let mut recipes = Vec::new();
     for &(label, source) in RECIPE_SOURCES {
-        let part: EmbeddedRecipeData =
-            macroquad_toolkit::data_loader::load_embedded_json_labeled(label, source)?;
+        let part: EmbeddedRecipeData = macroquad_toolkit::data_loader::load_embedded_json_labeled(
+            label,
+            candidate_source(label, source, replacement),
+        )?;
         recipes.extend(part.recipes);
     }
     Ok(recipes)
 }
 
-pub(super) fn load_embedded_parts() -> Result<GameDataParts, String> {
+fn candidate_source<'a>(
+    label: &str,
+    embedded: &'a str,
+    replacement: Option<(&str, &'a str)>,
+) -> &'a str {
+    replacement
+        .filter(|(candidate, _)| *candidate == label)
+        .map_or(embedded, |(_, json)| json)
+}
+
+pub(super) fn load_embedded_parts(
+    replacement: Option<(&str, &str)>,
+) -> Result<GameDataParts, String> {
+    if let Some((label, _)) = replacement {
+        if label != "game_data_config" && !RECIPE_SOURCES.iter().any(|(name, _)| *name == label) {
+            return Err(format!("unknown replaceable content label {label}"));
+        }
+    }
     let config: EmbeddedConfigData = macroquad_toolkit::data_loader::load_embedded_json_labeled(
         "game_data_config",
-        macroquad_toolkit::include_json_str!("../../assets/data/game_data_config.json"),
+        candidate_source(
+            "game_data_config",
+            macroquad_toolkit::include_json_str!("../../assets/data/game_data_config.json"),
+            replacement,
+        ),
     )?;
     let routes: EmbeddedRouteData = macroquad_toolkit::data_loader::load_embedded_json_labeled(
         "world/gathering_routes",
@@ -461,7 +486,7 @@ pub(super) fn load_embedded_parts() -> Result<GameDataParts, String> {
         npcs: npc.npcs,
         quests: load_quests()?,
         items: load_items()?,
-        recipes: load_recipes()?,
+        recipes: load_recipes(replacement)?,
         rune_recipes: runes.rune_recipes,
         mutation_formulas: mutations.mutation_formulas,
         stations: load_stations()?,

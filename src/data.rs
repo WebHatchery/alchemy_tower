@@ -13,6 +13,7 @@ mod schema;
 pub(crate) use authored_checks::validate_authored_references;
 pub(crate) use game_data::GameData;
 pub(crate) use game_data::GameDataParts;
+pub(crate) use loader::load_content_replacement;
 pub(crate) use loader::load_embedded;
 pub(crate) use loader::load_embedded_or_fallback;
 pub(crate) use player_gender::PlayerGender;

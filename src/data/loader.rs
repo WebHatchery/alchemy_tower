@@ -14,7 +14,12 @@ pub(crate) fn load_embedded_or_fallback() -> GameData {
 }
 
 pub(crate) fn load_embedded() -> Result<GameData, String> {
-    let parts = load_embedded_parts()?;
+    let parts = load_embedded_parts(None)?;
+    GameData::from_parts(parts)
+}
+
+pub(crate) fn load_content_replacement(label: &str, json: &str) -> Result<GameData, String> {
+    let parts = load_embedded_parts(Some((label, json)))?;
     GameData::from_parts(parts)
 }
 

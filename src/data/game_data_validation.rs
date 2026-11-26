@@ -563,39 +563,3 @@ fn has_duplicates<'a>(values: impl Iterator<Item = &'a str>) -> bool {
     let mut seen = HashSet::new();
     values.into_iter().any(|value| !seen.insert(value))
 }
-
-#[cfg(test)]
-mod tests {
-    use crate::data::load_embedded;
-
-    #[test]
-    fn malformed_recipe_reference_is_rejected_at_load_boundary() {
-        let mut data = load_embedded().expect("fixture data should load");
-        data.recipes[0].output_item_id = "missing_output".to_owned();
-        let error = data.validate().expect_err("missing output should fail");
-        assert!(
-            error.contains("recipe") && error.contains("output"),
-            "{error}"
-        );
-    }
-
-    #[test]
-    fn malformed_balance_is_rejected_before_indexes_are_built() {
-        let mut data = load_embedded().expect("fixture data should load");
-        data.config.balance.rapport.kin = 1;
-        let error = data.validate().expect_err("descending rapport should fail");
-        assert!(error.contains("rapport"), "{error}");
-    }
-
-    #[test]
-    fn malformed_alchemy_tuning_is_rejected_before_indexes_are_built() {
-        let mut data = load_embedded().expect("fixture data should load");
-        data.config.balance.alchemy.quality_bands[0]
-            .label_key
-            .clear();
-        let error = data
-            .validate()
-            .expect_err("missing alchemy label should fail");
-        assert!(error.contains("threshold labels"), "{error}");
-    }
-}
