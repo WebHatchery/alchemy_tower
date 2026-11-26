@@ -1,3 +1,5 @@
+//! Applies resolved brew outcomes to carried stock and bottle records.
+
 use super::GameplayState;
 use crate::alchemy::BrewResolution;
 use crate::content::narrative_text;

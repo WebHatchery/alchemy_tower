@@ -1,3 +1,5 @@
+//! Resolves the projected brew from current stock for display without spending it.
+
 use super::GameplayState;
 use crate::alchemy::resolve_brew;
 use crate::content::ui_format;

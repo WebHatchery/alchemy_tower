@@ -1,3 +1,5 @@
+//! Records the last brew setup and restores it when stock is available.
+
 use super::gameplay_alchemy_types::SavedAlchemySetup;
 use super::GameplayState;
 use crate::data::GameData;

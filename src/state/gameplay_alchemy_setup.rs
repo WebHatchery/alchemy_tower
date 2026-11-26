@@ -1,3 +1,5 @@
+//! Reads available bench materials and the selected process settings.
+
 use super::GameplayState;
 use crate::data::{GameData, ItemCategory};
 

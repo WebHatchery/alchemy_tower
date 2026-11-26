@@ -1,3 +1,5 @@
+//! Builds the display model for slots, catalyst, and process controls.
+
 use super::GameplayState;
 use crate::content::{ui_copy, ui_format};
 use crate::data::GameData;

@@ -1,3 +1,5 @@
+//! Explains which conditions prevented a clean brew.
+
 use crate::content::ui_copy;
 use crate::data::RecipeDefinition;
 

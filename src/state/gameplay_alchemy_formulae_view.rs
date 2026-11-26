@@ -1,3 +1,5 @@
+//! Builds the bench formula list from discovered recipes.
+
 use super::GameplayState;
 use crate::content::ui_copy;
 use crate::data::GameData;

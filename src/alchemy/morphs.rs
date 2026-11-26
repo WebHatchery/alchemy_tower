@@ -1,3 +1,5 @@
+//! Evaluates alternate brew outputs and prepares branch hints.
+
 use crate::content::{ui_copy, ui_format};
 use crate::data::{ItemDefinition, MorphDefinition, RecipeDefinition};
 

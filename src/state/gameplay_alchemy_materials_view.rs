@@ -1,3 +1,5 @@
+//! Builds material rows from inventory, variants, and slot reservations.
+
 use super::gameplay_overlay_window::paged_window;
 use super::GameplayState;
 use crate::alchemy_layout::AL_MAT_VISIBLE_ROWS;

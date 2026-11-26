@@ -1,3 +1,5 @@
+//! Updates crafted item profiles and the archive experiment log.
+
 use super::GameplayState;
 use crate::alchemy::BrewResolution;
 use crate::data::{CraftedItemProfileEntry, ExperimentLogEntry, GameData};

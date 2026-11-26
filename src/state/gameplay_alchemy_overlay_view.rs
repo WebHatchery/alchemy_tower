@@ -1,3 +1,5 @@
+//! Builds the bench header and action labels from game and interface data.
+
 use super::GameplayState;
 use crate::content::{ui_copy, ui_text};
 use crate::data::GameData;

@@ -1,3 +1,5 @@
+//! Defines the bench session and the snapshot used to repeat a brew.
+
 pub(super) use crate::alchemy::SLOT_COUNT;
 use crate::data::AlchemyTuning;
 

@@ -1,3 +1,5 @@
+//! Reads mastery history and decides what can be revealed before brewing.
+
 use super::GameplayState;
 use crate::alchemy::BrewResolution;
 use crate::data::{GameData, StationDefinition};

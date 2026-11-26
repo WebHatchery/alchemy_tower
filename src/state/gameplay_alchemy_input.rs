@@ -1,3 +1,5 @@
+//! Routes bench controls to setup changes and brew transactions.
+
 use super::gameplay_alchemy_input_text as alchemy_input_text;
 use super::GameplayState;
 use crate::audio::AudioAssets;

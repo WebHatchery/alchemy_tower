@@ -1,3 +1,5 @@
+//! Scores matched brews and maps scores and completed brews to authored bands.
+
 use crate::content::ui_copy;
 use crate::data::{AlchemyTuning, ItemDefinition, RecipeDefinition, StationDefinition};
 

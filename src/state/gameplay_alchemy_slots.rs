@@ -1,3 +1,5 @@
+//! Owns reagent and catalyst selections and checks reservations against inventory.
+
 use super::GameplayState;
 use crate::data::{GameData, ItemCategory};
 

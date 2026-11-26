@@ -1,3 +1,5 @@
+//! Selects inherited traits from the recipe, reagents, and catalyst.
+
 use std::collections::BTreeMap;
 
 use crate::data::{ItemDefinition, RecipeDefinition};

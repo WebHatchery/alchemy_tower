@@ -1,3 +1,5 @@
+//! Places the bench panels and delegates each section to its renderer.
+
 use super::GameplayState;
 use crate::alchemy_layout::{alchemy_close_rect, alchemy_panel_rect};
 use crate::art::ArtAssets;

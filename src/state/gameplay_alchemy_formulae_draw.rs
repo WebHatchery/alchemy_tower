@@ -1,3 +1,5 @@
+//! Passes the known-formula view to the bench renderer.
+
 use super::GameplayState;
 use crate::data::GameData;
 

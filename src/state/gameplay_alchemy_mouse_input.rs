@@ -1,3 +1,5 @@
+//! Maps pointer positions to bench actions using the same bounds as drawing.
+
 use super::gameplay_alchemy_input_text as alchemy_input_text;
 use super::gameplay_alchemy_types::SLOT_COUNT;
 use super::GameplayState;

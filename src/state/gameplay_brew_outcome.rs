@@ -1,3 +1,5 @@
+//! Records progression and feedback from the resolved brew.
+
 use super::GameplayState;
 use crate::alchemy::{mastery_stage, BrewResolution};
 use crate::data::GameData;

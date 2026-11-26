@@ -1,3 +1,5 @@
+//! Combines process, quality, and instability checks into a matched recipe outcome.
+
 use crate::data::{GameData, ItemDefinition, RecipeDefinition, StationDefinition};
 
 use super::super::matching::{sequence_matches, total_elements};

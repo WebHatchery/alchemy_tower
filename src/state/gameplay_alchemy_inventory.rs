@@ -1,3 +1,5 @@
+//! Commits a brew by spending supplies, recording results, and clearing the setup.
+
 use super::GameplayState;
 use crate::alchemy::resolve_brew;
 use crate::audio::AudioAssets;

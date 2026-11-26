@@ -1,3 +1,5 @@
+//! Builds the display model for empty, unavailable, and resolved brew setups.
+
 use super::gameplay_alchemy_preview_detail_text::{preview_detail, preview_title};
 use super::gameplay_alchemy_preview_text::{
     instability_line, output_line, quality_line, read_line, traits_line,

@@ -1,3 +1,5 @@
+//! Resolves a loaded brew as a known recipe or an improvised mixture.
+
 use crate::content::ui_copy;
 use crate::data::{GameData, ItemDefinition, RecipeDefinition, StationDefinition};
 

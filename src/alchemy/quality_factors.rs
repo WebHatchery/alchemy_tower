@@ -1,3 +1,5 @@
+//! Calculates weighted reagent quality and the bonuses that contribute to a brew score.
+
 use std::collections::BTreeMap;
 
 use crate::data::{ItemDefinition, RecipeDefinition};
