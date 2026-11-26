@@ -9,7 +9,11 @@ impl GameplayState {
         data: &GameData,
     ) -> ArchiveTimelineSectionView {
         let summary = self.archive_timeline_summary(data);
-        let reconstruction_text = if summary.reconstruction_ready {
+        let reconstructed =
+            self.has_journal_milestone(&narrative_text().milestones.archive_revelation.id);
+        let reconstruction_text = if reconstructed {
+            narrative_text().statuses.archive_timeline_complete.clone()
+        } else if summary.reconstruction_ready {
             narrative_text()
                 .statuses
                 .archive_reconstruction_ready
@@ -48,7 +52,7 @@ impl GameplayState {
                 ),
             ],
             reconstruction_text,
-            reconstruction_locked: !summary.reconstruction_ready,
+            reconstruction_locked: !reconstructed && !summary.reconstruction_ready,
         }
     }
 }

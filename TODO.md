@@ -1,13 +1,12 @@
 # Alchemy Tower TODO
 
-- [ ] **P1 — Finish short-landscape layouts.** Reflow the archive at
-  640x360. Start with `src/ui_scale.rs` and the layout modules.
-  Keep prices, selected items, confirmation, and Back/Cancel visible with matching hit bounds.
+- [ ] **P1 — Reflow the archive.** Fit the tabs, lists, and details at 640x360
+  and clear the list and footer overlap at 960x540. Keep costs, the selected
+  entry, action, and Close visible with matching touch bounds.
 
-- [ ] **P1 — Exercise remaining transactional controls with agent-driven input.** Run the select ->
-  inspect -> commit/cancel paths for the archive in a local browser build. Fix
-  reproduced duplicate actions, lost selection, or input passing through dialogs. Record the
-  exact viewport and input sequence.
+- [ ] **P1 — Verify the reflowed archive in a browser.** Recheck the documented
+  Archive Console transactions at 640x360 after the layout changes. Exercise
+  tab switching, filtering, page navigation, and Close.
 
 - [ ] **P2 — Finish the production/test boundary.** Move retained data-integrity and settled
   alchemy-algorithm suites from `src/alchemy/`, `src/data/`, and other source-local test modules

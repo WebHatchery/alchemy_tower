@@ -119,3 +119,25 @@ Draught and Roadside Lanterns already active.
 4. Reopen ACT → Deliver. The board closed and the save showed one draught
    spent, the repeatable request on cooldown, and the balance at 40 coins
    after a 28-coin payout.
+
+## Archive transactions
+
+At 640x360 in Chromium, start at the Archive Console with 100 coins, two
+Healing Draughts, one Starlight Shard, and the prerequisites for
+reconstruction. Check each result through Close → Pause → Save.
+
+1. Open ACT → Disassembly and tap Healing Draught twice, then close.
+   Inventory and coins stayed at their starting values.
+2. Reopen ACT → Disassembly → Disassemble. One draught was spent and the
+   save gained one Sunleaf and one Whisper Moss.
+3. Reopen ACT → Duplication, tap Whisper Moss twice, and close. Inventory
+   and coins stayed unchanged.
+4. Reopen ACT → Duplication → Duplicate twice. The first tap copied one
+   Whisper Moss for 14 coins and one shard. The second tap, with no shard,
+   left the save unchanged.
+5. Reopen ACT → Reconstruct and tap the former button position again.
+   The save contained one archive revelation and unchanged stock.
+
+The native 960x540 disassembly and duplication captures showed the separate
+action buttons. They also showed the last row overlapping the footer in the
+legacy layout. The archive reflow still needs to address that overlap.

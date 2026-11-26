@@ -1,8 +1,10 @@
+//! Handles archive browsing and explicit reconstruction and item operations.
+
 use super::gameplay_overlay_types::ARCHIVE_TABS;
 use super::gameplay_overlay_window::paged_window;
 use super::GameplayState;
 use crate::archive_layout::{archive_panel_rect, archive_tab_rect_at};
-use crate::content::narrative_text;
+use crate::content::{narrative_text, ui_copy};
 use crate::data::GameData;
 use crate::input::{
     archive_filter_pressed, cancel_pressed, confirm_pressed, left_mouse_released,
@@ -25,10 +27,10 @@ impl GameplayState {
                     return;
                 }
             }
-            if self.archive_tab_id() == "timeline"
+            if self.archive_action_label(data).is_some()
                 && rect_contains_point(crate::ui::overlay_primary_action_rect(), point)
             {
-                self.handle_archive_timeline_submit(data);
+                self.confirm_archive_selection(data);
                 return;
             }
             if self.archive_tab_id() == "experiments"
@@ -79,12 +81,7 @@ impl GameplayState {
                     if !rect_contains_point(crate::ui::archive_list_entry_rect(offset), point) {
                         continue;
                     }
-                    let index = start + offset;
-                    if index == selected {
-                        self.confirm_archive_selection(data);
-                    } else {
-                        self.ui.archive_index = index;
-                    }
+                    self.ui.archive_index = start + offset;
                     return;
                 }
             }
@@ -125,19 +122,51 @@ impl GameplayState {
         }
     }
 
+    pub(super) fn archive_action_label(&self, data: &GameData) -> Option<&'static str> {
+        let key = match self.archive_tab_id() {
+            "timeline"
+                if !self
+                    .has_journal_milestone(&narrative_text().milestones.archive_revelation.id) =>
+            {
+                "overlay_archive_reconstruct_action"
+            }
+            "disassembly" if !self.available_disassembly_recipes(data).is_empty() => {
+                "overlay_archive_disassemble_action"
+            }
+            "duplication" if !self.duplication_candidates(data).is_empty() => {
+                "overlay_archive_duplicate_action"
+            }
+            _ => return None,
+        };
+        Some(ui_copy(key))
+    }
+
     fn confirm_archive_selection(&mut self, data: &GameData) {
         match ARCHIVE_TABS[self.ui.archive_tab] {
             "timeline" => self.handle_archive_timeline_submit(data),
             "disassembly" => {
                 let recipes = self.available_disassembly_recipes(data);
-                if let Some(recipe) = recipes.get(self.ui.archive_index).copied() {
+                if let Some(recipe) = recipes
+                    .get(self.archive_selected_index(recipes.len()))
+                    .copied()
+                {
                     self.disassemble_recipe(data, recipe);
+                    let remaining = self.available_disassembly_recipes(data);
+                    self.ui.archive_index = remaining
+                        .iter()
+                        .position(|entry| entry.id == recipe.id)
+                        .unwrap_or_else(|| self.archive_selected_index(remaining.len()));
                 }
             }
             "duplication" => {
                 let items = self.duplication_candidates(data);
-                if let Some(item_id) = items.get(self.ui.archive_index).cloned() {
-                    self.duplicate_item(data, &item_id);
+                if let Some(item_id) = items.get(self.archive_selected_index(items.len())) {
+                    self.duplicate_item(data, item_id);
+                    let remaining = self.duplication_candidates(data);
+                    self.ui.archive_index = remaining
+                        .iter()
+                        .position(|id| id == item_id)
+                        .unwrap_or_else(|| self.archive_selected_index(remaining.len()));
                 }
             }
             _ => {}
@@ -145,8 +174,11 @@ impl GameplayState {
     }
 
     fn handle_archive_timeline_submit(&mut self, data: &GameData) {
+        let milestone = &narrative_text().milestones.archive_revelation;
+        if self.has_journal_milestone(&milestone.id) {
+            return;
+        }
         if self.can_reconstruct_archive(data) {
-            let milestone = &narrative_text().milestones.archive_revelation;
             self.push_journal_milestone(&milestone.id, &milestone.title, &milestone.text);
             self.trigger_archive_reconstruction_feedback(
                 archive_input_text::timeline_restored_toast(),
