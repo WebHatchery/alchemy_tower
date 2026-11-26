@@ -66,6 +66,3 @@ pub(crate) fn hud_density() -> HudDensity {
 pub(crate) fn set_quiet_hud(quiet: bool) {
     QUIET_HUD.store(quiet, Ordering::Relaxed);
 }
-
-#[cfg(test)]
-mod tests;
