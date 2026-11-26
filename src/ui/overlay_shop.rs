@@ -1,72 +1,116 @@
+//! Presents the stock list and selected trade using the same bounds as input.
+
 use super::{
-    draw_action_button, draw_item_selection_card, draw_overlay_backdrop, draw_overlay_footer,
-    draw_overlay_section_box, draw_overlay_section_title, draw_overlay_subtitle, draw_overlay_tab,
-    draw_panel, draw_state_banner,
+    draw_action_button, draw_item_selection_card, draw_overlay_section_box, draw_overlay_tab,
+    draw_panel, text::wrapped_lines, truncate_text_to_width, ShopLayout,
 };
 use crate::art::ArtAssets;
+use crate::content::ui_copy;
 use crate::view_models::shop::ShopOverlayView;
 use macroquad::prelude::*;
+use macroquad_toolkit::{colors::dark, ui::draw_ui_text};
 
 pub(crate) fn draw_shop_overlay_view(view: &ShopOverlayView, art: &ArtAssets) {
-    draw_overlay_backdrop();
-    let panel = crate::ui::shop_panel_rect();
-    let x = panel.x;
-    let y = panel.y;
-    let w = panel.w;
-    let h = panel.h;
-    draw_panel(x, y, w, h, &view.station_name);
-    draw_overlay_subtitle(x, y, &view.subtitle);
-    draw_overlay_tab(
-        Rect::new(x + 20.0, y + 88.0, 112.0, 30.0),
-        &view.buy_tab_label,
-        view.buy_tab_active,
+    let layout = ShopLayout::current();
+    let panel = layout.panel;
+    let balance_x = layout.detail.x.min(layout.close.x - 120.0);
+    draw_rectangle(
+        0.0,
+        0.0,
+        screen_width(),
+        screen_height(),
+        Color::from_rgba(0, 0, 0, 150),
     );
-    draw_overlay_tab(
-        Rect::new(x + 140.0, y + 88.0, 112.0, 30.0),
-        &view.sell_tab_label,
-        view.sell_tab_active,
+    draw_panel(
+        panel.x,
+        panel.y,
+        panel.w,
+        panel.h,
+        &truncate_text_to_width(&view.station_name, balance_x - panel.x - 28.0, 22.0),
     );
-    draw_overlay_section_title(
-        x + 20.0,
-        y + 148.0,
-        &view.stock_title,
-        view.range_text.as_deref(),
+    draw_ui_text(
+        &truncate_text_to_width(&view.balance, layout.close.x - balance_x - 8.0, 20.0),
+        balance_x,
+        panel.y + 27.0,
+        20.0,
+        dark::TEXT_BRIGHT,
     );
-    draw_action_button(crate::ui::shop_sort_rect(), &view.sort_text, 0.0);
-    draw_overlay_section_box(x + 20.0, y + 162.0, w - 40.0, h - 224.0);
-
-    let mut row_y = y + 196.0;
-    if let Some(safe_banner) = &view.safe_sell_banner {
-        draw_state_banner(x + 32.0, row_y - 16.0, w - 64.0, safe_banner, false);
-        row_y += 38.0;
+    draw_action_button(layout.close, ui_copy("overlay_close"), 0.0);
+    draw_overlay_tab(layout.buy_tab, &view.buy_tab_label, view.buy_tab_active);
+    draw_overlay_tab(layout.sell_tab, &view.sell_tab_label, !view.buy_tab_active);
+    if let Some(sort) = &view.sort_text {
+        draw_action_button(layout.sort, sort, 0.0);
     }
-    if view.entries.is_empty() {
-        draw_state_banner(x + 32.0, row_y - 16.0, w - 64.0, &view.empty_text, false);
-    } else {
-        for (index, entry) in view.entries.iter().enumerate() {
-            draw_item_selection_card(
-                art,
-                &entry.item_id,
-                crate::ui::shop_entry_rect(index, view.buy_tab_active).x,
-                crate::ui::shop_entry_rect(index, view.buy_tab_active).y,
-                crate::ui::shop_entry_rect(index, view.buy_tab_active).w,
-                52.0,
-                entry.selected,
-                entry.enabled,
-                &entry.title,
-                &entry.detail,
-                &entry.meta,
+
+    if let Some(range) = &view.range_text {
+        let x = layout.sell_tab.right() + 8.0;
+        let width = layout.entry(0).right() - x;
+        if width >= 72.0 {
+            draw_ui_text(
+                &truncate_text_to_width(range, width, 16.0),
+                x,
+                layout.sell_tab.y + 25.0,
+                16.0,
+                dark::TEXT_BRIGHT,
             );
         }
+        draw_action_button(layout.previous, view.previous_label, 0.0);
+        draw_action_button(layout.next, view.next_label, 0.0);
     }
-    draw_overlay_footer(x, y, w, h, &view.footer_text);
-    draw_action_button(
-        crate::ui::overlay_primary_action_rect(),
-        &view.action_label,
-        16.0,
-    );
-    if view.range_text.is_some() {
-        draw_action_button(crate::ui::shop_previous_rect(), view.previous_label, 0.0);
-        draw_action_button(crate::ui::shop_next_rect(), view.next_label, 0.0);
+
+    for (index, entry) in view.entries.iter().enumerate() {
+        let row = layout.entry(index);
+        draw_item_selection_card(
+            art,
+            &entry.item_id,
+            row.x,
+            row.y,
+            row.w,
+            row.h,
+            entry.selected,
+            entry.enabled,
+            &entry.title,
+            "",
+            "",
+        );
+    }
+    draw_shop_detail(view, &layout);
+}
+
+fn draw_shop_detail(view: &ShopOverlayView, layout: &ShopLayout) {
+    let detail = layout.detail;
+    draw_overlay_section_box(detail.x, detail.y, detail.w, detail.h);
+    let x = detail.x + 12.0;
+    let width = (detail.w - 24.0).max(1.0);
+    let mut y = detail.y + 26.0;
+    let mut line_block = |text: &str, font_size: f32, max_lines: usize, color: Color| {
+        for line in wrapped_lines(text, width, font_size)
+            .into_iter()
+            .take(max_lines)
+        {
+            draw_ui_text(&line, x, y, font_size, color);
+            y += font_size + 3.0;
+        }
+        y += 5.0;
+    };
+
+    if let Some(entry) = view.entries.iter().find(|entry| entry.selected) {
+        let title = truncate_text_to_width(&entry.title, width, 22.0);
+        line_block(&title, 22.0, 1, dark::TEXT_BRIGHT);
+        line_block(&entry.meta, 18.0, 2, dark::TEXT_BRIGHT);
+        if let Some(note) = &view.selected_note {
+            line_block(note, 16.0, 3, dark::TEXT_BRIGHT);
+        }
+        let lines_left = (((detail.bottom() - y - 8.0) / 19.0).floor() + 1.0).max(0.0) as usize;
+        for line in wrapped_lines(&entry.detail, width, 16.0)
+            .into_iter()
+            .take(lines_left)
+        {
+            draw_ui_text(&line, x, y, 16.0, dark::TEXT_DIM);
+            y += 19.0;
+        }
+        draw_action_button(layout.action, &view.action_label, 0.0);
+    } else {
+        line_block(&view.empty_text, 18.0, 4, dark::TEXT_BRIGHT);
     }
 }

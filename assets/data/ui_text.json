@@ -21,7 +21,6 @@
     "read_request_board": "Read request board"
   },
   "overlays": {
-    "shop_subtitle": "Coins {coins}  |  Select an item, then use BUY or SELL to confirm.",
     "rune_subtitle": "Tap a potion-and-rune pairing to apply it.",
     "archive_subtitle": "Recovered research, experiment records, and higher synthesis controls.",
     "quest_board_subtitle": "Tap a request to accept it.",
@@ -493,13 +492,11 @@
     "observatory_locked": "The observatory remains dark. The archives are not complete.",
     "overlay_shop_buy_tab": "Buy",
     "overlay_shop_sell_tab": "Sell",
-    "overlay_shop_stock": "Stock",
-    "overlay_shop_sellable_stock": "Sellable Stock",
-    "overlay_shop_range": "showing {first}-{last} of {total}",
+    "overlay_shop_range": "{first}-{last} of {total}",
     "overlay_shop_empty_buy": "Nothing is stocked right now.",
     "overlay_shop_empty_sell": "Nothing safe to sell right now.",
-    "overlay_shop_footer": "Select an item to inspect it. Use BUY or SELL to commit, or CLOSE to leave.",
     "overlay_shop_buy_action": "BUY",
+    "overlay_shop_balance": "Coins {coins}",
     "overlay_shop_sell_action": "SELL",
     "overlay_rune_action": "IMBUE",
     "overlay_rune_drafts": "Rune Drafts",

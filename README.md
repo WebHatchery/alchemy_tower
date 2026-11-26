@@ -90,3 +90,8 @@ Transactions: the current decision is “is this safe and affordable to buy or
 sell?” The selected item, price, held/keep-stock warning, and explicit action
 are kept together. Navigation and Close remain visually separate from the
 trade decision.
+
+The shop lays out directly in window coordinates down to 640x360 landscape.
+The stock list and its page controls sit beside the selected item's details,
+held count, price, and trade action. The coin balance and Close stay in the
+header. The list shows fewer items per page in short windows.

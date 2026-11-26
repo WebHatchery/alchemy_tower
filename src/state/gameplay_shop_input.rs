@@ -5,7 +5,7 @@ use crate::input::{
     select_next_pressed, select_previous_pressed, sort_pressed, switch_next_pressed,
     switch_previous_pressed,
 };
-use crate::ui::{shop_visible_rows, SHOP_BUY_VISIBLE_ROWS, SHOP_SELL_VISIBLE_ROWS};
+use crate::ui::ShopLayout;
 
 impl GameplayState {
     pub(super) fn handle_shop_inputs(&mut self, data: &GameData) {
@@ -19,53 +19,45 @@ impl GameplayState {
         }
 
         if left_mouse_released() {
+            let layout = ShopLayout::current();
             let point = mouse_position_point();
-            if rect_contains_point(crate::ui::shop_tab_rect(true), point) {
+            if rect_contains_point(layout.buy_tab, point) {
                 self.ui.shop_buy_tab = true;
                 self.ui.shop_index = 0;
                 return;
             }
-            if rect_contains_point(crate::ui::shop_tab_rect(false), point) {
+            if rect_contains_point(layout.sell_tab, point) {
                 self.ui.shop_buy_tab = false;
                 self.ui.shop_index = 0;
                 return;
             }
-            if rect_contains_point(crate::ui::shop_sort_rect(), point) {
+            if !self.ui.shop_buy_tab && rect_contains_point(layout.sort, point) {
                 self.cycle_inventory_sort_mode();
                 self.ui.shop_index = 0;
                 return;
             }
             let total = self.shop_entry_count(data, station);
-            let page_rows = shop_visible_rows(self.ui.shop_buy_tab);
-            if total > page_rows && rect_contains_point(crate::ui::shop_previous_rect(), point) {
-                let start = visible_shop_start(self.ui.shop_index, total, page_rows);
-                self.ui.shop_index = start.saturating_sub(page_rows);
+            let page_rows = layout.visible_rows();
+            let start = visible_shop_start(self.ui.shop_index, total, page_rows);
+            if total > page_rows && rect_contains_point(layout.previous, point) {
+                if start > 0 {
+                    self.ui.shop_index = start.saturating_sub(page_rows);
+                }
                 return;
             }
-            if total > page_rows && rect_contains_point(crate::ui::shop_next_rect(), point) {
-                let start = visible_shop_start(self.ui.shop_index, total, page_rows);
-                self.ui.shop_index = (start + page_rows).min(total.saturating_sub(1));
+            if total > page_rows && rect_contains_point(layout.next, point) {
+                if start + page_rows < total {
+                    self.ui.shop_index = start + page_rows;
+                }
                 return;
             }
-            if rect_contains_point(crate::ui::overlay_primary_action_rect(), point) {
+            if total > 0 && rect_contains_point(layout.action, point) {
                 self.confirm_shop_selection(data, station);
+                self.clamp_shop_selection(data, station);
                 return;
             }
-            let count = if self.ui.shop_buy_tab {
-                station.stock.len().min(SHOP_BUY_VISIBLE_ROWS)
-            } else {
-                self.sell_candidates(data).len().min(SHOP_SELL_VISIBLE_ROWS)
-            };
-            let start = visible_shop_start(
-                self.ui.shop_index,
-                self.shop_entry_count(data, station),
-                page_rows,
-            );
-            for offset in 0..count.min(self.shop_entry_count(data, station).saturating_sub(start)) {
-                if !rect_contains_point(
-                    crate::ui::shop_entry_rect(offset, self.ui.shop_buy_tab),
-                    point,
-                ) {
+            for offset in 0..page_rows.min(total.saturating_sub(start)) {
+                if !rect_contains_point(layout.entry(offset), point) {
                     continue;
                 }
                 let index = start + offset;
@@ -89,7 +81,7 @@ impl GameplayState {
             };
             self.ui.shop_index = (self.ui.shop_index + 1).min(max_index);
         }
-        if sort_pressed() {
+        if !self.ui.shop_buy_tab && sort_pressed() {
             self.cycle_inventory_sort_mode();
             self.ui.shop_index = 0;
         }
@@ -97,11 +89,11 @@ impl GameplayState {
             self.confirm_shop_selection(data, station);
         }
 
-        let max_index = if self.ui.shop_buy_tab {
-            station.stock.len().saturating_sub(1)
-        } else {
-            self.sell_candidates(data).len().saturating_sub(1)
-        };
+        self.clamp_shop_selection(data, station);
+    }
+
+    fn clamp_shop_selection(&mut self, data: &GameData, station: &crate::data::StationDefinition) {
+        let max_index = self.shop_entry_count(data, station).saturating_sub(1);
         self.ui.shop_index = self.ui.shop_index.min(max_index);
     }
 
@@ -126,6 +118,13 @@ impl GameplayState {
             let sellable = self.sell_candidates(data);
             if let Some(item_id) = sellable.get(self.ui.shop_index) {
                 self.sell_item(data, item_id);
+                if let Some(index) = self
+                    .sell_candidates(data)
+                    .iter()
+                    .position(|id| id == item_id)
+                {
+                    self.ui.shop_index = index;
+                }
             }
         }
     }

@@ -1,8 +1,8 @@
 use super::gameplay_overlay_window::paged_window;
 use super::GameplayState;
-use crate::content::{ui_copy, ui_format, ui_text};
+use crate::content::{ui_copy, ui_format};
 use crate::data::GameData;
-use crate::ui::shop_visible_rows;
+use crate::ui::ShopLayout;
 use crate::view_models::shop::{ShopOverlayEntry, ShopOverlayView};
 
 struct ShopEntryDraft {
@@ -43,23 +43,27 @@ impl GameplayState {
                 })
                 .collect::<Vec<_>>()
         };
-        let safe_sell_banner = if buying {
-            None
-        } else {
-            Some(
-                self.selected_shop_entry(&drafts)
-                    .map(|draft| {
-                        if draft.safe_to_sell {
-                            ui_copy("overlay_safe_sell").to_owned()
-                        } else {
-                            ui_copy("overlay_keep_stock").to_owned()
-                        }
+        let selected_note = self.selected_shop_entry(&drafts).and_then(|draft| {
+            if !buying {
+                Some(
+                    ui_copy(if draft.safe_to_sell {
+                        "overlay_safe_sell"
+                    } else {
+                        "overlay_keep_stock"
                     })
-                    .unwrap_or_else(|| ui_copy("overlay_safe_sell").to_owned()),
-            )
-        };
+                    .to_owned(),
+                )
+            } else if !draft.enabled {
+                Some(ui_format(
+                    "inventory_not_enough_coins",
+                    &[("item", data.item_name(&draft.item_id))],
+                ))
+            } else {
+                None
+            }
+        });
         let total = drafts.len();
-        let visible_rows = shop_visible_rows(buying);
+        let visible_rows = ShopLayout::current().visible_rows();
         let (start, _) = paged_window(self.ui.shop_index, total, visible_rows);
         let range_text = (total > visible_rows).then(|| {
             ui_format(
@@ -118,44 +122,35 @@ impl GameplayState {
 
         Some(ShopOverlayView {
             station_name: station.name.clone(),
-            subtitle: ui_text()
-                .overlays
-                .shop_subtitle
-                .replace("{coins}", &self.coins.to_string()),
+            balance: ui_format(
+                "overlay_shop_balance",
+                &[("coins", &self.coins.to_string())],
+            ),
             buy_tab_label: ui_copy("overlay_shop_buy_tab").to_owned(),
             sell_tab_label: ui_copy("overlay_shop_sell_tab").to_owned(),
             buy_tab_active: buying,
-            sell_tab_active: !buying,
-            stock_title: if buying {
-                ui_copy("overlay_shop_stock").to_owned()
-            } else {
-                ui_copy("overlay_shop_sellable_stock").to_owned()
-            },
-            sort_text: ui_format(
-                "overlay_sort_mode",
-                &[("mode", self.inventory_sort_label())],
-            ),
+            sort_text: (!buying).then(|| {
+                ui_format(
+                    "overlay_sort_mode",
+                    &[("mode", self.inventory_sort_label())],
+                )
+            }),
             range_text,
             empty_text: if buying {
                 self.unavailable_state_text(ui_copy("overlay_shop_empty_buy"))
             } else {
                 self.unavailable_state_text(ui_copy("overlay_shop_empty_sell"))
             },
-            safe_sell_banner,
+            selected_note,
             action_label: ui_copy(if buying {
                 "overlay_shop_buy_action"
             } else {
                 "overlay_shop_sell_action"
             })
             .to_owned(),
-            footer_text: shop_footer_text(),
             previous_label: ui_copy("overlay_inventory_previous"),
             next_label: ui_copy("overlay_inventory_next"),
             entries,
         })
     }
-}
-
-fn shop_footer_text() -> String {
-    ui_copy("overlay_shop_footer").to_owned()
 }

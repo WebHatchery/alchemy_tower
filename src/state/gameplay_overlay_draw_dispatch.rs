@@ -16,9 +16,10 @@ impl GameplayState {
             return;
         };
 
+        let is_shop = matches!(overlay, OverlayScreen::Shop);
         // Dim the letterbox margins around the scaled overlay so the bare world
         // does not show brightly beside it on small windows.
-        if crate::ui_scale::is_scaling() {
+        if !is_shop && crate::ui_scale::is_scaling() {
             draw_rectangle(
                 0.0,
                 0.0,
@@ -28,8 +29,8 @@ impl GameplayState {
             );
         }
 
-        let scaled = crate::ui_scale::begin_ui_camera();
-        crate::ui_scale::set_overlay_mouse(true);
+        let scaled = !is_shop && crate::ui_scale::begin_ui_camera();
+        crate::ui_scale::set_overlay_mouse(!is_shop);
         match overlay {
             OverlayScreen::Dialogue(_) => self.draw_dialogue_overlay(data),
             OverlayScreen::Shop => self.draw_shop_overlay(data, art),
@@ -41,7 +42,7 @@ impl GameplayState {
             OverlayScreen::Alchemy => self.draw_alchemy_overlay(data, art),
             OverlayScreen::Inventory => self.draw_inventory_overlay(data, art),
         }
-        if !matches!(overlay, OverlayScreen::Alchemy) {
+        if !matches!(overlay, OverlayScreen::Alchemy | OverlayScreen::Shop) {
             crate::ui::draw_overlay_close_control();
         }
         crate::ui_scale::set_overlay_mouse(false);

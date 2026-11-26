@@ -33,6 +33,7 @@ mod overlay_pause;
 mod overlay_quest_board;
 mod overlay_rune;
 mod overlay_shop;
+mod overlay_shop_layout;
 mod overlay_sleep_flash;
 mod panels;
 mod prompts;
@@ -74,10 +75,9 @@ pub(crate) use overlay_exports::{
 use overlay_layout::standard_overlay_panel_rect;
 pub(crate) use overlay_layout::{
     archive_filter_rect, archive_list_entry_rect, overlay_close_rect, overlay_primary_action_rect,
-    shop_entry_rect, shop_next_rect, shop_panel_rect, shop_previous_rect, shop_sort_rect,
-    shop_tab_rect, shop_visible_rows, standard_overlay_entry_rect, standard_overlay_next_rect,
-    standard_overlay_previous_rect, SHOP_BUY_VISIBLE_ROWS, SHOP_SELL_VISIBLE_ROWS,
+    standard_overlay_entry_rect, standard_overlay_next_rect, standard_overlay_previous_rect,
 };
+pub(crate) use overlay_shop_layout::ShopLayout;
 pub(crate) use panels::{
     draw_overlay_backdrop, draw_overlay_close_control, draw_overlay_footer,
     draw_overlay_primary_action, draw_overlay_subtitle, draw_panel, draw_panel_frame,
