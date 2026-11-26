@@ -14,8 +14,11 @@ impl GameplayState {
         let offset = self.camera_offset(area);
         self.draw_area(area, offset, data, art);
         self.draw_player(offset, art);
-        // The workbench has its own controls and covers the exploration HUD.
-        if !matches!(self.overlay(), Some(OverlayScreen::Rune)) {
+        // These panels have their own controls and cover the exploration HUD.
+        if !matches!(
+            self.overlay(),
+            Some(OverlayScreen::Rune | OverlayScreen::QuestBoard)
+        ) {
             self.draw_hud(area, data, art);
         }
         self.draw_overlay_or_prompt(area, data, art);

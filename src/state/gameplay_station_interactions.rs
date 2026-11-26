@@ -39,7 +39,6 @@ impl GameplayState {
             }
             StationKind::QuestBoard => {
                 self.set_overlay(OverlayScreen::QuestBoard);
-                self.ui.shop_index = 0;
                 self.runtime.status_text = station_interaction_text::reading_quest_board();
                 true
             }

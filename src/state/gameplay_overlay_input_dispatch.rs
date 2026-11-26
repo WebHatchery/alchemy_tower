@@ -39,6 +39,7 @@ impl GameplayState {
             OverlayScreen::Shop => crate::ui::ShopLayout::current().close,
             OverlayScreen::Dialogue(_) => crate::ui::DialogueLayout::current().close,
             OverlayScreen::Rune => crate::ui::ListDetailLayout::current().close,
+            OverlayScreen::QuestBoard => crate::ui::ListDetailLayout::with_tabs().close,
             _ => crate::ui::overlay_close_rect(),
         };
         crate::ui_scale::set_overlay_mouse(!overlay.uses_window_coordinates());

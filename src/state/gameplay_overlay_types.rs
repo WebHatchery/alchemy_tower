@@ -29,6 +29,8 @@ pub(super) struct OverlayState {
     pub(super) shop_buy_tab: bool,
     pub(super) shop_index: usize,
     pub(super) dialogue_page: usize,
+    pub(super) board_tab: BoardTab,
+    pub(super) board_index: usize,
     pub(super) rune_index: usize,
     pub(super) archive_tab: usize,
     pub(super) archive_index: usize,
@@ -67,7 +69,30 @@ pub(super) enum OverlayScreen {
 
 impl OverlayScreen {
     pub(super) fn uses_window_coordinates(&self) -> bool {
-        matches!(self, Self::Shop | Self::Dialogue(_) | Self::Rune)
+        matches!(
+            self,
+            Self::Shop | Self::Dialogue(_) | Self::Rune | Self::QuestBoard
+        )
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub(super) enum BoardTab {
+    #[default]
+    Available,
+    Active,
+    Locked,
+}
+
+impl BoardTab {
+    pub(super) const ALL: [Self; 3] = [Self::Available, Self::Active, Self::Locked];
+
+    pub(super) fn label_key(self) -> &'static str {
+        match self {
+            Self::Available => "overlay_quest_available",
+            Self::Active => "overlay_quest_active",
+            Self::Locked => "overlay_quest_locked",
+        }
     }
 }
 

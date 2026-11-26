@@ -1,113 +1,100 @@
-use super::gameplay_overlay_window::visible_window_start;
+//! Presents the selected request with its costs and state.
+
+use super::gameplay_overlay_types::BoardTab;
+use super::gameplay_overlay_window::paged_window;
 use super::GameplayState;
-use crate::content::{ui_copy, ui_format, ui_text};
+use crate::content::{ui_copy, ui_format};
 use crate::data::GameData;
-use crate::view_models::quest_board::{QuestBoardOverlayEntry, QuestBoardOverlayView};
-
-/// The available box is 232px tall and cards sit 64px apart, so three fit. A
-/// fourth used to draw straight over the "Locked Requests" heading below it.
-const VISIBLE_BOARD_ROWS: usize = 3;
-
-/// The locked box is 54px, which is three lines, and one locked summary already
-/// wraps to two of them. Listing every locked request ran the text through both
-/// sections beneath it; two summaries still spilled the third line. One summary
-/// plus a count is what actually fits, measured rather than assumed.
-const VISIBLE_LOCKED_SUMMARIES: usize = 1;
-
-fn locked_summary_text(locked: &[String]) -> String {
-    if locked.is_empty() {
-        return ui_copy("overlay_none").to_owned();
-    }
-    let shown = locked
-        .iter()
-        .take(VISIBLE_LOCKED_SUMMARIES)
-        .cloned()
-        .collect::<Vec<_>>()
-        .join("  ");
-    let hidden = locked.len().saturating_sub(VISIBLE_LOCKED_SUMMARIES);
-    if hidden == 0 {
-        return shown;
-    }
-    format!(
-        "{shown}  {}",
-        ui_format(
-            "overlay_board_more_locked",
-            &[("count", &hidden.to_string())]
-        )
-    )
-}
+use crate::ui::ListDetailLayout;
+use crate::view_models::quest_board::{
+    QuestBoardDetail, QuestBoardOverlayEntry, QuestBoardOverlayView,
+};
 
 impl GameplayState {
     pub(super) fn quest_board_overlay_view(&self, data: &GameData) -> QuestBoardOverlayView {
-        let actions = self.board_actions(data);
-        let total = actions.len();
-        let start = visible_window_start(self.ui.shop_index, total, VISIBLE_BOARD_ROWS);
-        let range_text = (total > VISIBLE_BOARD_ROWS).then(|| {
+        let entries = self.board_entries(data);
+        let total = entries.len();
+        let rows_per_page = ListDetailLayout::with_tabs().visible_rows();
+        let selection = self.ui.board_index.min(total.saturating_sub(1));
+        let (start, _) = paged_window(selection, total, rows_per_page);
+        let range_text = (total > rows_per_page).then(|| {
             ui_format(
                 "overlay_board_range",
                 &[
                     ("first", &(start + 1).to_string()),
-                    ("last", &(start + VISIBLE_BOARD_ROWS).min(total).to_string()),
+                    ("last", &(start + rows_per_page).min(total).to_string()),
                     ("total", &total.to_string()),
                 ],
             )
         });
-        let entries = actions
+        let selected = entries.get(selection).map(|entry| {
+            let quest = entry.quest;
+            let mut terms = vec![ui_format(
+                "overlay_board_required_item",
+                &[
+                    ("item", data.item_name(&quest.required_item_id)),
+                    ("amount", &quest.required_amount.to_string()),
+                ],
+            )];
+            if !quest.minimum_quality_band.is_empty() {
+                terms.push(ui_format(
+                    "overlay_board_quality",
+                    &[("quality", &quest.minimum_quality_band)],
+                ));
+            }
+            if quest.coin_cost > 0 {
+                terms.push(ui_format(
+                    "overlay_board_coin_cost",
+                    &[
+                        ("cost", &quest.coin_cost.to_string()),
+                        ("balance", &self.coins.to_string()),
+                    ],
+                ));
+            }
+            terms.push(ui_format(
+                "overlay_board_reward",
+                &[("coins", &quest.reward_coins.to_string())],
+            ));
+            if self.ui.board_tab == BoardTab::Locked {
+                terms.insert(0, self.quest_unlock_summary(data, quest));
+            }
+            let action = entry.deliver.map(|deliver| {
+                ui_copy(if deliver {
+                    "overlay_board_deliver"
+                } else {
+                    "overlay_board_accept"
+                })
+            });
+            QuestBoardDetail {
+                title: quest.title.clone(),
+                terms,
+                description: quest.description.clone(),
+                action,
+            }
+        });
+        let rows = entries
             .iter()
             .enumerate()
             .skip(start)
-            .take(VISIBLE_BOARD_ROWS)
-            .filter_map(|(index, action)| {
-                data.quest(&action.quest_id).map(|quest| {
-                    let reward = ui_format(
-                        "overlay_reward",
-                        &[("coins", &quest.reward_coins.to_string())],
-                    );
-                    QuestBoardOverlayEntry {
-                        title: if action.deliver {
-                            ui_format("overlay_quest_deliver_title", &[("title", &quest.title)])
-                        } else {
-                            quest.title.clone()
-                        },
-                        detail: if action.deliver {
-                            ui_copy("overlay_quest_deliver_detail").to_owned()
-                        } else {
-                            self.quest_location_hint(data, quest)
-                        },
-                        meta: reward,
-                        selected: self.quest_board_entry_selected(index),
-                    }
-                })
+            .take(rows_per_page)
+            .map(|(index, entry)| QuestBoardOverlayEntry {
+                title: entry.quest.title.clone(),
+                ready_to_deliver: entry.deliver == Some(true),
+                selected: index == selection,
             })
             .collect();
-
-        let locked = self.locked_board_quest_summaries(data);
-        let active = self.active_board_quest_titles(data);
-
+        let empty_key = match self.ui.board_tab {
+            BoardTab::Available => "overlay_quest_none_available",
+            BoardTab::Active => "overlay_board_none_active",
+            BoardTab::Locked => "overlay_board_none_locked",
+        };
         QuestBoardOverlayView {
-            title: ui_copy("overlay_quest_board_title").to_owned(),
-            subtitle: ui_text().overlays.quest_board_subtitle.clone(),
-            available_title: ui_copy("overlay_quest_available").to_owned(),
-            empty_text: self.unavailable_state_text(ui_copy("overlay_quest_none_available")),
+            title: ui_copy("overlay_quest_board_title"),
+            tabs: BoardTab::ALL.map(|tab| (ui_copy(tab.label_key()), tab == self.ui.board_tab)),
+            empty_text: ui_copy(empty_key),
             range_text,
-            entries,
-            locked_title: ui_copy("overlay_quest_locked").to_owned(),
-            locked_text: locked_summary_text(&locked),
-            active_title: ui_copy("overlay_quest_active").to_owned(),
-            active_text: if active.is_empty() {
-                ui_copy("overlay_none").to_owned()
-            } else {
-                active.join(", ")
-            },
-            footer_text: quest_board_footer_text(),
+            rows,
+            selected,
         }
     }
 }
-
-fn quest_board_footer_text() -> String {
-    ui_copy("overlay_quest_board_footer").to_owned()
-}
-
-#[cfg(test)]
-#[path = "gameplay_quest_board_overlay_view/tests.rs"]
-mod tests;

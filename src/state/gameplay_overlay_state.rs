@@ -1,4 +1,4 @@
-use super::gameplay_overlay_types::{OverlayScreen, ARCHIVE_TABS};
+use super::gameplay_overlay_types::{BoardTab, OverlayScreen, ARCHIVE_TABS};
 use super::gameplay_types::GameplayState;
 
 impl GameplayState {
@@ -7,8 +7,13 @@ impl GameplayState {
     }
 
     pub(super) fn set_overlay(&mut self, overlay: OverlayScreen) {
-        if matches!(overlay, OverlayScreen::Dialogue(_)) {
-            self.ui.dialogue_page = 0;
+        match overlay {
+            OverlayScreen::Dialogue(_) => self.ui.dialogue_page = 0,
+            OverlayScreen::QuestBoard => {
+                self.ui.board_tab = BoardTab::Available;
+                self.ui.board_index = 0;
+            }
+            _ => {}
         }
         self.ui.current = Some(overlay);
     }
@@ -46,10 +51,6 @@ impl GameplayState {
 
     pub(super) fn selected_shop_entry<'a, T>(&self, entries: &'a [T]) -> Option<&'a T> {
         entries.get(self.ui.shop_index)
-    }
-
-    pub(super) fn quest_board_entry_selected(&self, index: usize) -> bool {
-        index == self.ui.shop_index
     }
 
     pub(super) fn journal_tab_index(&self) -> usize {

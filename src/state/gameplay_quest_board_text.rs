@@ -33,10 +33,3 @@ pub(super) fn delivered_status(quest: &QuestDefinition) -> String {
         ],
     )
 }
-
-pub(super) fn locked_line(quest: &QuestDefinition, requirements: &str) -> String {
-    ui_format(
-        "overlay_quest_locked_line",
-        &[("title", &quest.title), ("requirements", requirements)],
-    )
-}

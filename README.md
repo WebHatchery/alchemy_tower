@@ -61,7 +61,8 @@ showing those toolkit fields alone would create ineffective controls.
 
 The normal design canvas is 1280x720. The supported responsive range is 960x540
 and larger in landscape. 1920x1080 is a wide-layout check. 640x360 landscape
-has dedicated layouts for exploration, the shop, dialogue, and rune drafts.
+has dedicated layouts for exploration, the shop, dialogue, rune drafts, and the
+request board.
 Other overlays and 360x640 portrait still use the scaled layout where applicable.
 
 Exploration: the current decision is “what should I do next in this place?”
@@ -105,3 +106,8 @@ appear on the last page above Continue, with Close on the left.
 At the rune workshop, selecting a draft previews the result and shows the
 potion and rune it needs, including how many are held. Imbue spends those
 items. Previous and Next browse drafts, and Close leaves the workshop.
+
+The request board lets players inspect an entry before committing. Available
+shows requests to accept or deliver, Active lists ongoing work, and Locked
+shows why a request is unavailable. The selected request shows the required
+items, quality, coin cost, and reward. Accept and Deliver return to the world.

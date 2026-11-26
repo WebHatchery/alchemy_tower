@@ -1,80 +1,97 @@
+//! Draws the board's request tabs, selection, and explicit transaction action.
+
 use super::{
-    draw_overlay_backdrop, draw_overlay_footer, draw_overlay_section_box,
-    draw_overlay_section_title, draw_overlay_subtitle, draw_panel, draw_selection_card,
-    draw_state_banner, draw_wrapped_text, standard_overlay_panel_rect,
+    draw_action_button, draw_overlay_section_box, draw_overlay_tab, draw_panel,
+    draw_selection_card, text::wrapped_lines, ListDetailLayout,
 };
-use crate::view_models::quest_board::QuestBoardOverlayView;
-use macroquad_toolkit::colors::dark;
-use macroquad_toolkit::ui::draw_ui_text;
+use crate::content::ui_copy;
+use crate::view_models::quest_board::{QuestBoardDetail, QuestBoardOverlayView};
+use macroquad::prelude::*;
+use macroquad_toolkit::{colors::dark, ui::draw_ui_text};
 
 pub(crate) fn draw_quest_board_overlay_view(view: &QuestBoardOverlayView) {
-    draw_overlay_backdrop();
-    let panel = standard_overlay_panel_rect();
-    let x = panel.x;
-    let y = panel.y;
-    let w = panel.w;
-    let h = panel.h;
-    draw_panel(x, y, w, h, &view.title);
-    draw_overlay_subtitle(x, y, &view.subtitle);
-    draw_overlay_section_title(
-        x + 20.0,
-        y + 122.0,
-        &view.available_title,
-        view.range_text.as_deref(),
+    let layout = ListDetailLayout::with_tabs();
+    let panel = layout.panel;
+    let detail = layout.detail;
+    draw_rectangle(
+        0.0,
+        0.0,
+        screen_width(),
+        screen_height(),
+        Color::from_rgba(0, 0, 0, 150),
     );
-    draw_overlay_section_box(x + 20.0, y + 136.0, w - 40.0, 232.0);
-    let mut row_y = y + 168.0;
-    if view.entries.is_empty() {
-        draw_state_banner(x + 32.0, row_y - 16.0, w - 64.0, &view.empty_text, false);
+    draw_panel(panel.x, panel.y, panel.w, panel.h, view.title);
+    draw_action_button(layout.close, ui_copy("overlay_close"), 0.0);
+    for (index, (label, active)) in view.tabs.iter().copied().enumerate() {
+        draw_overlay_tab(layout.tab(index, view.tabs.len()), label, active);
+    }
+    if let Some(range) = &view.range_text {
+        draw_ui_text(range, detail.x, panel.y + 27.0, 16.0, dark::TEXT_DIM);
+        draw_action_button(layout.previous, ui_copy("overlay_inventory_previous"), 0.0);
+        draw_action_button(layout.next, ui_copy("overlay_inventory_next"), 0.0);
+    }
+    for (index, entry) in view.rows.iter().enumerate() {
+        let row = layout.row(index);
+        let ready = if entry.ready_to_deliver {
+            ui_copy("overlay_board_ready")
+        } else {
+            ""
+        };
+        draw_selection_card(
+            row.x,
+            row.y,
+            row.w,
+            row.h,
+            entry.selected,
+            true,
+            &entry.title,
+            "",
+            ready,
+        );
+    }
+    draw_overlay_section_box(detail.x, detail.y, detail.w, detail.h);
+    if let Some(selected) = &view.selected {
+        draw_selected_request(selected, detail);
+        if let Some(action) = selected.action {
+            draw_action_button(layout.action, action, 0.0);
+        }
     } else {
-        for entry in &view.entries {
-            draw_selection_card(
-                x + 32.0,
-                row_y - 24.0,
-                w - 64.0,
-                58.0,
-                entry.selected,
-                true,
-                &entry.title,
-                &entry.detail,
-                &entry.meta,
-            );
-            row_y += 64.0;
+        draw_ui_text(
+            view.empty_text,
+            detail.x + 12.0,
+            detail.y + 26.0,
+            18.0,
+            dark::TEXT_BRIGHT,
+        );
+    }
+}
+
+fn draw_selected_request(request: &QuestBoardDetail, detail: Rect) {
+    let x = detail.x + 12.0;
+    let width = (detail.w - 24.0).max(1.0);
+    let mut y = detail.y + 26.0;
+    for line in wrapped_lines(&request.title, width, 21.0)
+        .into_iter()
+        .take(2)
+    {
+        draw_ui_text(&line, x, y, 21.0, dark::TEXT_BRIGHT);
+        y += 23.0;
+    }
+    for term in &request.terms {
+        for line in wrapped_lines(term, width, 16.0) {
+            if y > detail.bottom() - 8.0 {
+                return;
+            }
+            draw_ui_text(&line, x, y, 16.0, dark::TEXT_BRIGHT);
+            y += 18.0;
         }
     }
-    draw_ui_text(
-        &view.locked_title,
-        x + 20.0,
-        y + h - 200.0,
-        22.0,
-        dark::TEXT_BRIGHT,
-    );
-    draw_overlay_section_box(x + 20.0, y + h - 186.0, w - 40.0, 54.0);
-    draw_wrapped_text(
-        &view.locked_text,
-        x + 32.0,
-        y + h - 164.0,
-        w - 64.0,
-        16.0,
-        18.0,
-        dark::TEXT_DIM,
-    );
-    draw_ui_text(
-        &view.active_title,
-        x + 20.0,
-        y + h - 120.0,
-        24.0,
-        dark::TEXT_BRIGHT,
-    );
-    draw_overlay_section_box(x + 20.0, y + h - 106.0, w - 40.0, 52.0);
-    draw_wrapped_text(
-        &view.active_text,
-        x + 32.0,
-        y + h - 84.0,
-        w - 64.0,
-        18.0,
-        20.0,
-        dark::TEXT_DIM,
-    );
-    draw_overlay_footer(x, y, w, h, &view.footer_text);
+    y += 5.0;
+    for line in wrapped_lines(&request.description, width, 16.0) {
+        if y > detail.bottom() - 8.0 {
+            return;
+        }
+        draw_ui_text(&line, x, y, 16.0, dark::TEXT_DIM);
+        y += 18.0;
+    }
 }

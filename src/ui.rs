@@ -75,10 +75,8 @@ pub(crate) use overlay_exports::{
     note_detail_top, HERB_DETAIL_BLOCK_GAP, HERB_DETAIL_LINE_HEIGHT, HERB_DETAIL_TOP_GAP,
     HERB_LINE_STEP, HERB_ROW_STEP, NOTES_BOTTOM_MARGIN, NOTE_DETAIL_LINE_HEIGHT,
 };
-use overlay_layout::standard_overlay_panel_rect;
 pub(crate) use overlay_layout::{
     archive_filter_rect, archive_list_entry_rect, overlay_close_rect, overlay_primary_action_rect,
-    standard_overlay_entry_rect,
 };
 pub(crate) use overlay_list_detail_layout::ListDetailLayout;
 pub(crate) use overlay_shop_layout::ShopLayout;

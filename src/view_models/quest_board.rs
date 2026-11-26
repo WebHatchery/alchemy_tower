@@ -1,21 +1,21 @@
 pub(crate) struct QuestBoardOverlayView {
-    pub(crate) title: String,
-    pub(crate) subtitle: String,
-    pub(crate) available_title: String,
-    pub(crate) empty_text: String,
-    /// Set only when there are more requests than the box shows.
+    pub(crate) title: &'static str,
+    pub(crate) tabs: [(&'static str, bool); 3],
+    pub(crate) empty_text: &'static str,
     pub(crate) range_text: Option<String>,
-    pub(crate) entries: Vec<QuestBoardOverlayEntry>,
-    pub(crate) locked_title: String,
-    pub(crate) locked_text: String,
-    pub(crate) active_title: String,
-    pub(crate) active_text: String,
-    pub(crate) footer_text: String,
+    pub(crate) rows: Vec<QuestBoardOverlayEntry>,
+    pub(crate) selected: Option<QuestBoardDetail>,
 }
 
 pub(crate) struct QuestBoardOverlayEntry {
     pub(crate) title: String,
-    pub(crate) detail: String,
-    pub(crate) meta: String,
+    pub(crate) ready_to_deliver: bool,
     pub(crate) selected: bool,
+}
+
+pub(crate) struct QuestBoardDetail {
+    pub(crate) title: String,
+    pub(crate) terms: Vec<String>,
+    pub(crate) description: String,
+    pub(crate) action: Option<&'static str>,
 }

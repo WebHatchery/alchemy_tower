@@ -102,3 +102,20 @@ milestone. Reopen ACT → Next → Second Spring Tonic → Imbue → Close.
 The save showed one Verdant Restorative and one Echo Rune spent, one
 Second Spring Tonic added, and one imbuement milestone. A browser resize
 to 960x540 retained the selected draft and its readable cost.
+
+## Request board
+
+Native captures at 640x360, 960x540, and 1280x720 showed the selected ready
+order, item and quality requirements, reward, Deliver, and Close. At 640x360
+in Chromium, the save started at the board with a Serviceable Healing
+Draught and Roadside Lanterns already active.
+
+1. Tap ACT → Locked → Next → second row, then Active. Both tabs showed the
+   selected request without a transaction button.
+2. Tap Available → Next → Previous → Restorative Shelves twice → Close.
+   Pause → Save showed the original inventory, balance, and active request.
+3. Reopen ACT → Accept. The board closed and the save showed Restorative
+   Shelves started with the draught untouched.
+4. Reopen ACT → Deliver. The board closed and the save showed one draught
+   spent, the repeatable request on cooldown, and the balance at 40 coins
+   after a 28-coin payout.

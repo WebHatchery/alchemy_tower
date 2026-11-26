@@ -1,11 +1,11 @@
 # Alchemy Tower TODO
 
-- [ ] **P1 — Finish short-landscape layouts.** Reflow the archive and quest board at
+- [ ] **P1 — Finish short-landscape layouts.** Reflow the archive at
   640x360. Start with `src/ui_scale.rs` and the layout modules.
   Keep prices, selected items, confirmation, and Back/Cancel visible with matching hit bounds.
 
 - [ ] **P1 — Exercise remaining transactional controls with agent-driven input.** Run the select ->
-  inspect -> commit/cancel paths for the archive and quest board in a local browser build. Fix
+  inspect -> commit/cancel paths for the archive in a local browser build. Fix
   reproduced duplicate actions, lost selection, or input passing through dialogs. Record the
   exact viewport and input sequence.
 

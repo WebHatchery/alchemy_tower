@@ -18,6 +18,14 @@ pub(crate) struct ListDetailLayout {
 
 impl ListDetailLayout {
     pub(crate) fn current() -> Self {
+        Self::with_body_top(82.0)
+    }
+
+    pub(crate) fn with_tabs() -> Self {
+        Self::with_body_top(106.0)
+    }
+
+    fn with_body_top(body_top: f32) -> Self {
         let width = (screen_width() - 24.0).min(980.0);
         let height = (screen_height() - 24.0).min(508.0);
         let panel = Rect::new(
@@ -27,7 +35,7 @@ impl ListDetailLayout {
             height,
         );
         let footer_y = panel.bottom() - 56.0;
-        let body_y = panel.y + 82.0;
+        let body_y = panel.y + body_top;
         let body_height = (footer_y - 10.0 - body_y).max(1.0);
         let list = Rect::new(
             panel.x + INSET,
@@ -66,6 +74,18 @@ impl ListDetailLayout {
             self.list.y + offset as f32 * ROW_STEP,
             self.list.w,
             ROW_HEIGHT,
+        )
+    }
+
+    pub(crate) fn tab(&self, index: usize, count: usize) -> Rect {
+        let gap = 8.0;
+        let width =
+            (self.panel.w - 2.0 * INSET - gap * count.saturating_sub(1) as f32) / count as f32;
+        Rect::new(
+            self.list.x + index as f32 * (width + gap),
+            self.panel.y + 52.0,
+            width,
+            39.0,
         )
     }
 }

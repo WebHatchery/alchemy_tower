@@ -1,10 +1,14 @@
-use super::gameplay_overlay_window::visible_window_start;
+//! Orders board requests and applies accepted requests and deliveries.
+
+use super::gameplay_overlay_types::BoardTab;
+use super::gameplay_overlay_window::paged_window;
 use super::GameplayState;
-use crate::data::GameData;
+use crate::data::{GameData, QuestDefinition};
 use crate::input::{
     cancel_pressed, confirm_pressed, left_mouse_released, mouse_position_point,
     rect_contains_point, select_next_pressed, select_previous_pressed,
 };
+use crate::ui::ListDetailLayout;
 
 #[path = "gameplay_quest_board_text.rs"]
 mod quest_board_text;
@@ -16,6 +20,11 @@ pub(super) struct BoardAction {
     pub(super) deliver: bool,
 }
 
+pub(super) struct BoardEntry<'a> {
+    pub(super) quest: &'a QuestDefinition,
+    pub(super) deliver: Option<bool>,
+}
+
 impl GameplayState {
     pub(super) fn handle_quest_board_inputs(&mut self, data: &GameData) {
         if cancel_pressed() {
@@ -23,48 +32,67 @@ impl GameplayState {
             self.runtime.status_text = quest_board_text::closed();
             return;
         }
-        let actions = self.board_actions(data);
-        if actions.is_empty() {
+        let layout = ListDetailLayout::with_tabs();
+        let pointer = left_mouse_released().then(mouse_position_point);
+        if let Some(point) = pointer {
+            for (index, tab) in BoardTab::ALL.into_iter().enumerate() {
+                if rect_contains_point(layout.tab(index, BoardTab::ALL.len()), point) {
+                    self.ui.board_tab = tab;
+                    self.ui.board_index = 0;
+                    return;
+                }
+            }
+        }
+        let entries = self.board_entries(data);
+        if entries.is_empty() {
             return;
         }
-        if left_mouse_released() {
-            let point = mouse_position_point();
-            let start = visible_window_start(self.ui.shop_index, actions.len(), 3);
-            for offset in 0..actions.len().saturating_sub(start).min(3) {
-                if !rect_contains_point(
-                    crate::ui::standard_overlay_entry_rect(offset, 144.0),
-                    point,
-                ) {
-                    continue;
-                }
-                let index = start + offset;
-                if self.ui.shop_index == index {
-                    self.confirm_board_action(data, &actions[index]);
-                } else {
-                    self.ui.shop_index = index;
+        self.ui.board_index = self.ui.board_index.min(entries.len() - 1);
+        let mut confirm = confirm_pressed();
+        if let Some(point) = pointer {
+            let rows = layout.visible_rows();
+            let (start, _) = paged_window(self.ui.board_index, entries.len(), rows);
+            if entries.len() > rows && rect_contains_point(layout.previous, point) {
+                if start > 0 {
+                    self.ui.board_index = start.saturating_sub(rows);
                 }
                 return;
             }
-        }
-        if select_previous_pressed() {
-            self.ui.shop_index = self.ui.shop_index.saturating_sub(1);
-        }
-        if select_next_pressed() {
-            self.ui.shop_index = (self.ui.shop_index + 1).min(actions.len().saturating_sub(1));
-        }
-        if confirm_pressed() {
-            if let Some(action) = actions.get(self.ui.shop_index) {
-                self.confirm_board_action(data, action);
+            if entries.len() > rows && rect_contains_point(layout.next, point) {
+                if start + rows < entries.len() {
+                    self.ui.board_index = start + rows;
+                }
+                return;
+            }
+            confirm |= rect_contains_point(layout.action, point);
+            for offset in 0..(entries.len() - start).min(rows) {
+                if rect_contains_point(layout.row(offset), point) {
+                    self.ui.board_index = start + offset;
+                    return;
+                }
             }
         }
-    }
-
-    fn confirm_board_action(&mut self, data: &GameData, action: &BoardAction) {
-        if action.deliver {
-            self.deliver_board_quest(data, &action.quest_id);
-        } else {
-            self.accept_board_quest(data, &action.quest_id);
+        if select_previous_pressed() {
+            self.ui.board_index = self.ui.board_index.saturating_sub(1);
         }
+        if select_next_pressed() {
+            self.ui.board_index = (self.ui.board_index + 1).min(entries.len() - 1);
+        }
+        if !confirm {
+            return;
+        }
+        let selected = &entries[self.ui.board_index];
+        let Some(deliver) = selected.deliver else {
+            return;
+        };
+        if deliver {
+            self.deliver_board_quest(data, &selected.quest.id);
+        } else {
+            self.accept_board_quest(data, &selected.quest.id);
+        }
+        // Accept can turn into Deliver immediately. Reopening the board
+        // gives the new action a separate deliberate gesture.
+        self.clear_overlay();
     }
 
     fn accept_board_quest(&mut self, data: &GameData, quest_id: &str) {
@@ -184,32 +212,39 @@ impl GameplayState {
             .is_none_or(|available_day| self.world.day_index >= *available_day)
     }
 
-    pub(super) fn locked_board_quest_summaries(&self, data: &GameData) -> Vec<String> {
+    pub(super) fn board_entries<'a>(&self, data: &'a GameData) -> Vec<BoardEntry<'a>> {
+        if self.ui.board_tab == BoardTab::Available {
+            return self
+                .board_actions(data)
+                .into_iter()
+                .filter_map(|action| {
+                    data.quest(&action.quest_id).map(|quest| BoardEntry {
+                        quest,
+                        deliver: Some(action.deliver),
+                    })
+                })
+                .collect();
+        }
         data.quests
             .iter()
-            .filter(|quest| quest.giver_npc_id == "quest_board")
-            .filter(|quest| !self.progression.started_quests.contains(&quest.id))
-            .filter(|quest| !self.progression.completed_quests.contains(&quest.id))
-            .filter(|quest| !self.quest_is_available(quest))
-            .map(|quest| {
-                let requirements = self.locked_state_text(&self.quest_unlock_summary(data, quest));
-                quest_board_text::locked_line(quest, &requirements)
+            .filter(|quest| match self.ui.board_tab {
+                BoardTab::Available => false,
+                BoardTab::Active => {
+                    self.progression.started_quests.contains(&quest.id)
+                        && (quest.giver_npc_id != "quest_board"
+                            || !self.quest_requirements_met(data, quest))
+                }
+                BoardTab::Locked => {
+                    quest.giver_npc_id == "quest_board"
+                        && !self.progression.started_quests.contains(&quest.id)
+                        && !self.progression.completed_quests.contains(&quest.id)
+                        && !self.quest_is_available(quest)
+                }
             })
-            .collect()
-    }
-
-    pub(super) fn active_board_quest_titles(&self, data: &GameData) -> Vec<String> {
-        // Started requests still being worked on. A board request that is ready
-        // to hand in is omitted here because it shows up as a selectable
-        // deliver entry instead.
-        self.progression
-            .started_quests
-            .iter()
-            .filter_map(|quest_id| data.quest(quest_id))
-            .filter(|quest| {
-                quest.giver_npc_id != "quest_board" || !self.quest_requirements_met(data, quest)
+            .map(|quest| BoardEntry {
+                quest,
+                deliver: None,
             })
-            .map(|quest| quest.title.clone())
             .collect()
     }
 }
