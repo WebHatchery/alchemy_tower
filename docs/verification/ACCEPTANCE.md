@@ -138,6 +138,9 @@ reconstruction. Check each result through Close → Pause → Save.
 5. Reopen ACT → Reconstruct and tap the former button position again.
    The save contained one archive revelation and unchanged stock.
 
-The native 960x540 disassembly and duplication captures showed the separate
-action buttons. They also showed the last row overlapping the footer in the
-legacy layout. The archive reflow still needs to address that overlap.
+The 960x540 native Disassembly and Duplication captures show the last list
+row clear of the navigation and action buttons. The 640x360 native
+Experiments capture shows all six tabs and separate Filter and Details
+controls. In Chromium at 640x360, the transaction checks passed again
+after the reflow. The run also used Next, selected an experiment, tapped
+Details and Filter, and opened Mastery and Morphs before closing the archive.

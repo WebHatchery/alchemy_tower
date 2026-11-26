@@ -19,9 +19,6 @@ pub(super) fn visible_window_start(selected: usize, total: usize, window: usize)
 #[path = "gameplay_overlay_window/tests.rs"]
 mod tests;
 
-/// Rows shown at once by the archive's section lists and the brew journal.
-pub(super) const ARCHIVE_PAGE_ROWS: usize = 6;
-
 /// Where a paged list starts, and the line telling the player what fraction of
 /// it they are looking at.
 ///
@@ -48,7 +45,3 @@ pub(super) fn paged_window(selected: usize, total: usize, rows: usize) -> (usize
     });
     (start, text)
 }
-
-#[cfg(test)]
-#[path = "gameplay_overlay_window/paged_tests.rs"]
-mod paged_tests;

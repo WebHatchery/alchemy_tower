@@ -13,6 +13,7 @@ impl GameplayState {
                 self.ui.board_tab = BoardTab::Available;
                 self.ui.board_index = 0;
             }
+            OverlayScreen::Archive => self.ui.archive_detail_page = 0,
             _ => {}
         }
         self.ui.current = Some(overlay);

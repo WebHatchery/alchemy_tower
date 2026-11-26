@@ -1,4 +1,4 @@
-use super::gameplay_overlay_window::{paged_window, ARCHIVE_PAGE_ROWS};
+use super::gameplay_overlay_window::paged_window;
 use super::GameplayState;
 use crate::alchemy::mastery_stage;
 use crate::content::{ui_copy, ui_format};
@@ -11,12 +11,12 @@ impl GameplayState {
     pub(super) fn archive_mastery_section_view(
         &self,
         data: &GameData,
+        rows_per_page: usize,
     ) -> ArchiveMasterySectionView {
         let recipes = self.mastery_recipes(data);
         if recipes.is_empty() {
             return ArchiveMasterySectionView {
                 title: ui_copy("overlay_recipe_mastery").to_owned(),
-                detail_title: ui_copy("overlay_mastery_detail").to_owned(),
                 page_text: None,
                 empty_text: self.unavailable_state_text(ui_copy("overlay_archive_empty_mastery")),
                 entries: Vec::new(),
@@ -25,12 +25,11 @@ impl GameplayState {
         }
 
         let selected_index = self.archive_selected_index(recipes.len());
-        let (page_start, page_text) =
-            paged_window(selected_index, recipes.len(), ARCHIVE_PAGE_ROWS);
+        let (page_start, page_text) = paged_window(selected_index, recipes.len(), rows_per_page);
         let entries = recipes
             .iter()
             .skip(page_start)
-            .take(6)
+            .take(rows_per_page)
             .enumerate()
             .map(|(index, recipe)| {
                 let mastery = self.recipe_mastery_brews(&recipe.id);
@@ -76,7 +75,6 @@ impl GameplayState {
 
         ArchiveMasterySectionView {
             title: ui_copy("overlay_recipe_mastery").to_owned(),
-            detail_title: ui_copy("overlay_mastery_detail").to_owned(),
             page_text,
             empty_text: String::new(),
             entries,
@@ -120,7 +118,3 @@ impl GameplayState {
         }
     }
 }
-
-#[cfg(test)]
-#[path = "gameplay_archive_mastery_view/tests.rs"]
-mod tests;

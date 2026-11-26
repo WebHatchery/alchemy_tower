@@ -1,4 +1,4 @@
-use super::gameplay_overlay_window::{paged_window, ARCHIVE_PAGE_ROWS};
+use super::gameplay_overlay_window::paged_window;
 use super::GameplayState;
 use crate::content::{ui_copy, ui_format};
 use crate::data::GameData;
@@ -10,12 +10,12 @@ impl GameplayState {
     pub(super) fn archive_duplication_section_view(
         &self,
         data: &GameData,
+        rows_per_page: usize,
     ) -> ArchiveDuplicationSectionView {
         let item_ids = self.duplication_candidates(data);
         if item_ids.is_empty() {
             return ArchiveDuplicationSectionView {
                 title: ui_copy("overlay_duplication").to_string(),
-                cost_title: ui_copy("overlay_duplication_cost").to_string(),
                 help_text: duplication_help_text(),
                 page_text: None,
                 empty_text: self
@@ -26,12 +26,11 @@ impl GameplayState {
         }
 
         let selected_index = self.archive_selected_index(item_ids.len());
-        let (page_start, page_text) =
-            paged_window(selected_index, item_ids.len(), ARCHIVE_PAGE_ROWS);
+        let (page_start, page_text) = paged_window(selected_index, item_ids.len(), rows_per_page);
         let entries = item_ids
             .iter()
             .skip(page_start)
-            .take(6)
+            .take(rows_per_page)
             .enumerate()
             .filter_map(|(index, item_id)| {
                 data.item(item_id)?;
@@ -88,7 +87,6 @@ impl GameplayState {
 
         ArchiveDuplicationSectionView {
             title: ui_copy("overlay_duplication").to_string(),
-            cost_title: ui_copy("overlay_duplication_cost").to_string(),
             help_text: duplication_help_text(),
             page_text,
             empty_text: String::new(),

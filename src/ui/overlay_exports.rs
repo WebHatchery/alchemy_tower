@@ -4,14 +4,6 @@ pub(crate) use super::overlay_alchemy_formulae::draw_alchemy_formulae_panel_view
 pub(crate) use super::overlay_alchemy_preview::draw_alchemy_preview_panel_view;
 pub(crate) use super::overlay_alchemy_sections::draw_alchemy_materials_panel_view;
 pub(crate) use super::overlay_alchemy_slots::draw_alchemy_slots_panel_view;
-pub(crate) use super::overlay_archive_chrome::draw_archive_tabs;
-pub(crate) use super::overlay_archive_disassembly::draw_archive_disassembly_section_view;
-pub(crate) use super::overlay_archive_duplication::draw_archive_duplication_section_view;
-pub(crate) use super::overlay_archive_experiment_detail::draw_selected_experiment_record_view;
-pub(crate) use super::overlay_archive_experiments::draw_archive_experiments_section_view;
-pub(crate) use super::overlay_archive_mastery::draw_archive_mastery_section_view;
-pub(crate) use super::overlay_archive_morphs::draw_archive_morphs_section_view;
-pub(crate) use super::overlay_archive_timeline::draw_archive_timeline_section_view;
 pub(crate) use super::overlay_chrome::{
     draw_overlay_section_box, draw_overlay_section_title, draw_overlay_tab,
 };

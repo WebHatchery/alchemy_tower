@@ -52,7 +52,6 @@ impl GameplayState {
                 ),
             ],
             reconstruction_text,
-            reconstruction_locked: !reconstructed && !summary.reconstruction_ready,
         }
     }
 }

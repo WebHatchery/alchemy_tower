@@ -1,6 +1,8 @@
 use super::GameplayState;
 use crate::data::GameData;
 
+pub(super) const ARCHIVE_RECENT_MILESTONES: usize = 7;
+
 pub(super) struct ArchiveTimelineSummary {
     pub(super) recent_milestones: Vec<ArchiveTimelineMilestone>,
     pub(super) total_brews: u32,
@@ -35,7 +37,7 @@ impl GameplayState {
                 .journal_milestones
                 .iter()
                 .rev()
-                .take(7)
+                .take(ARCHIVE_RECENT_MILESTONES)
                 .map(|milestone| ArchiveTimelineMilestone {
                     title: milestone.title.clone(),
                     text: milestone.text.clone(),

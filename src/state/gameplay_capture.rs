@@ -72,12 +72,53 @@ impl GameplayState {
     /// Open the archive on a chosen tab with a selection past the first page —
     /// the console has five lists and there was no way to look at any of them.
     pub(crate) fn open_archive_sample(&mut self, data: &GameData, tab: usize, index: usize) {
+        if let Some(station) = data
+            .stations
+            .iter()
+            .find(|station| station.kind == crate::data::StationKind::ArchiveConsole)
+        {
+            self.world.current_area_id = station.area_id.clone();
+            self.world.player.position =
+                macroquad::prelude::vec2(station.position[0], station.position[1]);
+        }
+        self.progression.total_brews = 40;
         for recipe in &data.recipes {
             self.progression.known_recipes.insert(recipe.id.clone());
             self.progression.recipe_mastery.insert(recipe.id.clone(), 3);
         }
         for item in &data.items {
             self.inventory.insert(item.id.clone(), 2);
+        }
+        if tab == 0 {
+            for milestone in crate::content::narrative_text()
+                .milestones
+                .all()
+                .into_iter()
+                .take(5)
+            {
+                self.push_journal_milestone(&milestone.id, &milestone.title, &milestone.text);
+            }
+        }
+        if tab == 1 {
+            for (record, recipe) in data.recipes.iter().take(8).enumerate() {
+                let stable = record % 2 == 0;
+                self.progression
+                    .experiment_log
+                    .push(crate::data::ExperimentLogEntry {
+                        recipe_id: recipe.id.clone(),
+                        output_item_id: if stable {
+                            recipe.output_item_id.clone()
+                        } else {
+                            recipe.unstable_output_item_id.clone()
+                        },
+                        quality_score: if stable { 63 } else { 28 },
+                        quality_band: if stable { "Fine" } else { "Crude" }.to_owned(),
+                        stable,
+                        catalyst_item_id: String::new(),
+                        morph_output_item_id: String::new(),
+                        day_index: record as u32,
+                    });
+            }
         }
         self.coins = 500;
         self.ui.archive_tab = tab;

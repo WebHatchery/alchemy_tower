@@ -1,4 +1,4 @@
-use super::gameplay_overlay_window::{paged_window, ARCHIVE_PAGE_ROWS};
+use super::gameplay_overlay_window::paged_window;
 use super::GameplayState;
 use crate::alchemy::mastery_stage;
 use crate::content::{ui_copy, ui_format};
@@ -12,6 +12,7 @@ impl GameplayState {
     pub(super) fn archive_experiments_section_view(
         &self,
         data: &GameData,
+        rows_per_page: usize,
     ) -> ArchiveExperimentsSectionView {
         let entries = self.archive_experiment_entries();
         let filter_text = ui_format(
@@ -32,12 +33,11 @@ impl GameplayState {
         }
 
         let selected_index = self.archive_selected_index(entries.len());
-        let (page_start, page_text) =
-            paged_window(selected_index, entries.len(), ARCHIVE_PAGE_ROWS);
+        let (page_start, page_text) = paged_window(selected_index, entries.len(), rows_per_page);
         let row_entries = entries
             .iter()
             .skip(page_start)
-            .take(6)
+            .take(rows_per_page)
             .enumerate()
             .map(|(offset, entry)| {
                 let index = page_start + offset;
@@ -82,7 +82,6 @@ impl GameplayState {
         entry: &ExperimentLogEntry,
     ) -> ArchiveExperimentRecordView {
         ArchiveExperimentRecordView {
-            title: ui_copy("overlay_selected_record").to_owned(),
             output_text: ui_format(
                 "overlay_output",
                 &[("item", data.item_name(&entry.output_item_id))],

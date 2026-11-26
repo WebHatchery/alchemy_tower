@@ -6,7 +6,6 @@ pub mod settings;
 
 mod alchemy;
 mod alchemy_layout;
-mod archive_layout;
 mod art;
 mod audio;
 mod content;

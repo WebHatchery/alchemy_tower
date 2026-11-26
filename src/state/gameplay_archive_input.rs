@@ -3,7 +3,6 @@
 use super::gameplay_overlay_types::ARCHIVE_TABS;
 use super::gameplay_overlay_window::paged_window;
 use super::GameplayState;
-use crate::archive_layout::{archive_panel_rect, archive_tab_rect_at};
 use crate::content::{narrative_text, ui_copy};
 use crate::data::GameData;
 use crate::input::{
@@ -12,113 +11,105 @@ use crate::input::{
     switch_next_pressed, switch_previous_pressed,
 };
 
+use crate::ui::{archive_controls, ListDetailLayout};
+
 #[path = "gameplay_archive_input_text.rs"]
 mod archive_input_text;
 
 impl GameplayState {
     pub(super) fn handle_archive_inputs(&mut self, data: &GameData) {
-        if left_mouse_released() {
-            let point = mouse_position_point();
-            let panel = archive_panel_rect();
-            for index in 0..ARCHIVE_TABS.len() {
-                if rect_contains_point(archive_tab_rect_at(panel.x, panel.y, index), point) {
-                    self.ui.archive_tab = index;
-                    self.ui.archive_index = 0;
-                    return;
-                }
-            }
-            if self.archive_action_label(data).is_some()
-                && rect_contains_point(crate::ui::overlay_primary_action_rect(), point)
-            {
-                self.confirm_archive_selection(data);
-                return;
-            }
-            if self.archive_tab_id() == "experiments"
-                && rect_contains_point(crate::ui::archive_filter_rect(), point)
-            {
-                self.cycle_archive_experiment_filter();
-                return;
-            }
-            let selection_len = self.archive_selection_len(data);
-            if selection_len > 0 {
-                if selection_len > super::gameplay_overlay_window::ARCHIVE_PAGE_ROWS
-                    && rect_contains_point(crate::ui::archive_previous_rect(), point)
-                {
-                    let selected = self.archive_selected_index(selection_len);
-                    let (start, _) = paged_window(
-                        selected,
-                        selection_len,
-                        super::gameplay_overlay_window::ARCHIVE_PAGE_ROWS,
-                    );
-                    self.ui.archive_index =
-                        start.saturating_sub(super::gameplay_overlay_window::ARCHIVE_PAGE_ROWS);
-                    return;
-                }
-                if selection_len > super::gameplay_overlay_window::ARCHIVE_PAGE_ROWS
-                    && rect_contains_point(crate::ui::archive_next_rect(), point)
-                {
-                    let selected = self.archive_selected_index(selection_len);
-                    let (start, _) = paged_window(
-                        selected,
-                        selection_len,
-                        super::gameplay_overlay_window::ARCHIVE_PAGE_ROWS,
-                    );
-                    self.ui.archive_index = (start
-                        + super::gameplay_overlay_window::ARCHIVE_PAGE_ROWS)
-                        .min(selection_len.saturating_sub(1));
-                    return;
-                }
-                let selected = self.archive_selected_index(selection_len);
-                let (start, _) = paged_window(
-                    selected,
-                    selection_len,
-                    super::gameplay_overlay_window::ARCHIVE_PAGE_ROWS,
-                );
-                for offset in 0..selection_len
-                    .saturating_sub(start)
-                    .min(super::gameplay_overlay_window::ARCHIVE_PAGE_ROWS)
-                {
-                    if !rect_contains_point(crate::ui::archive_list_entry_rect(offset), point) {
-                        continue;
-                    }
-                    self.ui.archive_index = start + offset;
-                    return;
-                }
-            }
+        if left_mouse_released() && self.handle_archive_click(data, mouse_position_point()) {
+            return;
         }
         if switch_previous_pressed() {
-            self.ui.archive_tab = self.ui.archive_tab.saturating_sub(1);
-            self.ui.archive_index = 0;
+            self.select_archive_tab(self.ui.archive_tab.saturating_sub(1));
         }
         if switch_next_pressed() {
-            self.ui.archive_tab =
-                (self.ui.archive_tab + 1).min(ARCHIVE_TABS.len().saturating_sub(1));
-            self.ui.archive_index = 0;
+            self.select_archive_tab((self.ui.archive_tab + 1).min(ARCHIVE_TABS.len() - 1));
         }
 
-        let selection_len = self.archive_selection_len(data);
-        if selection_len > 0 {
-            if select_previous_pressed() {
-                self.ui.archive_index = self.ui.archive_index.saturating_sub(1);
-            }
-            if select_next_pressed() {
-                self.ui.archive_index =
-                    (self.ui.archive_index + 1).min(selection_len.saturating_sub(1));
-            }
-        } else {
-            self.ui.archive_index = 0;
+        let total = self.archive_selection_len(data);
+        let selected = self.archive_selected_index(total);
+        if select_previous_pressed() {
+            self.select_archive_row(selected.saturating_sub(1));
         }
-
-        if ARCHIVE_TABS[self.ui.archive_tab] == "experiments" && archive_filter_pressed() {
+        if select_next_pressed() {
+            self.select_archive_row((selected + 1).min(total.saturating_sub(1)));
+        }
+        if self.archive_tab_id() == "experiments" && archive_filter_pressed() {
             self.cycle_archive_experiment_filter();
         }
-
         if confirm_pressed() {
             self.confirm_archive_selection(data);
         }
         if cancel_pressed() {
             self.clear_overlay();
             self.runtime.status_text = archive_input_text::closed();
+        }
+    }
+
+    fn handle_archive_click(&mut self, data: &GameData, point: [f32; 2]) -> bool {
+        let layout = ListDetailLayout::with_tabs();
+        let rows = layout.visible_rows();
+        if let Some(index) = (0..ARCHIVE_TABS.len())
+            .find(|&index| rect_contains_point(layout.tab(index, ARCHIVE_TABS.len()), point))
+        {
+            self.select_archive_tab(index);
+            return true;
+        }
+        if rect_contains_point(layout.action, point) {
+            let view = self.archive_overlay_view(data, rows);
+            let controls = archive_controls(&layout, &view.section);
+            if controls
+                .details
+                .is_some_and(|rect| rect_contains_point(rect, point))
+            {
+                let page = self.ui.archive_detail_page.min(controls.detail_pages - 1);
+                self.ui.archive_detail_page = (page + 1) % controls.detail_pages;
+            } else if view.action.is_some() && rect_contains_point(controls.action, point) {
+                if self.archive_tab_id() == "experiments" {
+                    self.cycle_archive_experiment_filter();
+                } else {
+                    self.confirm_archive_selection(data);
+                }
+            }
+            return true;
+        }
+
+        let total = self.archive_selection_len(data);
+        let selected = self.archive_selected_index(total);
+        let (start, _) = paged_window(selected, total, rows);
+        if total > rows && rect_contains_point(layout.previous, point) {
+            if start > 0 {
+                self.select_archive_row(start.saturating_sub(rows));
+            }
+            return true;
+        }
+        if total > rows && rect_contains_point(layout.next, point) {
+            if start + rows < total {
+                self.select_archive_row(start + rows);
+            }
+            return true;
+        }
+        if let Some(offset) = (0..total.saturating_sub(start).min(rows))
+            .find(|&offset| rect_contains_point(layout.row(offset), point))
+        {
+            self.select_archive_row(start + offset);
+            return true;
+        }
+        false
+    }
+
+    fn select_archive_tab(&mut self, tab: usize) {
+        self.ui.archive_tab = tab;
+        self.ui.archive_index = 0;
+        self.ui.archive_detail_page = 0;
+    }
+
+    fn select_archive_row(&mut self, index: usize) {
+        if index != self.ui.archive_index {
+            self.ui.archive_index = index;
+            self.ui.archive_detail_page = 0;
         }
     }
 
@@ -142,6 +133,7 @@ impl GameplayState {
     }
 
     fn confirm_archive_selection(&mut self, data: &GameData) {
+        self.ui.archive_detail_page = 0;
         match ARCHIVE_TABS[self.ui.archive_tab] {
             "timeline" => self.handle_archive_timeline_submit(data),
             "disassembly" => {

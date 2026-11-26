@@ -61,8 +61,8 @@ showing those toolkit fields alone would create ineffective controls.
 
 The normal design canvas is 1280x720. The supported responsive range is 960x540
 and larger in landscape. 1920x1080 is a wide-layout check. 640x360 landscape
-has dedicated layouts for exploration, the shop, dialogue, rune drafts, and the
-request board.
+has dedicated layouts for exploration, the shop, dialogue, rune drafts, the
+request board, and the archive.
 Other overlays and 360x640 portrait still use the scaled layout where applicable.
 
 Exploration: the current decision is “what should I do next in this place?”
@@ -111,3 +111,8 @@ The request board lets players inspect an entry before committing. Available
 shows requests to accept or deliver, Active lists ongoing work, and Locked
 shows why a request is unavailable. The selected request shows the required
 items, quality, coin cost, and reward. Accept and Deliver return to the world.
+
+The archive keeps its six tabs, entry list, and selected record in view.
+Previous and Next browse the list. Details turns a longer record's pages
+while keeping its costs or status in place. The transaction button remains
+separate from the list.

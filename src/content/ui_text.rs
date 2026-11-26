@@ -46,7 +46,6 @@ pub(crate) struct PromptText {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct OverlayText {
-    pub(crate) archive_subtitle: String,
     pub(crate) alchemy_subtitle: String,
 }
 
@@ -87,7 +86,6 @@ impl UiText {
                 read_request_board: "[missing ui_text.prompts.read_request_board]".to_owned(),
             },
             overlays: OverlayText {
-                archive_subtitle: "[missing ui_text.overlays.archive_subtitle]".to_owned(),
                 alchemy_subtitle: "[missing ui_text.overlays.alchemy_subtitle]".to_owned(),
             },
             touch_controls: TouchControlText {

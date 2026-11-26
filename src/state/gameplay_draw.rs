@@ -17,7 +17,7 @@ impl GameplayState {
         // These panels have their own controls and cover the exploration HUD.
         if !matches!(
             self.overlay(),
-            Some(OverlayScreen::Rune | OverlayScreen::QuestBoard)
+            Some(OverlayScreen::Rune | OverlayScreen::QuestBoard | OverlayScreen::Archive)
         ) {
             self.draw_hud(area, data, art);
         }

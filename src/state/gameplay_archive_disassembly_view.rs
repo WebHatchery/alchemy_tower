@@ -1,4 +1,4 @@
-use super::gameplay_overlay_window::{paged_window, ARCHIVE_PAGE_ROWS};
+use super::gameplay_overlay_window::paged_window;
 use super::GameplayState;
 use crate::content::{ui_copy, ui_format};
 use crate::data::GameData;
@@ -8,6 +8,7 @@ impl GameplayState {
     pub(super) fn archive_disassembly_section_view(
         &self,
         data: &GameData,
+        rows_per_page: usize,
     ) -> ArchiveDisassemblySectionView {
         let recipes = self.available_disassembly_recipes(data);
         if recipes.is_empty() {
@@ -24,12 +25,11 @@ impl GameplayState {
         }
 
         let selected_index = self.archive_selected_index(recipes.len());
-        let (page_start, page_text) =
-            paged_window(selected_index, recipes.len(), ARCHIVE_PAGE_ROWS);
+        let (page_start, page_text) = paged_window(selected_index, recipes.len(), rows_per_page);
         let entries = recipes
             .iter()
             .skip(page_start)
-            .take(6)
+            .take(rows_per_page)
             .enumerate()
             .map(|(index, recipe)| ArchiveDisassemblyRecipeEntry {
                 title: data.item_name(&recipe.output_item_id).to_owned(),

@@ -44,26 +44,16 @@ mod gameplay_alchemy_slots_view;
 mod gameplay_alchemy_types;
 #[path = "gameplay_apply_targets.rs"]
 mod gameplay_apply_targets;
-#[path = "gameplay_archive_disassembly_draw.rs"]
-mod gameplay_archive_disassembly_draw;
 #[path = "gameplay_archive_disassembly_view.rs"]
 mod gameplay_archive_disassembly_view;
-#[path = "gameplay_archive_duplication_draw.rs"]
-mod gameplay_archive_duplication_draw;
 #[path = "gameplay_archive_duplication_view.rs"]
 mod gameplay_archive_duplication_view;
-#[path = "gameplay_archive_experiments_draw.rs"]
-mod gameplay_archive_experiments_draw;
 #[path = "gameplay_archive_experiments_view.rs"]
 mod gameplay_archive_experiments_view;
 #[path = "gameplay_archive_input.rs"]
 mod gameplay_archive_input;
-#[path = "gameplay_archive_mastery_draw.rs"]
-mod gameplay_archive_mastery_draw;
 #[path = "gameplay_archive_mastery_view.rs"]
 mod gameplay_archive_mastery_view;
-#[path = "gameplay_archive_morphs_draw.rs"]
-mod gameplay_archive_morphs_draw;
 #[path = "gameplay_archive_morphs_view.rs"]
 mod gameplay_archive_morphs_view;
 #[path = "gameplay_archive_overlay_draw.rs"]
@@ -72,8 +62,6 @@ mod gameplay_archive_overlay_draw;
 mod gameplay_archive_overlay_view;
 #[path = "gameplay_archive_progress.rs"]
 mod gameplay_archive_progress;
-#[path = "gameplay_archive_timeline_draw.rs"]
-mod gameplay_archive_timeline_draw;
 #[path = "gameplay_archive_timeline_view.rs"]
 mod gameplay_archive_timeline_view;
 #[path = "gameplay_bottle_stock.rs"]

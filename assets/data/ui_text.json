@@ -21,7 +21,6 @@
     "read_request_board": "Read request board"
   },
   "overlays": {
-    "archive_subtitle": "Recovered research, experiment records, and higher synthesis controls.",
     "alchemy_subtitle": "Tap materials, set the process, then tap BREW."
   },
   "touch_controls": {
@@ -541,14 +540,12 @@
     "overlay_archive_duplication_catalyst": "Catalyst: {item}",
     "overlay_archive_duplication_catalyst_required": "starlight shard required",
     "overlay_archive_duplication_help": "Duplicate consumes one starlight catalyst and the listed coin cost for one copy.",
-    "overlay_archive_footer_timeline": "Tap a section. Tap RECONSTRUCT when the recovered record is ready. Tap CLOSE to leave.",
-    "overlay_archive_footer_confirm": "Select an entry to inspect it. Use the action button to confirm or CLOSE to leave.",
+    "overlay_archive_balance": "Coins held {coins}",
+    "overlay_archive_disassembly_bottle": "Uses 1 {item} ({count})",
+    "overlay_archive_details_page": "Details {page}/{count}",
     "overlay_archive_disassemble_action": "DISASSEMBLE",
     "overlay_archive_duplicate_action": "DUPLICATE",
     "overlay_archive_reconstruct_action": "RECONSTRUCT",
-    "overlay_archive_footer_filter": "Tap a section or an entry to browse. Tap FILTER to change the experiment view. Tap CLOSE to leave.",
-    "overlay_archive_footer_browse": "Tap a section or an entry to browse. Tap CLOSE to leave.",
-    "overlay_archive_footer_close": "Tap a section to read it. Tap CLOSE to leave.",
     "overlay_ending_title": "Observatory",
     "overlay_ending_more": "There is more. Tap NEXT to read on.",
     "overlay_journal_title": "Field Journal",

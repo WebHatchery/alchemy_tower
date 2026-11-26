@@ -1,4 +1,4 @@
-use super::gameplay_overlay_window::{paged_window, ARCHIVE_PAGE_ROWS};
+use super::gameplay_overlay_window::paged_window;
 use super::GameplayState;
 use crate::content::{ui_copy, ui_format};
 use crate::data::GameData;
@@ -8,12 +8,15 @@ use crate::view_models::archive::{
 };
 
 impl GameplayState {
-    pub(super) fn archive_morphs_section_view(&self, data: &GameData) -> ArchiveMorphsSectionView {
+    pub(super) fn archive_morphs_section_view(
+        &self,
+        data: &GameData,
+        rows_per_page: usize,
+    ) -> ArchiveMorphsSectionView {
         let recipes = self.morph_recipes(data);
         if recipes.is_empty() {
             return ArchiveMorphsSectionView {
                 title: ui_copy("overlay_morph_previews").to_string(),
-                detail_title: ui_copy("overlay_branch_detail").to_string(),
                 page_text: None,
                 empty_text: self.unavailable_state_text(ui_copy("overlay_archive_empty_morphs")),
                 entries: Vec::new(),
@@ -22,12 +25,11 @@ impl GameplayState {
         }
 
         let selected_index = self.archive_selected_index(recipes.len());
-        let (page_start, page_text) =
-            paged_window(selected_index, recipes.len(), ARCHIVE_PAGE_ROWS);
+        let (page_start, page_text) = paged_window(selected_index, recipes.len(), rows_per_page);
         let entries = recipes
             .iter()
             .skip(page_start)
-            .take(6)
+            .take(rows_per_page)
             .enumerate()
             .map(|(index, recipe)| ArchiveMorphRecipeEntry {
                 title: recipe.name.clone(),
@@ -74,7 +76,6 @@ impl GameplayState {
 
         ArchiveMorphsSectionView {
             title: ui_copy("overlay_morph_previews").to_string(),
-            detail_title: ui_copy("overlay_branch_detail").to_string(),
             page_text,
             empty_text: String::new(),
             entries,

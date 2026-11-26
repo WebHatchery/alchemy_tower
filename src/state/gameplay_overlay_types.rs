@@ -34,6 +34,7 @@ pub(super) struct OverlayState {
     pub(super) rune_index: usize,
     pub(super) archive_tab: usize,
     pub(super) archive_index: usize,
+    pub(super) archive_detail_page: usize,
     pub(super) archive_experiment_filter: ArchiveExperimentFilter,
     pub(super) current: Option<OverlayScreen>,
     pub(super) inventory_sort_mode: InventorySortMode,
@@ -71,7 +72,7 @@ impl OverlayScreen {
     pub(super) fn uses_window_coordinates(&self) -> bool {
         matches!(
             self,
-            Self::Shop | Self::Dialogue(_) | Self::Rune | Self::QuestBoard
+            Self::Shop | Self::Dialogue(_) | Self::Rune | Self::QuestBoard | Self::Archive
         )
     }
 }

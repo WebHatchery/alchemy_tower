@@ -26,6 +26,7 @@ impl GameplayState {
     pub(super) fn cycle_archive_experiment_filter(&mut self) {
         self.ui.archive_experiment_filter = self.ui.archive_experiment_filter.next();
         self.ui.archive_index = 0;
+        self.ui.archive_detail_page = 0;
         self.runtime.status_text =
             progression_text::archive_filter_status(self.archive_experiment_filter_label());
     }
@@ -71,6 +72,13 @@ impl GameplayState {
 
     pub(super) fn archive_selection_len(&self, data: &GameData) -> usize {
         match ARCHIVE_TABS[self.ui.archive_tab] {
+            "timeline" => {
+                self.progression
+                    .journal_milestones
+                    .len()
+                    .min(super::gameplay_archive_progress::ARCHIVE_RECENT_MILESTONES)
+                    + 1
+            }
             "experiments" => self.archive_experiment_entries().len(),
             "mastery" => self.mastery_recipes(data).len(),
             "morphs" => self.morph_recipes(data).len(),

@@ -1,8 +1,25 @@
-pub(crate) struct ArchiveChromeView {
+pub(crate) struct ArchiveOverlayView {
     pub(crate) title: &'static str,
-    pub(crate) subtitle: String,
     pub(crate) tabs: Vec<&'static str>,
-    pub(crate) footer_text: String,
+    pub(crate) selected_tab: usize,
+    pub(crate) section: ArchiveSection,
+    pub(crate) action: Option<String>,
+}
+
+#[derive(Default)]
+pub(crate) struct ArchiveSection {
+    pub(crate) title: String,
+    pub(crate) page_text: Option<String>,
+    pub(crate) rows: Vec<ArchiveListRow>,
+    pub(crate) detail_title: String,
+    pub(crate) facts: Vec<String>,
+    pub(crate) notes: Vec<String>,
+}
+
+pub(crate) struct ArchiveListRow {
+    pub(crate) title: String,
+    pub(crate) selected: bool,
+    pub(crate) enabled: bool,
 }
 
 pub(crate) struct ArchiveTimelineSectionView {
@@ -11,7 +28,6 @@ pub(crate) struct ArchiveTimelineSectionView {
     pub(crate) recent_milestones: Vec<ArchiveTimelineMilestoneView>,
     pub(crate) status_lines: Vec<String>,
     pub(crate) reconstruction_text: String,
-    pub(crate) reconstruction_locked: bool,
 }
 
 pub(crate) struct ArchiveTimelineMilestoneView {
@@ -39,7 +55,6 @@ pub(crate) struct ArchiveDisassemblyRecipeEntry {
 
 pub(crate) struct ArchiveDuplicationSectionView {
     pub(crate) title: String,
-    pub(crate) cost_title: String,
     pub(crate) help_text: String,
     /// Which page of the list is on screen, when there is more than one.
     pub(crate) page_text: Option<String>,
@@ -79,7 +94,6 @@ pub(crate) struct ArchiveExperimentEntryView {
 }
 
 pub(crate) struct ArchiveExperimentRecordView {
-    pub(crate) title: String,
     pub(crate) output_text: String,
     pub(crate) quality_text: String,
     pub(crate) result_text: String,
@@ -96,7 +110,6 @@ pub(crate) struct ArchiveExperimentRecipeMemoryView {
 
 pub(crate) struct ArchiveMasterySectionView {
     pub(crate) title: String,
-    pub(crate) detail_title: String,
     /// Which page of the list is on screen, when there is more than one.
     pub(crate) page_text: Option<String>,
     pub(crate) empty_text: String,
@@ -122,7 +135,6 @@ pub(crate) struct ArchiveMasteryDetailView {
 
 pub(crate) struct ArchiveMorphsSectionView {
     pub(crate) title: String,
-    pub(crate) detail_title: String,
     /// Which page of the list is on screen, when there is more than one.
     pub(crate) page_text: Option<String>,
     pub(crate) empty_text: String,
