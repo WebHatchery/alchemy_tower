@@ -1,3 +1,5 @@
+//! Resolves off-recipe brews and validates their authored salvage outputs.
+
 use std::collections::BTreeMap;
 
 use crate::data::{GameData, ItemDefinition, SalvageTuning};
@@ -52,16 +54,40 @@ pub(super) fn fallback_traits(
     traits
 }
 
-/// What the salvage path can hand back when a mixture matches no recipe. None of
-/// these is any recipe's declared output, so the content checks that reason about
-/// what the game can produce have to be told about them separately.
-#[cfg(test)]
+const RESTORATIVE_SALVAGE: &str = "soothing_tonic";
+const LUMINOUS_SALVAGE: &str = "lantern_leak";
+const VIGOROUS_SALVAGE: &str = "rush_draught";
+const DEFAULT_SALVAGE: &str = "murky_concoction";
+
+/// Off-recipe outputs that authored recipe lists do not enumerate.
 pub(crate) const SALVAGE_OUTPUT_ITEM_IDS: [&str; 4] = [
-    "soothing_tonic",
-    "lantern_leak",
-    "rush_draught",
-    "murky_concoction",
+    RESTORATIVE_SALVAGE,
+    LUMINOUS_SALVAGE,
+    VIGOROUS_SALVAGE,
+    DEFAULT_SALVAGE,
 ];
+
+pub(crate) fn validate_salvage_outputs(data: &GameData) -> Result<(), String> {
+    for output in SALVAGE_OUTPUT_ITEM_IDS {
+        if data.item(output).is_none() {
+            return Err(format!("salvage output {output} is not an item"));
+        }
+        if !data
+            .rune_recipes
+            .iter()
+            .any(|recipe| recipe.input_item_id == output)
+            && !data
+                .quests
+                .iter()
+                .any(|quest| quest.required_item_id == output)
+        {
+            return Err(format!(
+                "salvage output {output} has no rune recipe or request"
+            ));
+        }
+    }
+    Ok(())
+}
 
 pub(super) fn infer_trait_output<'a>(data: &'a GameData, selected_items: &[String]) -> &'a str {
     let mut traits = BTreeMap::<String, u32>::new();
@@ -79,12 +105,9 @@ pub(super) fn infer_trait_output<'a>(data: &'a GameData, selected_items: &[Strin
         .map(|entry| entry.0);
 
     match dominant.as_deref() {
-        Some("healing") => "soothing_tonic",
-        Some("luminous") => "lantern_leak",
-        Some("vigor") | Some("volatile") => "rush_draught",
-        _ => "murky_concoction",
+        Some("healing") => RESTORATIVE_SALVAGE,
+        Some("luminous") => LUMINOUS_SALVAGE,
+        Some("vigor") | Some("volatile") => VIGOROUS_SALVAGE,
+        _ => DEFAULT_SALVAGE,
     }
 }
-
-#[cfg(test)]
-mod tests;

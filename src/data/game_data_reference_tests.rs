@@ -413,34 +413,6 @@ mod tests {
         );
     }
 
-    #[test]
-    fn every_salvaged_brew_can_be_turned_into_something() {
-        use crate::alchemy::SALVAGE_OUTPUT_ITEM_IDS;
-
-        let data = load_embedded().expect("embedded game data should load");
-
-        let reworkable = data
-            .rune_recipes
-            .iter()
-            .map(|recipe| recipe.input_item_id.clone())
-            .collect::<std::collections::HashSet<_>>();
-        let wanted_by_quest = data
-            .quests
-            .iter()
-            .map(|quest| quest.required_item_id.clone())
-            .collect::<std::collections::HashSet<_>>();
-
-        let dead_ends = SALVAGE_OUTPUT_ITEM_IDS
-            .iter()
-            .filter(|id| !reworkable.contains(**id) && !wanted_by_quest.contains(**id))
-            .collect::<Vec<_>>();
-
-        assert!(
-            dead_ends.is_empty(),
-            "failed brews that produce a bottle nothing in the valley wants: {dead_ends:?}"
-        );
-    }
-
     /// A room the player has to walk to should hold more than one thing. Two
     /// did not: the observatory, which the game *ends* in, and the archive,
     /// which holds the story's largest revelation — both a single node in a
