@@ -25,7 +25,23 @@ pub(crate) fn validate_narrative(data: &GameData, narrative: &NarrativeText) -> 
             area.warps
                 .iter()
                 .map(|warp| (warp.id.as_str(), &warp.required_journal_milestone))
+                .chain(
+                    area.gather_nodes
+                        .iter()
+                        .map(|node| (node.id.as_str(), &node.required_journal_milestone)),
+                )
+                .chain(area.flourishes.iter().flat_map(|flourish| {
+                    flourish
+                        .after_any_journal_milestone
+                        .iter()
+                        .map(|gate| (flourish.id.as_str(), gate))
+                }))
         }))
+        .chain(
+            data.quests
+                .iter()
+                .map(|quest| (quest.id.as_str(), &quest.required_journal_milestone)),
+        )
         .chain(
             data.config
                 .archive_required_journal_milestones
@@ -35,6 +51,19 @@ pub(crate) fn validate_narrative(data: &GameData, narrative: &NarrativeText) -> 
     for (owner, gate) in gates {
         if !gate.is_empty() && !milestones.contains(gate.as_str()) {
             return Err(format!("{owner} waits on unknown journal milestone {gate}"));
+        }
+    }
+    for flourish in data.areas.iter().flat_map(|area| &area.flourishes) {
+        for quest in &flourish.after_any_completed_quest {
+            if data
+                .quest(quest)
+                .is_none_or(|definition| definition.repeatable)
+            {
+                return Err(format!(
+                    "flourish {} waits on an unrecordable quest completion {quest}",
+                    flourish.id
+                ));
+            }
         }
     }
 
@@ -91,7 +120,7 @@ pub(crate) fn validate_narrative(data: &GameData, narrative: &NarrativeText) -> 
     Ok(())
 }
 
-pub(crate) fn authored_milestones<'a>(
+fn authored_milestones<'a>(
     data: &'a GameData,
     narrative: &'a NarrativeText,
 ) -> impl Iterator<Item = (&'a str, &'a str, &'a str)> {

@@ -8,10 +8,40 @@ pub(crate) fn validate_authored_references(data: &GameData) -> Result<(), String
     validate_recipe_signatures(data)?;
     validate_gathering_routes(data)?;
     validate_item_sources(data)?;
+    validate_apply_targets(data)?;
     validate_rune_patterns(data)?;
     validate_quest_gates(data)?;
     validate_rapport_sources(data)?;
     super::authored_progression::validate_progression(data)
+}
+
+/// An apply target needs a potion with its effect. A graded target also
+/// needs a recipe that can produce a graded batch of that potion.
+fn validate_apply_targets(data: &GameData) -> Result<(), String> {
+    for target in data.areas.iter().flat_map(|area| &area.apply_targets) {
+        let can_treat = data.items.iter().any(|item| {
+            item.category == ItemCategory::Potion
+                && item
+                    .effects
+                    .iter()
+                    .any(|effect| effect.kind.as_str() == target.required_effect_kind)
+                && (target.minimum_quality_band.is_empty()
+                    || data.recipes.iter().any(|recipe| {
+                        recipe.output_item_id == item.id
+                            || recipe
+                                .morph_targets
+                                .iter()
+                                .any(|morph| morph.output_item_id == item.id)
+                    }))
+        });
+        if !can_treat {
+            return Err(format!(
+                "apply target {} has no suitable potion for {}",
+                target.id, target.required_effect_kind
+            ));
+        }
+    }
+    Ok(())
 }
 
 /// A repeatable board order records a cooldown rather than a completed quest.
@@ -257,6 +287,21 @@ fn validate_rune_patterns(data: &GameData) -> Result<(), String> {
 fn validate_recipe_signatures(data: &GameData) -> Result<(), String> {
     let mut seen = HashMap::new();
     for recipe in &data.recipes {
+        let uses_potion = recipe.ingredients.iter().any(|ingredient| {
+            data.item(&ingredient.item_id)
+                .is_some_and(|item| item.category == ItemCategory::Potion)
+        });
+        if uses_potion
+            && !data
+                .stations
+                .iter()
+                .any(|station| station.id == recipe.station_id && station.accepts_potions)
+        {
+            return Err(format!(
+                "recipe {} requires a potion at {} which does not accept potions",
+                recipe.id, recipe.station_id
+            ));
+        }
         let mut ingredients: Vec<_> = recipe
             .ingredients
             .iter()

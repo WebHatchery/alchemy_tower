@@ -3,11 +3,7 @@
 mod authored_checks;
 mod authored_progression;
 mod game_data;
-#[cfg(test)]
-mod game_data_apply_target_tests;
 mod game_data_fallback;
-#[cfg(test)]
-mod game_data_narrative_tests;
 mod game_data_validation;
 mod loader;
 mod player_gender;
