@@ -10,7 +10,8 @@ pub(crate) fn validate_authored_references(data: &GameData) -> Result<(), String
     validate_item_sources(data)?;
     validate_rune_patterns(data)?;
     validate_quest_gates(data)?;
-    validate_rapport_sources(data)
+    validate_rapport_sources(data)?;
+    super::authored_progression::validate_progression(data)
 }
 
 /// A repeatable board order records a cooldown rather than a completed quest.
