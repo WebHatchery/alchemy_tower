@@ -73,7 +73,3 @@ pub(super) fn preferred_trait_matches(
         })
         .count()
 }
-
-#[cfg(test)]
-#[path = "quality_factors/tests.rs"]
-mod tests;

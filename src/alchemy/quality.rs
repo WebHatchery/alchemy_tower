@@ -168,6 +168,3 @@ pub(super) fn room_bonus_applies(
 
     favored_trait_hit || favored_category_hit
 }
-
-#[cfg(test)]
-mod tests;

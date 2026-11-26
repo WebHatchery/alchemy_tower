@@ -13,6 +13,14 @@ pub struct BrewSetup<'a> {
     pub completed_brews: u32,
 }
 
+/// Effective quality and synthesis values for a reagent already in stock.
+#[derive(Clone, Copy)]
+pub struct ReagentQuality {
+    pub quality: u8,
+    pub weight: u16,
+    pub synthesis_value: u16,
+}
+
 #[derive(Debug)]
 pub struct BrewPreview {
     pub item_id: String,
@@ -26,6 +34,21 @@ pub struct BrewPreview {
 
 /// Resolve a setup using embedded base item definitions and brewing rules.
 pub fn preview_brew(setup: BrewSetup<'_>) -> Result<BrewPreview, String> {
+    preview_stock_brew(setup, &[])
+}
+
+/// Resolve a setup using measured reagent values in slot order. An empty
+/// values slice uses the embedded values for every reagent.
+pub fn preview_stock_brew(
+    setup: BrewSetup<'_>,
+    values: &[ReagentQuality],
+) -> Result<BrewPreview, String> {
+    if setup.reagents.len() > alchemy::SLOT_COUNT {
+        return Err("too many reagents for the brewing slots".to_owned());
+    }
+    if !values.is_empty() && values.len() != setup.reagents.len() {
+        return Err("each reagent must have a stock value".to_owned());
+    }
     let data = data::load_embedded()?;
     let tuning = &data.config.balance.alchemy;
     if !(tuning.min_heat..=tuning.max_heat).contains(&setup.heat) {
@@ -44,7 +67,7 @@ pub fn preview_brew(setup: BrewSetup<'_>) -> Result<BrewPreview, String> {
         .iter()
         .map(|id| (*id).to_owned())
         .collect::<Vec<_>>();
-    let ingredients = selected
+    let mut ingredients = selected
         .iter()
         .map(|id| {
             data.item(id)
@@ -52,6 +75,14 @@ pub fn preview_brew(setup: BrewSetup<'_>) -> Result<BrewPreview, String> {
                 .ok_or_else(|| format!("unknown reagent {id}"))
         })
         .collect::<Result<Vec<_>, _>>()?;
+    for (item, measured) in ingredients.iter_mut().zip(values) {
+        if measured.quality > 100 || measured.weight == 0 {
+            return Err(format!("invalid reagent quality or weight for {}", item.id));
+        }
+        item.quality = u32::from(measured.quality);
+        item.synthesis_weight = u32::from(measured.weight);
+        item.synthesis_value = u32::from(measured.synthesis_value);
+    }
     if let Some(id) = setup.catalyst {
         if data.item(id).is_none() {
             return Err(format!("unknown catalyst {id}"));

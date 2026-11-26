@@ -1,4 +1,5 @@
 use alchemy_tower::brewing_preview::{preview_brew, BrewPreview, BrewSetup};
+use alchemy_tower::brewing_preview::{preview_stock_brew, ReagentQuality};
 
 fn healing_draught(completed_brews: u32, stirs: u16, catalyst: Option<&str>) -> BrewPreview {
     preview_brew(BrewSetup {
@@ -58,4 +59,86 @@ fn mastery_and_a_stabilizing_catalyst_each_reduce_instability() {
         assert!(recovered.instability < raw.instability);
         assert!(recovered.stable);
     }
+}
+
+fn stock_draught(values: &[ReagentQuality]) -> BrewPreview {
+    preview_stock_brew(
+        BrewSetup {
+            station: "entry_cauldron",
+            reagents: &["sunleaf", "whisper_moss"],
+            catalyst: None,
+            heat: 1,
+            stirs: 1,
+            timing: "steady",
+            completed_brews: 0,
+        },
+        values,
+    )
+    .expect("measured healing draught setup should resolve")
+}
+
+#[test]
+fn reagent_weight_affects_both_quality_and_synthesis_efficiency() {
+    let light = ReagentQuality {
+        quality: 20,
+        weight: 1,
+        synthesis_value: 0,
+    };
+    let better = ReagentQuality {
+        quality: 40,
+        ..light
+    };
+    let heavier = ReagentQuality {
+        weight: 3,
+        ..better
+    };
+    assert_eq!(
+        stock_draught(&[light, heavier]).quality - stock_draught(&[light, better]).quality,
+        5
+    );
+
+    let light_efficient = ReagentQuality {
+        synthesis_value: 3,
+        ..light
+    };
+    let heavy_efficient = ReagentQuality {
+        weight: 3,
+        ..light_efficient
+    };
+    assert!(
+        stock_draught(&[light_efficient; 2]).quality > stock_draught(&[heavy_efficient; 2]).quality
+    );
+}
+
+#[test]
+fn mastery_clamps_poor_reagents_to_the_recipe_quality_floor() {
+    let poor = ReagentQuality {
+        quality: 0,
+        weight: 1,
+        synthesis_value: 0,
+    };
+    let lantern = |completed_brews| {
+        preview_stock_brew(
+            BrewSetup {
+                station: "archive_reading_bench",
+                reagents: &["lowstar_ash", "mirrorbead", "arcane_dust"],
+                catalyst: None,
+                heat: 1,
+                stirs: 0,
+                timing: "early",
+                completed_brews,
+            },
+            &[poor; 3],
+        )
+        .expect("lowstar lantern setup should resolve")
+    };
+    let unmastered = lantern(0);
+    let mastered = lantern(7);
+
+    assert!(unmastered.quality < 56);
+    assert_eq!(mastered.quality, 56);
+    assert!(
+        !mastered.stable,
+        "mastery leaves process requirements in force"
+    );
 }
