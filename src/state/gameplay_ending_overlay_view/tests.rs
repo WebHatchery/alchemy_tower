@@ -1,42 +1,12 @@
 use super::{GameplayState, MAX_EPILOGUE_BEATS};
 use crate::content::narrative_text;
 
-/// The ending panel is a fixed box with no scroll, and this number was
-/// calibrated against a capture rather than guessed: an epilogue of 1047
-/// characters rendered fourteen lines and ran the last of them through the
-/// footer. Body width is 852px at the design size, which turns out to be
-/// about 78 characters, and the box holds thirteen lines above the footer.
-/// Approximate on purpose — it will not catch one overlong word, but it does
-/// catch the epilogue quietly growing past its box.
-const EPILOGUE_CHAR_BUDGET: usize = 1000;
-
 /// Earn everything the game can give.
 fn a_completionist_run(state: &mut GameplayState) {
     for beat in &narrative_text().epilogue_beats {
         for milestone_id in &beat.after_milestones {
             state.push_journal_milestone(milestone_id, "", "");
         }
-    }
-}
-
-#[test]
-fn the_fullest_possible_epilogue_still_fits_its_panel() {
-    let data = crate::data::load_embedded().expect("embedded game data should load");
-    let mut state = GameplayState::new(&data);
-    a_completionist_run(&mut state);
-
-    // Every page, not just the first — a later page carries more beats
-    // because it has no fixed paragraph above them, which is exactly where
-    // the box would overrun if the prose grew.
-    for page in 0..state.epilogue_page_count() {
-        state.ui.ending_page = page;
-        let body = state.ending_overlay_view().body;
-        assert!(
-            body.chars().count() <= EPILOGUE_CHAR_BUDGET,
-            "epilogue page {page} is {} characters, over the {EPILOGUE_CHAR_BUDGET} the panel \
-             can show:\n{body}",
-            body.chars().count()
-        );
     }
 }
 

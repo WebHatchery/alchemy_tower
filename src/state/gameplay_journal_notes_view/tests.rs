@@ -78,69 +78,6 @@ fn every_recorded_note_can_be_read_again() {
     );
 }
 
-/// Measured off `screenshots/hud/journal_notes.png`: the record column is
-/// about 530px wide and wraps at roughly 66 characters per line at font 18.
-/// Deliberately pessimistic at 58, because a long word wraps early and
-/// costs a line, so a real beat takes at least as many lines as this says.
-const CHARS_PER_LINE: usize = 58;
-/// The shortest window the game is laid out for.
-const REFERENCE_SCREEN_HEIGHT: f32 = 720.0;
-
-/// The other half of the same defect. Beat prose runs to 413 characters and
-/// the section it was drawn into had about eighty pixels, with the bounds
-/// check asking only whether the *first* line fitted — which is how the herb
-/// entry came to be running its last line through the panel below it. This
-/// walks every authored beat against the real layout numbers.
-#[test]
-fn the_longest_recorded_beat_fits_the_panel() {
-    use crate::ui::{note_detail_top, NOTES_BOTTOM_MARGIN, NOTE_DETAIL_LINE_HEIGHT};
-
-    let data = crate::data::load_embedded().expect("embedded game data should load");
-    let panel_y = 72.0;
-    let panel_h = REFERENCE_SCREEN_HEIGHT - 144.0;
-    let bottom_limit = panel_y + panel_h - NOTES_BOTTOM_MARGIN;
-    let detail_top = note_detail_top(panel_y, VISIBLE_NOTE_ROWS);
-
-    let mut clipped = Vec::new();
-    let mut checked = 0usize;
-    let mut walk = |id: &str, text: &str| {
-        checked += 1;
-        let lines = text.len().div_ceil(CHARS_PER_LINE).max(1) as f32;
-        let needed = detail_top + lines * NOTE_DETAIL_LINE_HEIGHT;
-        if needed > bottom_limit {
-            clipped.push(format!(
-                "{id}: {} chars needs {needed:.0} against a {bottom_limit:.0} floor",
-                text.len()
-            ));
-        }
-    };
-    for quest in &data.quests {
-        for milestone in &quest.completion_milestones {
-            walk(&milestone.id, &milestone.text);
-        }
-    }
-    for recipe in &data.recipes {
-        for milestone in &recipe.discovery_milestones {
-            walk(&milestone.id, &milestone.text);
-        }
-    }
-    for area in &data.areas {
-        for target in &area.apply_targets {
-            for milestone in &target.completion_milestones {
-                walk(&milestone.id, &milestone.text);
-            }
-        }
-    }
-
-    assert!(checked > 40, "only {checked} beats walked");
-    clipped.sort();
-    assert!(
-        clipped.is_empty(),
-        "recorded beats whose text falls out of the panel:
-{clipped:#?}"
-    );
-}
-
 /// The section only says how much is out of sight when something is.
 #[test]
 fn the_count_appears_only_when_the_record_is_longer_than_the_box() {

@@ -60,11 +60,6 @@ pub(crate) use overlay_exports::{
 /// The herb-detail and recorded-note layout numbers, for the guards that keep
 /// those blocks inside their boxes. Only the tests need them; the renderers
 /// have them in scope already.
-#[cfg(test)]
-pub(crate) use overlay_exports::{
-    note_detail_top, HERB_DETAIL_BLOCK_GAP, HERB_DETAIL_LINE_HEIGHT, HERB_DETAIL_TOP_GAP,
-    HERB_LINE_STEP, HERB_ROW_STEP, NOTES_BOTTOM_MARGIN, NOTE_DETAIL_LINE_HEIGHT,
-};
 pub(crate) use overlay_layout::{overlay_close_rect, overlay_primary_action_rect};
 pub(crate) use overlay_list_detail_layout::ListDetailLayout;
 pub(crate) use overlay_shop_layout::ShopLayout;
