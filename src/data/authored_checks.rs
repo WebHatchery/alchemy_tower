@@ -1,13 +1,14 @@
-//! Checks recipe selection, gathering routes, and item sources after loading.
+//! Checks cross-file rules for the complete authored alchemy and gathering bundle.
 
 use std::collections::{HashMap, HashSet};
 
-use super::GameData;
+use super::{GameData, ItemCategory};
 
 pub(crate) fn validate_authored_references(data: &GameData) -> Result<(), String> {
     validate_recipe_signatures(data)?;
     validate_gathering_routes(data)?;
-    validate_item_sources(data)
+    validate_item_sources(data)?;
+    validate_rune_patterns(data)
 }
 
 /// Check that requested items have a source and that every other item has
@@ -61,8 +62,42 @@ fn validate_item_sources(data: &GameData) -> Result<(), String> {
         }
     }
     for item in &data.items {
+        if item.category == ItemCategory::Ingredient && !inputs.contains(item.id.as_str()) {
+            return Err(format!("ingredient {} has no authored use", item.id));
+        }
         if !sources.contains(item.id.as_str()) && !inputs.contains(item.id.as_str()) {
             return Err(format!("item {} has no source or use as an input", item.id));
+        }
+    }
+    Ok(())
+}
+
+/// Preserve each rune's effect marker so trait-based requests and brewing can
+/// distinguish the imbued bottle.
+fn validate_rune_patterns(data: &GameData) -> Result<(), String> {
+    for recipe in &data.rune_recipes {
+        let rune = data.item(&recipe.rune_item_id).ok_or_else(|| {
+            format!(
+                "rune recipe {} references unknown rune {}",
+                recipe.id, recipe.rune_item_id
+            )
+        })?;
+        let output = data.item(&recipe.output_item_id).ok_or_else(|| {
+            format!(
+                "rune recipe {} references unknown output {}",
+                recipe.id, recipe.output_item_id
+            )
+        })?;
+        let pattern = rune
+            .traits
+            .iter()
+            .find(|name| name.as_str() != "arcane")
+            .ok_or_else(|| format!("rune {} has no pattern trait", rune.id))?;
+        if !output.traits.contains(pattern) {
+            return Err(format!(
+                "rune recipe {} output {} lacks {pattern}",
+                recipe.id, output.id
+            ));
         }
     }
     Ok(())
