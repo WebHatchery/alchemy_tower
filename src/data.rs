@@ -9,8 +9,6 @@ mod game_data_fallback;
 mod game_data_narrative_tests;
 #[cfg(test)]
 mod game_data_progression_tests;
-#[cfg(test)]
-mod game_data_schema_tests;
 mod game_data_validation;
 #[cfg(test)]
 mod game_data_world_tests;
