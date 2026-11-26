@@ -8,7 +8,54 @@ pub(crate) fn validate_authored_references(data: &GameData) -> Result<(), String
     validate_recipe_signatures(data)?;
     validate_gathering_routes(data)?;
     validate_item_sources(data)?;
-    validate_rune_patterns(data)
+    validate_rune_patterns(data)?;
+    validate_rapport_sources(data)
+}
+
+/// Board orders must credit a townsperson. Check that rapport gates have
+/// enough standing available from orders and arc beats without rapport gates.
+fn validate_rapport_sources(data: &GameData) -> Result<(), String> {
+    for order in data
+        .quests
+        .iter()
+        .filter(|quest| quest.giver_npc_id == "quest_board")
+    {
+        if data.npc(&order.rapport_npc_id).is_none() {
+            return Err(format!(
+                "board order {} has no rapport beneficiary",
+                order.id
+            ));
+        }
+    }
+    for quest in data
+        .quests
+        .iter()
+        .filter(|quest| !quest.required_rapport_npc_id.is_empty())
+    {
+        let npc = &quest.required_rapport_npc_id;
+        let mut standing = 0;
+        let mut repeatable_source = false;
+        for source in data
+            .quests
+            .iter()
+            .filter(|source| source.required_rapport_npc_id.is_empty())
+        {
+            if source.giver_npc_id == *npc {
+                // Accepting an arc beat earns one point and completing it earns two.
+                standing += 3;
+            } else if source.giver_npc_id == "quest_board" && source.rapport_npc_id == *npc {
+                standing += 1;
+                repeatable_source |= source.repeatable;
+            }
+        }
+        if !repeatable_source && standing < quest.required_rapport {
+            return Err(format!(
+                "quest {} requires {} rapport with {npc}, with {standing} available from ungated requests",
+                quest.id, quest.required_rapport
+            ));
+        }
+    }
+    Ok(())
 }
 
 /// Check that requested items have a source and that every other item has

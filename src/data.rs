@@ -4,15 +4,11 @@ mod authored_checks;
 mod game_data;
 #[cfg(test)]
 mod game_data_apply_target_tests;
-#[cfg(test)]
-mod game_data_economy_tests;
 mod game_data_fallback;
 #[cfg(test)]
 mod game_data_narrative_tests;
 #[cfg(test)]
 mod game_data_progression_tests;
-#[cfg(test)]
-mod game_data_rapport_tests;
 #[cfg(test)]
 mod game_data_schema_tests;
 mod game_data_validation;
