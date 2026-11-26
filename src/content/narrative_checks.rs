@@ -18,6 +18,8 @@ pub(crate) fn validate_narrative(data: &GameData, narrative: &NarrativeText) -> 
     }
 
     let mut spoken_keys = HashSet::new();
+    let mut speakers = HashSet::new();
+    let mut remarked_milestones = HashSet::new();
     for reaction in &narrative.reactions {
         let speaker = &reaction.npc_id;
         if data.npc(speaker).is_none() {
@@ -42,6 +44,20 @@ pub(crate) fn validate_narrative(data: &GameData, narrative: &NarrativeText) -> 
                 "reaction by {speaker} at order {} shares a save key",
                 reaction.order
             ));
+        }
+        speakers.insert(speaker.as_str());
+        remarked_milestones.insert(milestone);
+    }
+    for npc in &data.npcs {
+        if !speakers.contains(npc.id.as_str()) {
+            return Err(format!("{} has no registered narrative reactions", npc.id));
+        }
+    }
+    // New games already have the entry lab milestone. Intro dialogue covers it.
+    let starting_milestone = narrative.milestones.entry_lab_recovered.id.as_str();
+    for (id, _, _) in authored_milestones(data, narrative) {
+        if id != starting_milestone && !remarked_milestones.contains(id) {
+            return Err(format!("journal milestone {id} has no narrative reaction"));
         }
     }
     for beat in &narrative.epilogue_beats {
