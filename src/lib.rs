@@ -1,5 +1,6 @@
 //! Public game crate used by the native/WebGL runner and integration checks.
 
+pub mod brewing_preview;
 pub mod game;
 pub mod menu_layout;
 pub mod settings;
