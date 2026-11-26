@@ -31,6 +31,7 @@ pub fn window_conf() -> Conf {
 /// Validate the embedded game, narrative, interface, and input data without
 /// creating a game window. Intended for headless content checks.
 pub fn validate_embedded_content() -> Result<(), String> {
-    data::load_embedded()?;
+    let authored = data::load_embedded()?;
+    alchemy::validate_recipe_sequences(&authored)?;
     content::validate_embedded()
 }

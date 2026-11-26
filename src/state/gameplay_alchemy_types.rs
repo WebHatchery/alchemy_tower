@@ -1,4 +1,4 @@
-pub(super) const SLOT_COUNT: usize = 3;
+pub(super) use crate::alchemy::SLOT_COUNT;
 use crate::data::AlchemyTuning;
 
 #[derive(Clone, Debug)]

@@ -12,6 +12,8 @@ pub(crate) use brewing::{resolve_brew, BrewResolution};
 #[cfg(test)]
 pub(crate) use fallback::SALVAGE_OUTPUT_ITEM_IDS;
 pub(crate) use matching::match_recipe;
+pub(crate) use matching::validate_recipe_sequences;
+pub(crate) const SLOT_COUNT: usize = 3;
 pub(crate) use quality::{mastery_stage, mastery_threshold, quality_band};
 #[cfg(test)]
 pub(crate) use traits::inherited_traits;
