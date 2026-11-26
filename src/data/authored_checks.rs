@@ -9,7 +9,87 @@ pub(crate) fn validate_authored_references(data: &GameData) -> Result<(), String
     validate_gathering_routes(data)?;
     validate_item_sources(data)?;
     validate_rune_patterns(data)?;
+    validate_quest_gates(data)?;
     validate_rapport_sources(data)
+}
+
+/// A repeatable board order records a cooldown rather than a completed quest.
+fn validate_quest_gates(data: &GameData) -> Result<(), String> {
+    for npc in &data.npcs {
+        for quest_id in npc.quest_chain() {
+            if !data
+                .quest(quest_id)
+                .is_some_and(|quest| quest.giver_npc_id == npc.id)
+            {
+                return Err(format!(
+                    "NPC {} lists quest {quest_id} under the wrong giver",
+                    npc.id
+                ));
+            }
+        }
+    }
+    let quest_gates = data
+        .quests
+        .iter()
+        .flat_map(|quest| {
+            quest
+                .prerequisite_quests
+                .iter()
+                .map(move |gate| (quest.id.as_str(), gate))
+        })
+        .chain(data.areas.iter().flat_map(|area| {
+            area.warps
+                .iter()
+                .map(|warp| (warp.id.as_str(), &warp.required_completed_quest))
+                .chain(
+                    area.gather_nodes
+                        .iter()
+                        .map(|node| (node.id.as_str(), &node.required_completed_quest)),
+                )
+        }))
+        .chain(
+            data.stations
+                .iter()
+                .map(|station| (station.id.as_str(), &station.required_completed_quest)),
+        )
+        .chain(
+            data.config
+                .archive_required_completed_quests
+                .iter()
+                .map(|gate| ("archive ending", gate)),
+        );
+    for (owner, gate) in quest_gates.filter(|(_, gate)| !gate.is_empty()) {
+        let prerequisite = data
+            .quest(gate)
+            .ok_or_else(|| format!("{owner} waits on unknown quest {gate}"))?;
+        if prerequisite.repeatable && prerequisite.giver_npc_id == "quest_board" {
+            return Err(format!(
+                "{owner} waits for repeatable board order {gate} to complete"
+            ));
+        }
+    }
+    for quest in data
+        .quests
+        .iter()
+        .filter(|quest| !quest.required_mastered_recipe.is_empty())
+    {
+        let mastered = &quest.required_mastered_recipe;
+        let recipe = data
+            .recipe(mastered)
+            .ok_or_else(|| format!("quest {} waits on unknown recipe {mastered}", quest.id))?;
+        if recipe.output_item_id != quest.required_item_id
+            && !recipe
+                .morph_targets
+                .iter()
+                .any(|morph| morph.output_item_id == quest.required_item_id)
+        {
+            return Err(format!(
+                "quest {} requires mastery of {mastered}, which cannot produce {}",
+                quest.id, quest.required_item_id
+            ));
+        }
+    }
+    Ok(())
 }
 
 /// Board orders must credit a townsperson. Check that rapport gates have
@@ -146,6 +226,12 @@ fn validate_rune_patterns(data: &GameData) -> Result<(), String> {
                 recipe.id, recipe.rune_item_id
             )
         })?;
+        if rune.category != ItemCategory::Rune {
+            return Err(format!(
+                "rune recipe {} uses {} as a rune",
+                recipe.id, rune.id
+            ));
+        }
         let output = data.item(&recipe.output_item_id).ok_or_else(|| {
             format!(
                 "rune recipe {} references unknown output {}",

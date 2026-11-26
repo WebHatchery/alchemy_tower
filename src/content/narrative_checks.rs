@@ -17,6 +17,27 @@ pub(crate) fn validate_narrative(data: &GameData, narrative: &NarrativeText) -> 
         }
     }
 
+    let gates = data
+        .stations
+        .iter()
+        .map(|station| (station.id.as_str(), &station.required_journal_milestone))
+        .chain(data.areas.iter().flat_map(|area| {
+            area.warps
+                .iter()
+                .map(|warp| (warp.id.as_str(), &warp.required_journal_milestone))
+        }))
+        .chain(
+            data.config
+                .archive_required_journal_milestones
+                .iter()
+                .map(|gate| ("archive ending", gate)),
+        );
+    for (owner, gate) in gates {
+        if !gate.is_empty() && !milestones.contains(gate.as_str()) {
+            return Err(format!("{owner} waits on unknown journal milestone {gate}"));
+        }
+    }
+
     let mut spoken_keys = HashSet::new();
     let mut speakers = HashSet::new();
     let mut remarked_milestones = HashSet::new();

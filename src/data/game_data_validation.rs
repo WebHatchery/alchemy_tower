@@ -200,6 +200,12 @@ impl GameData {
                     &format!("station {} seed", station.id),
                 )?;
             }
+            for creature in &station.habitat_creature_ids {
+                require(
+                    self.item_exists(creature),
+                    &format!("station {} habitat creature {creature}", station.id),
+                )?;
+            }
             if !station.habitat_output_item_id.is_empty() {
                 require(
                     self.item_exists(&station.habitat_output_item_id),
