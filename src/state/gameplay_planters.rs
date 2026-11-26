@@ -1,3 +1,5 @@
+//! Owns seed selection and planting, tending, and harvest transitions.
+
 use super::GameplayState;
 use crate::data::{GameData, ItemCategory, PlanterStateEntry, StationDefinition};
 

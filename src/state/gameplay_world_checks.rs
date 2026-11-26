@@ -1,8 +1,10 @@
 //! Checks authored placement against the game's movement and interaction rules.
 
-use crate::data::{AreaDefinition, GameData};
+use crate::data::{AreaDefinition, GameData, StationKind};
 
+use super::gameplay_planters::planter_accepts;
 use super::gameplay_world_types::PLAYER_RADIUS;
+use super::GameplayState;
 
 pub(crate) fn validate_world_placement(data: &GameData) -> Result<(), String> {
     for area in &data.areas {
@@ -49,6 +51,85 @@ pub(crate) fn validate_world_placement(data: &GameData) -> Result<(), String> {
                     npc.id, area.id
                 ));
             }
+        }
+    }
+    Ok(())
+}
+
+/// Check authored content that depends on the runtime world rules.
+pub(crate) fn validate_world_sources(data: &GameData) -> Result<(), String> {
+    let beds = data
+        .stations
+        .iter()
+        .filter(|station| station.kind == StationKind::Planter);
+    for bed in beds.clone() {
+        for seed in &bed.planter_seed_ids {
+            if !data
+                .item(seed)
+                .is_some_and(|item| planter_accepts(bed, item, seed))
+            {
+                return Err(format!(
+                    "planter {} does not accept its listed seed {seed}",
+                    bed.id
+                ));
+            }
+        }
+    }
+    for formula in &data.mutation_formulas {
+        let seed = &formula.seed_item_id;
+        if !data
+            .item(seed)
+            .is_some_and(|item| beds.clone().any(|bed| planter_accepts(bed, item, seed)))
+        {
+            return Err(format!(
+                "mutation {} has no planter that accepts {seed}",
+                formula.id
+            ));
+        }
+    }
+    validate_gather_node_spawns(data)
+}
+
+/// Exercise the normal spawn system over several season and weather cycles
+/// with quest and journal gates satisfied.
+fn validate_gather_node_spawns(data: &GameData) -> Result<(), String> {
+    let mut state = GameplayState::new(data);
+    state
+        .progression
+        .completed_quests
+        .extend(data.quests.iter().map(|quest| quest.id.clone()));
+    let day_length = state.world.day_length_seconds;
+    for area in &data.areas {
+        state.world.current_area_id.clone_from(&area.id);
+        for node in &area.gather_nodes {
+            if !node.required_journal_milestone.is_empty() {
+                state.push_journal_milestone(&node.required_journal_milestone, "", "");
+            }
+        }
+        let mut unseen: std::collections::HashSet<_> = area
+            .gather_nodes
+            .iter()
+            .map(|node| node.id.as_str())
+            .collect();
+        'days: for day in 0..60 {
+            state.world.day_index = day;
+            for fraction in [0.30, 0.50, 0.75, 0.95] {
+                state.world.day_clock_seconds = day_length * fraction;
+                state.refresh_available_nodes(data);
+                unseen.retain(|id| !state.world.available_nodes.contains(*id));
+                if unseen.is_empty() {
+                    break 'days;
+                }
+            }
+        }
+        if !unseen.is_empty() {
+            let mut missing = unseen.into_iter().collect::<Vec<_>>();
+            missing.sort_unstable();
+            return Err(format!(
+                "gather nodes in {} did not spawn: {}",
+                area.id,
+                missing.join(", ")
+            ));
         }
     }
     Ok(())

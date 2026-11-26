@@ -47,7 +47,8 @@ fn validate_loaded_content(authored: &data::GameData) -> Result<(), String> {
     state::validate_world_placement(authored)?;
     alchemy::validate_recipe_sequences(authored)?;
     alchemy::validate_salvage_outputs(authored)?;
-    content::validate_embedded(authored)
+    content::validate_embedded(authored)?;
+    state::validate_world_sources(authored)
 }
 
 /// Check the runtime texture manifest against files under the game root.

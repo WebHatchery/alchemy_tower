@@ -128,7 +128,3 @@ impl GameplayState {
             .any(|entry| entry.id == id)
     }
 }
-
-#[cfg(test)]
-#[path = "gameplay_world/tests.rs"]
-mod tests;
