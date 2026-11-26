@@ -3,21 +3,41 @@ use crate::data::{GameData, QuestDefinition};
 use crate::input::{
     dialogue_advance_pressed, left_mouse_released, mouse_position_point, rect_contains_point,
 };
+use crate::ui::DialogueLayout;
 
 #[path = "gameplay_dialogue_quest_text.rs"]
 mod dialogue_quest_text;
 
 impl GameplayState {
     pub(super) fn handle_dialogue_inputs(&mut self, data: &GameData) {
-        if !dialogue_advance_pressed()
-            && !(left_mouse_released()
-                && rect_contains_point(
-                    crate::ui::overlay_primary_action_rect(),
-                    mouse_position_point(),
-                ))
-        {
+        let keyboard_advance = dialogue_advance_pressed();
+        let pointer = left_mouse_released().then(mouse_position_point);
+        if !keyboard_advance && pointer.is_none() {
             return;
         }
+        let layout = DialogueLayout::current();
+        let previous = pointer.is_some_and(|point| rect_contains_point(layout.previous, point));
+        let advance = keyboard_advance
+            || pointer.is_some_and(|point| rect_contains_point(layout.advance, point));
+        if !previous && !advance {
+            return;
+        }
+
+        let Some(view) = self.dialogue_overlay_view(data) else {
+            self.clear_overlay();
+            return;
+        };
+        let last = layout.text(&view).page_count() - 1;
+        let page = self.ui.dialogue_page.min(last);
+        if previous {
+            self.ui.dialogue_page = page.saturating_sub(1);
+            return;
+        }
+        if page < last {
+            self.ui.dialogue_page = page + 1;
+            return;
+        }
+        self.ui.dialogue_page = 0;
 
         let Some(npc_id) = self.dialogue_npc_id().map(str::to_owned) else {
             self.clear_overlay();

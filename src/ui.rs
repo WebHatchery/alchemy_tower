@@ -19,6 +19,7 @@ mod overlay_archive_morphs;
 mod overlay_archive_timeline;
 mod overlay_chrome;
 mod overlay_dialogue;
+mod overlay_dialogue_layout;
 mod overlay_ending;
 mod overlay_exports;
 mod overlay_inventory;
@@ -49,6 +50,7 @@ mod world_scene;
 pub(crate) use crate::archive_layout::{archive_next_rect, archive_previous_rect};
 pub(crate) use hud::{draw_hud_view, hud_potion_slot_rect};
 pub(crate) use menu_screen::draw_menu_screen;
+pub(crate) use overlay_dialogue_layout::DialogueLayout;
 pub(crate) use overlay_exports::{
     draw_alchemy_action_buttons, draw_alchemy_formulae_panel_view,
     draw_alchemy_materials_panel_view, draw_alchemy_preview_panel_view,

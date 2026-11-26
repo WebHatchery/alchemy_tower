@@ -73,3 +73,17 @@ and tapped Load. The panel showed the parse error and kept the current
 session available. Save recovered the slot with the same position, coins,
 and inventory. Resume returned to gameplay, and a subsequent Sunleaf
 purchase saved successfully.
+
+## Dialogue
+
+Native captures at 640x360, 960x540, and 1280x720 showed the speaker, full
+opening text, reward, Continue, and Close. A 640x360 Chromium touch run
+loaded beside Mira with a Fine Healing Draught and an earned archive
+reaction. The longer conversation fit across two pages.
+
+1. Tap ACT → Next → Previous → Next → Close. Pause → Save showed no accepted
+   quest, spoken reaction, or balance change.
+2. Reopen ACT → Next → Continue → Close. The save contained one accepted
+   request and still held the draught.
+3. Reopen ACT → Continue → Close. The save showed the completed request,
+   the draught spent, and the balance increased from 12 to 42 coins.

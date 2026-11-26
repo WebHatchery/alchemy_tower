@@ -28,6 +28,7 @@ pub(super) struct OverlayState {
     pub(super) inventory_index: usize,
     pub(super) shop_buy_tab: bool,
     pub(super) shop_index: usize,
+    pub(super) dialogue_page: usize,
     pub(super) rune_index: usize,
     pub(super) archive_tab: usize,
     pub(super) archive_index: usize,
@@ -62,6 +63,12 @@ pub(super) enum OverlayScreen {
     Dialogue(String),
     Alchemy,
     Inventory,
+}
+
+impl OverlayScreen {
+    pub(super) fn uses_window_coordinates(&self) -> bool {
+        matches!(self, Self::Shop | Self::Dialogue(_))
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]

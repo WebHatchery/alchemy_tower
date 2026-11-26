@@ -7,6 +7,9 @@ impl GameplayState {
     }
 
     pub(super) fn set_overlay(&mut self, overlay: OverlayScreen) {
+        if matches!(overlay, OverlayScreen::Dialogue(_)) {
+            self.ui.dialogue_page = 0;
+        }
         self.ui.current = Some(overlay);
     }
 

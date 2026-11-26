@@ -61,7 +61,7 @@ showing those toolkit fields alone would create ineffective controls.
 
 The normal design canvas is 1280x720. The supported responsive range is 960x540
 and larger in landscape. 1920x1080 is a wide-layout check. 640x360 landscape
-has a dedicated exploration HUD and shop layout. Other overlays and 360x640
+has dedicated layouts for exploration, the shop, and dialogue. Other overlays and 360x640
 portrait still use the scaled layout where applicable.
 
 Exploration: the current decision is “what should I do next in this place?”
@@ -97,3 +97,7 @@ The shop lays out directly in window coordinates down to 640x360 landscape.
 The stock list and its page controls sit beside the selected item's details,
 held count, price, and trade action. The coin balance and Close stay in the
 header. The list shows fewer items per page in short windows.
+
+Dialogue keeps the speaker's words in the main panel. When a conversation needs
+more room, Previous and Next move between pages. Quest requirements and rewards
+appear on the last page above Continue, with Close on the left.

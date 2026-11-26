@@ -238,6 +238,7 @@
     "quests_board_delivered_status": "Delivered {title} at the request board. +{coins} coins.",
     "quests_dialogue_smell": "{progress}  (You are carrying the {item} — they can tell.)",
     "quests_dialogue_footer_default": "Tap CONTINUE to speak, or CLOSE to leave.",
+    "quests_dialogue_continue": "CONTINUE",
     "quests_dialogue_footer_reward": "Tap CONTINUE to accept. Reward {coins} coins.",
     "quests_dialogue_footer_delivery": "Tap CONTINUE to deliver {item} x{amount}. Reward {coins} coins.",
     "quests_dialogue_footer_unavailable": "{requirements} {item} x{amount}. Tap CLOSE to return later.",

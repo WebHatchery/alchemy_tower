@@ -35,13 +35,12 @@ impl GameplayState {
 
         // Overlay hit-testing reads the mouse in UI design space, so enable the
         // scale transform for the duration of this dispatch.
-        let is_shop = matches!(overlay, OverlayScreen::Shop);
-        let close = if is_shop {
-            crate::ui::ShopLayout::current().close
-        } else {
-            crate::ui::overlay_close_rect()
+        let close = match &overlay {
+            OverlayScreen::Shop => crate::ui::ShopLayout::current().close,
+            OverlayScreen::Dialogue(_) => crate::ui::DialogueLayout::current().close,
+            _ => crate::ui::overlay_close_rect(),
         };
-        crate::ui_scale::set_overlay_mouse(!is_shop);
+        crate::ui_scale::set_overlay_mouse(!overlay.uses_window_coordinates());
         if left_mouse_released() && rect_contains_point(close, mouse_position_point()) {
             self.clear_overlay();
             self.runtime.status_text = self.closed_overlay_status(&overlay);
