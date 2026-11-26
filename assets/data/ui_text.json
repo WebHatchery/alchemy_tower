@@ -21,7 +21,6 @@
     "read_request_board": "Read request board"
   },
   "overlays": {
-    "rune_subtitle": "Tap a potion-and-rune pairing to apply it.",
     "archive_subtitle": "Recovered research, experiment records, and higher synthesis controls.",
     "quest_board_subtitle": "Tap a request to accept it.",
     "alchemy_subtitle": "Tap materials, set the process, then tap BREW."
@@ -290,8 +289,7 @@
     "overlay_shop_buy_meta": "Held {amount} · Buy {price} coins",
     "overlay_shop_sell_meta_safe": "Held {amount} · Sell {price} coins · Safe",
     "overlay_shop_sell_meta": "Held {amount} · Sell {price} coins · Keep stock",
-    "overlay_rune_label": "rune {item}",
-    "overlay_rune_recipe_title": "{input} -> {output}",
+    "overlay_rune_cost": "Uses 1 {potion} ({potions} held) and 1 {rune} ({runes} held).",
     "overlay_tower_status": "Tower Status",
     "overlay_brews_completed": "Brews completed: {count}",
     "overlay_known_recipes": "Known recipes: {count}",
@@ -501,10 +499,9 @@
     "overlay_shop_sell_action": "SELL",
     "overlay_rune_action": "IMBUE",
     "overlay_rune_drafts": "Rune Drafts",
-    "overlay_rune_range": "showing {first}-{last} of {total}",
+    "overlay_rune_range": "{first}-{last} of {total}",
     "overlay_alchemy_range": "showing {first}-{last} of {total}",
     "overlay_rune_empty": "Bring a potion and a matching rune here.",
-    "overlay_rune_footer": "Tap a rune draft to select it; tap it again to imbue. Tap CLOSE to leave.",
     "overlay_quest_board_footer": "Tap a request to select it; tap it again to accept or deliver. Tap CLOSE to leave.",
     "overlay_archive_title": "Archives",
     "overlay_archive_tab_timeline": "Timeline",

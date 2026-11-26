@@ -48,10 +48,6 @@ impl GameplayState {
         entries.get(self.ui.shop_index)
     }
 
-    pub(super) fn rune_recipe_selected(&self, index: usize) -> bool {
-        index == self.ui.rune_index
-    }
-
     pub(super) fn quest_board_entry_selected(&self, index: usize) -> bool {
         index == self.ui.shop_index
     }

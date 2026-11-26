@@ -61,8 +61,8 @@ showing those toolkit fields alone would create ineffective controls.
 
 The normal design canvas is 1280x720. The supported responsive range is 960x540
 and larger in landscape. 1920x1080 is a wide-layout check. 640x360 landscape
-has dedicated layouts for exploration, the shop, and dialogue. Other overlays and 360x640
-portrait still use the scaled layout where applicable.
+has dedicated layouts for exploration, the shop, dialogue, and rune drafts.
+Other overlays and 360x640 portrait still use the scaled layout where applicable.
 
 Exploration: the current decision is “what should I do next in this place?”
 The dominant focus is the valley and the nearby target. The primary action is
@@ -101,3 +101,7 @@ header. The list shows fewer items per page in short windows.
 Dialogue keeps the speaker's words in the main panel. When a conversation needs
 more room, Previous and Next move between pages. Quest requirements and rewards
 appear on the last page above Continue, with Close on the left.
+
+At the rune workshop, selecting a draft previews the result and shows the
+potion and rune it needs, including how many are held. Imbue spends those
+items. Previous and Next browse drafts, and Close leaves the workshop.

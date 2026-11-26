@@ -15,21 +15,6 @@ pub(crate) fn overlay_primary_action_rect() -> Rect {
     Rect::new(ui_w() - 176.0, ui_h() - 60.0, 156.0, 36.0)
 }
 
-pub(crate) fn standard_overlay_previous_rect() -> Rect {
-    let panel = standard_overlay_panel_rect();
-    Rect::new(
-        panel.x + panel.w - 266.0,
-        panel.y + panel.h - 46.0,
-        116.0,
-        32.0,
-    )
-}
-
-pub(crate) fn standard_overlay_next_rect() -> Rect {
-    let previous = standard_overlay_previous_rect();
-    Rect::new(previous.x + previous.w + 8.0, previous.y, 116.0, previous.h)
-}
-
 pub(crate) fn standard_overlay_entry_rect(index: usize, top: f32) -> Rect {
     let panel = standard_overlay_panel_rect();
     Rect::new(

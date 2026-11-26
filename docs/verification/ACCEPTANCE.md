@@ -87,3 +87,18 @@ reaction. The longer conversation fit across two pages.
    request and still held the draught.
 3. Reopen ACT → Continue → Close. The save showed the completed request,
    the draught spent, and the balance increased from 12 to 42 coins.
+
+## Rune workshop
+
+Native captures at 640x360, 960x540, and 1280x720 showed the selected draft,
+both input quantities, the effect description, and Imbue and Close. The
+workbench draws over the world without drawing the exploration HUD. This
+also cleared the black text seen in the first native 960x540 capture.
+
+At 640x360 in Chromium, the save started at the Rune Workbench with the
+ingredients for every draft. Tap ACT → Next → Second Spring Tonic twice
+→ Close. Pause → Save showed the starting inventory and no imbuement
+milestone. Reopen ACT → Next → Second Spring Tonic → Imbue → Close.
+The save showed one Verdant Restorative and one Echo Rune spent, one
+Second Spring Tonic added, and one imbuement milestone. A browser resize
+to 960x540 retained the selected draft and its readable cost.

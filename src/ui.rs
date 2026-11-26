@@ -30,6 +30,7 @@ mod overlay_journal_notes;
 mod overlay_journal_rapport;
 mod overlay_journal_routes;
 mod overlay_layout;
+mod overlay_list_detail_layout;
 mod overlay_pause;
 mod overlay_quest_board;
 mod overlay_rune;
@@ -77,8 +78,9 @@ pub(crate) use overlay_exports::{
 use overlay_layout::standard_overlay_panel_rect;
 pub(crate) use overlay_layout::{
     archive_filter_rect, archive_list_entry_rect, overlay_close_rect, overlay_primary_action_rect,
-    standard_overlay_entry_rect, standard_overlay_next_rect, standard_overlay_previous_rect,
+    standard_overlay_entry_rect,
 };
+pub(crate) use overlay_list_detail_layout::ListDetailLayout;
 pub(crate) use overlay_shop_layout::ShopLayout;
 pub(crate) use panels::{
     draw_overlay_backdrop, draw_overlay_close_control, draw_overlay_footer,

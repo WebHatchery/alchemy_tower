@@ -1,3 +1,4 @@
+use super::gameplay_overlay_types::OverlayScreen;
 use super::GameplayState;
 use crate::art::ArtAssets;
 use crate::data::GameData;
@@ -13,7 +14,10 @@ impl GameplayState {
         let offset = self.camera_offset(area);
         self.draw_area(area, offset, data, art);
         self.draw_player(offset, art);
-        self.draw_hud(area, data, art);
+        // The workbench has its own controls and covers the exploration HUD.
+        if !matches!(self.overlay(), Some(OverlayScreen::Rune)) {
+            self.draw_hud(area, data, art);
+        }
         self.draw_overlay_or_prompt(area, data, art);
         self.draw_sleep_flash_overlay();
     }

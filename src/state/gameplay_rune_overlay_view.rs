@@ -1,26 +1,26 @@
+//! Builds the rune draft list and its costs from the available recipes.
+
 use super::gameplay_overlay_window::paged_window;
 use super::GameplayState;
-use crate::content::{ui_copy, ui_format, ui_text};
+use crate::content::{ui_copy, ui_format};
 use crate::data::GameData;
+use crate::ui::ListDetailLayout;
 use crate::view_models::rune::{RuneOverlayEntry, RuneOverlayView};
-
-/// Cards are 64px apart inside a section box that leaves room for about this
-/// many before they would run past it and over the footer. The drafts list grew
-/// past that as soon as the workbench had more than a handful of patterns.
-pub(super) const VISIBLE_RUNE_ROWS: usize = 5;
 
 impl GameplayState {
     pub(super) fn rune_overlay_view(&self, data: &GameData) -> Option<RuneOverlayView> {
         let station = self.nearby_station(data)?;
         let recipes = self.available_rune_recipes(data, station);
         let total = recipes.len();
-        let (start, _) = paged_window(self.ui.rune_index, total, VISIBLE_RUNE_ROWS);
-        let range_text = (total > VISIBLE_RUNE_ROWS).then(|| {
+        let visible_rows = ListDetailLayout::current().visible_rows();
+        let selection = self.ui.rune_index.min(total.saturating_sub(1));
+        let (start, _) = paged_window(selection, total, visible_rows);
+        let range_text = (total > visible_rows).then(|| {
             ui_format(
                 "overlay_rune_range",
                 &[
                     ("first", &(start + 1).to_string()),
-                    ("last", &(start + VISIBLE_RUNE_ROWS).min(total).to_string()),
+                    ("last", &(start + visible_rows).min(total).to_string()),
                     ("total", &total.to_string()),
                 ],
             )
@@ -29,42 +29,47 @@ impl GameplayState {
             .into_iter()
             .enumerate()
             .skip(start)
-            .take(VISIBLE_RUNE_ROWS)
+            .take(visible_rows)
             .map(|(index, recipe)| RuneOverlayEntry {
                 output_item_id: recipe.output_item_id.clone(),
-                title: ui_format(
-                    "overlay_rune_recipe_title",
+                title: data.item_name(&recipe.output_item_id).to_owned(),
+                detail: recipe.description.clone(),
+                cost: ui_format(
+                    "overlay_rune_cost",
                     &[
-                        ("input", data.item_name(&recipe.input_item_id)),
-                        ("output", data.item_name(&recipe.output_item_id)),
+                        ("potion", data.item_name(&recipe.input_item_id)),
+                        ("rune", data.item_name(&recipe.rune_item_id)),
+                        (
+                            "potions",
+                            &self
+                                .inventory
+                                .get(&recipe.input_item_id)
+                                .copied()
+                                .unwrap_or_default()
+                                .to_string(),
+                        ),
+                        (
+                            "runes",
+                            &self
+                                .inventory
+                                .get(&recipe.rune_item_id)
+                                .copied()
+                                .unwrap_or_default()
+                                .to_string(),
+                        ),
                     ],
                 ),
-                detail: recipe.description.clone(),
-                meta: ui_format(
-                    "overlay_rune_label",
-                    &[("item", data.item_name(&recipe.rune_item_id))],
-                ),
-                selected: self.rune_recipe_selected(index),
+                selected: index == selection,
             })
             .collect();
 
         Some(RuneOverlayView {
             station_name: station.name.clone(),
-            subtitle: ui_text().overlays.rune_subtitle.clone(),
             drafts_title: ui_copy("overlay_rune_drafts").to_owned(),
             empty_text: self.unavailable_state_text(ui_copy("overlay_rune_empty")),
-            footer_text: rune_footer_text(),
             action_label: ui_copy("overlay_rune_action").to_owned(),
             range_text,
             entries,
         })
     }
 }
-
-fn rune_footer_text() -> String {
-    ui_copy("overlay_rune_footer").to_owned()
-}
-
-#[cfg(test)]
-#[path = "gameplay_rune_overlay_view/tests.rs"]
-mod tests;

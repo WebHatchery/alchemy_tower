@@ -67,7 +67,7 @@ pub(super) enum OverlayScreen {
 
 impl OverlayScreen {
     pub(super) fn uses_window_coordinates(&self) -> bool {
-        matches!(self, Self::Shop | Self::Dialogue(_))
+        matches!(self, Self::Shop | Self::Dialogue(_) | Self::Rune)
     }
 }
 
