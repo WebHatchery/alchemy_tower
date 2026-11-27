@@ -1,3 +1,5 @@
+//! Draws the inventory list and selected item details from its view.
+
 use super::GameplayState;
 use crate::art::ArtAssets;
 use crate::data::GameData;

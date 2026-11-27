@@ -1,3 +1,5 @@
+//! Collects active quest, facility, and tab information for the journal.
+
 use super::GameplayState;
 use crate::content::narrative_text;
 use crate::data::{GameData, JournalMilestoneEntry};

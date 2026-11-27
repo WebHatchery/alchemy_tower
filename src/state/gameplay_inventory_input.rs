@@ -1,3 +1,5 @@
+//! Dispatches inventory controls and requested potion use.
+
 use super::gameplay_overlay_window::visible_window_start;
 use super::GameplayState;
 use crate::data::{GameData, ItemCategory};

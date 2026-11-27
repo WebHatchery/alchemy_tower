@@ -1,3 +1,5 @@
+//! Applies purchases, sales, and potion use to stock and gameplay state.
+
 use super::gameplay_support::quality_band_rank;
 use super::GameplayState;
 use crate::data::{EffectDefinition, EffectKind, GameData};

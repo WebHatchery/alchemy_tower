@@ -1,3 +1,5 @@
+//! Formats remembered herbs and potions for the journal.
+
 use super::GameplayState;
 use crate::content::{ui_copy, ui_copy_optional, ui_format};
 use crate::data::{GameData, PotionMemoryEntry};

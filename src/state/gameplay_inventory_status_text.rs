@@ -1,3 +1,5 @@
+//! Formats feedback when the inventory sort mode changes.
+
 use crate::content::ui_format;
 
 pub(super) fn sort_status(sort_label: &str) -> String {

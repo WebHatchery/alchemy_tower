@@ -1,3 +1,5 @@
+//! Builds the journal's shared controls and tab labels.
+
 use super::GameplayState;
 use crate::content::{ui_copy, ui_format};
 use crate::view_models::journal::JournalChromeView;

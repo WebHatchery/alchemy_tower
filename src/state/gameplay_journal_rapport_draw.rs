@@ -1,3 +1,5 @@
+//! Draws the journal's relationship summaries.
+
 use super::GameplayState;
 use crate::data::GameData;
 

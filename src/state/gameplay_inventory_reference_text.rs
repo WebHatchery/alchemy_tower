@@ -1,3 +1,5 @@
+//! Formats recipe, quest, reservation, and quality information for stock.
+
 use crate::content::ui_format;
 
 pub(super) fn best_record(best_quality_band: &str) -> String {

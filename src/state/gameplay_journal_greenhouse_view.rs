@@ -1,3 +1,5 @@
+//! Builds the greenhouse tab from accessible planters and their current state.
+
 use super::gameplay_overlay_window::visible_window_start;
 use super::gameplay_support::planter_stage_label;
 use super::GameplayState;

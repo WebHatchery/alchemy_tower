@@ -1,3 +1,5 @@
+//! Builds relationship summaries from NPC and progression records.
+
 use super::gameplay_overlay_window::visible_window_start;
 use super::GameplayState;
 use crate::content::{ui_copy, ui_format};

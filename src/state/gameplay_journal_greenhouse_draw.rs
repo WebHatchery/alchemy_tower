@@ -1,3 +1,5 @@
+//! Draws the greenhouse tab from the prepared planter view.
+
 use super::GameplayState;
 use crate::data::GameData;
 

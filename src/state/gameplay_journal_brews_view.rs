@@ -1,3 +1,5 @@
+//! Builds journal rows and details from remembered brews.
+
 use super::gameplay_overlay_window::paged_window;
 
 /// A brew memory is a title, a state line, a recap and up to five optional

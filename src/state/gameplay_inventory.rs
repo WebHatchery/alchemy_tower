@@ -1,3 +1,5 @@
+//! Tracks and cycles the selected inventory sort mode.
+
 use super::GameplayState;
 
 #[path = "gameplay_inventory_status_text.rs"]

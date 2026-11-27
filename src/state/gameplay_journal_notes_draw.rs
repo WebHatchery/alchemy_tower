@@ -1,3 +1,5 @@
+//! Draws journal milestones and the selected note.
+
 use super::GameplayState;
 use crate::data::GameData;
 

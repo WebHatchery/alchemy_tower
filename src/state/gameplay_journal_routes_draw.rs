@@ -1,3 +1,5 @@
+//! Draws travel access, gathering routes, and herb records in the journal.
+
 use super::GameplayState;
 use crate::data::GameData;
 

@@ -1,3 +1,5 @@
+//! Draws the journal's brew records and selected potion details.
+
 use super::GameplayState;
 use crate::art::ArtAssets;
 use crate::data::GameData;

@@ -1,3 +1,5 @@
+//! Orders inventory items for browsing and selling.
+
 use super::gameplay_overlay_types::InventorySortMode;
 use super::GameplayState;
 use crate::data::GameData;

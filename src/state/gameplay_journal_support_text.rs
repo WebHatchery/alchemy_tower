@@ -1,3 +1,5 @@
+//! Formats active quest summaries and facility status for the journal.
+
 use crate::content::{ui_copy, ui_format};
 
 pub(super) fn active_quest_summary(title: &str, requirements: &str, location: &str) -> String {

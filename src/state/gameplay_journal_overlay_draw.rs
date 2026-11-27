@@ -1,3 +1,5 @@
+//! Draws the field journal and dispatches its active tab.
+
 use super::GameplayState;
 use crate::art::ArtAssets;
 use crate::data::GameData;

@@ -1,3 +1,5 @@
+//! Updates persistent item observations and potion memories.
+
 use super::GameplayState;
 use crate::data::{GameData, ItemCategory, PotionMemoryEntry};
 

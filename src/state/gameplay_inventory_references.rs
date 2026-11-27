@@ -1,3 +1,5 @@
+//! Checks where held items are needed and whether selling them is safe.
+
 use super::GameplayState;
 use crate::data::{GameData, ItemCategory};
 

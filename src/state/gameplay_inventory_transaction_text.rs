@@ -1,3 +1,5 @@
+//! Formats purchase, sale, and potion use feedback.
+
 use crate::content::ui_format;
 use crate::data::GameData;
 
