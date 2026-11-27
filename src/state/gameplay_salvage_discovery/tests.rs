@@ -70,54 +70,13 @@ fn a_mixture_made_three_times_becomes_a_formula_you_found() {
     assert!(!brew(&mut state, &data));
 }
 
-/// Tuning that lives in a file but is not actually read is worse than a
-/// constant, because the file says it is configurable and turning the knob
-/// does nothing. Move the numbers and check the game moves with them.
 #[test]
-fn the_salvage_curve_is_read_from_the_data_rather_than_baked_in() {
+fn discovery_uses_the_configured_attempt_threshold() {
     let mut data = crate::data::load_embedded().expect("embedded game data should load");
-    let (station, selected) = an_off_book_mixture(&data);
-    let station = station.clone();
-    let mut state = GameplayState::new(&data);
-    let ingredients = state.brew_ingredients(&data, &selected);
-
-    let stock = resolve_brew(
-        &data,
-        &station,
-        &selected,
-        &ingredients,
-        None,
-        2,
-        2,
-        "steady",
-        99,
-    )
-    .quality_score;
-
-    // The per-attempt bonus rather than the cap: this mixture scores well
-    // under the cap, so raising the ceiling alone would prove nothing.
-    data.config.balance.salvage.bonus_per_attempt += 5;
-    let richer = resolve_brew(
-        &data,
-        &station,
-        &selected,
-        &ingredients,
-        None,
-        2,
-        2,
-        "steady",
-        99,
-    )
-    .quality_score;
-    assert!(
-        richer > stock,
-        "raising the practice bonus changed nothing: {richer} vs {stock}"
-    );
-
-    // And the discovery threshold, which is read on a different path.
     data.config.balance.salvage.discovery_attempts = 1;
+    let mut state = GameplayState::new(&data);
     assert!(
         brew(&mut state, &data),
-        "one attempt should be a find when the data says one attempt"
+        "one attempt should discover the formula"
     );
 }

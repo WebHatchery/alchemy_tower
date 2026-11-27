@@ -191,3 +191,35 @@ fn reordering_off_book_reagents_preserves_mixture_identity() {
     assert_eq!(first.salvage_signature, reordered.salvage_signature);
     assert_eq!(fewer_units.salvage_signature, None);
 }
+
+#[test]
+fn a_draft_salvage_bonus_changes_off_book_brew_quality() {
+    use alchemy_tower::brewing_preview::preview_brew_with_config;
+    use serde_json::{json, Value};
+
+    let setup = || BrewSetup {
+        station: "entry_cauldron",
+        reagents: &["sunleaf", "sunleaf"],
+        catalyst: None,
+        heat: 2,
+        stirs: 2,
+        timing: "steady",
+        completed_brews: 99,
+    };
+    let original = preview_brew(setup()).expect("the embedded setup should resolve");
+    let mut config: Value =
+        serde_json::from_str(include_str!("../assets/data/game_data_config.json"))
+            .expect("the embedded configuration should be JSON");
+    let bonus = &mut config["config"]["balance"]["salvage"]["bonus_per_attempt"];
+    *bonus = json!(
+        bonus
+            .as_u64()
+            .expect("the practice bonus should be an integer")
+            + 5
+    );
+    let adjusted = preview_brew_with_config(setup(), &config.to_string())
+        .expect("the draft setup should resolve");
+    assert!(original.salvage_signature.is_some());
+    assert_eq!(adjusted.salvage_signature, original.salvage_signature);
+    assert!(adjusted.quality > original.quality);
+}

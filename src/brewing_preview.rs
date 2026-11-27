@@ -45,13 +45,30 @@ pub fn preview_stock_brew(
     setup: BrewSetup<'_>,
     values: &[ReagentQuality],
 ) -> Result<BrewPreview, String> {
+    preview_loaded_brew(&data::load_embedded()?, setup, values)
+}
+
+/// Preview a brew against a draft balance configuration and the embedded
+/// content catalog. The draft is never written to disk.
+pub fn preview_brew_with_config(
+    setup: BrewSetup<'_>,
+    config_json: &str,
+) -> Result<BrewPreview, String> {
+    let draft = data::load_content_replacement("game_data_config", config_json)?;
+    preview_loaded_brew(&draft, setup, &[])
+}
+
+fn preview_loaded_brew(
+    data: &data::GameData,
+    setup: BrewSetup<'_>,
+    values: &[ReagentQuality],
+) -> Result<BrewPreview, String> {
     if setup.reagents.len() > alchemy::SLOT_COUNT {
         return Err("too many reagents for the brewing slots".to_owned());
     }
     if !values.is_empty() && values.len() != setup.reagents.len() {
         return Err("each reagent must have a stock value".to_owned());
     }
-    let data = data::load_embedded()?;
     let tuning = &data.config.balance.alchemy;
     if !(tuning.min_heat..=tuning.max_heat).contains(&setup.heat) {
         return Err(format!("heat {} is outside the brewing range", setup.heat));
@@ -91,7 +108,7 @@ pub fn preview_stock_brew(
         }
     }
     let resolution = alchemy::resolve_brew(
-        &data,
+        data,
         station,
         &selected,
         &ingredients,
