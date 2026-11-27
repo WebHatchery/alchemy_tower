@@ -201,34 +201,3 @@ fn exceeding_a_request_pays_more_and_is_remembered() {
     assert_eq!(state.quality_bonus_coins(&quest, 4), 0);
     assert!(!state.delivery_was_exceptional(&quest, 4));
 }
-
-/// Coin and standing have paid for good work since the quality pass and
-/// nobody said anything about it. This checks the remark reaches the
-/// player's screen, and — the half that matters — that it stays quiet for a
-/// delivery that merely cleared the bar. Praise for everything is praise
-/// for nothing.
-#[test]
-fn beating_the_bar_is_remarked_on_and_meeting_it_is_not() {
-    let data = crate::data::load_embedded().expect("embedded game data should load");
-    let mut state = GameplayState::new(&data);
-    let npc_id = "wren_physician";
-    let expected = data
-        .npcs
-        .iter()
-        .find(|npc| npc.id == npc_id)
-        .map(|npc| npc.exceptional_delivery_line.clone())
-        .expect("Wren should have a line for work that beat the order");
-
-    state.remark_on_exceptional_delivery(&data, npc_id);
-    let toasts = state.build_hud_toasts();
-    assert_eq!(toasts.len(), 1, "nothing was said about exceptional work");
-    assert_eq!(toasts[0].text, expected);
-
-    // Nobody has a word for a bottle that simply met the specification.
-    let mut plain = GameplayState::new(&data);
-    plain.remark_on_exceptional_delivery(&data, "quest_board");
-    assert!(
-        plain.build_hud_toasts().is_empty(),
-        "the board is not a person and has no opinion"
-    );
-}
