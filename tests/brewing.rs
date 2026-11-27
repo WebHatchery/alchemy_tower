@@ -223,3 +223,13 @@ fn a_draft_salvage_bonus_changes_off_book_brew_quality() {
     assert_eq!(adjusted.salvage_signature, original.salvage_signature);
     assert!(adjusted.quality > original.quality);
 }
+
+#[test]
+fn quality_labels_rank_from_crude_through_masterwork() {
+    use alchemy_tower::quality_band_rank;
+    let labels = ["Crude", "Serviceable", "Fine", "Excellent", "Masterwork"];
+    for (rank, label) in labels.into_iter().enumerate() {
+        assert_eq!(usize::from(quality_band_rank(label)), rank);
+    }
+    assert_eq!(quality_band_rank("Masterwork "), quality_band_rank("Crude"));
+}

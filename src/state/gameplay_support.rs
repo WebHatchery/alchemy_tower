@@ -20,9 +20,7 @@ impl GameplayState {
     }
 }
 
-pub(super) fn quality_band_rank(band: &str) -> u8 {
-    support_text::quality_band_rank(band)
-}
+pub(super) use crate::alchemy::quality_band_rank;
 
 pub(super) fn planter_stage_label(growth_days: u32, total_days: u32) -> &'static str {
     support_text::planter_stage_label(growth_days, total_days)

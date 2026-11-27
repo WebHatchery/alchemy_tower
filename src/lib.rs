@@ -6,6 +6,7 @@ pub mod menu_layout;
 pub mod settings;
 
 mod alchemy;
+pub use alchemy::quality_band_rank;
 mod alchemy_layout;
 mod art;
 mod audio;

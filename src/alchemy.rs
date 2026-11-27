@@ -17,3 +17,5 @@ pub(crate) use morphs::validate_bench_requirements;
 pub(crate) const SLOT_COUNT: usize = 3;
 pub(crate) use quality::{mastery_stage, mastery_threshold, quality_band};
 pub(crate) use traits::inherited_traits;
+
+pub use quality::quality_band_rank;

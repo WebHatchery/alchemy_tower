@@ -1,6 +1,6 @@
 //! Scores matched brews and maps scores and completed brews to authored bands.
 
-use crate::content::ui_copy;
+use crate::content::{ui_copy, QUALITY_BAND_KEYS};
 use crate::data::{AlchemyTuning, ItemDefinition, RecipeDefinition, StationDefinition};
 
 #[path = "quality_factors.rs"]
@@ -169,4 +169,12 @@ pub(super) fn room_bonus_applies(
         });
 
     favored_trait_hit || favored_category_hit
+}
+
+/// Rank a displayed brew grade, using the lowest rank for unknown labels.
+pub fn quality_band_rank(band: &str) -> u8 {
+    QUALITY_BAND_KEYS
+        .iter()
+        .position(|key| band == ui_copy(key))
+        .unwrap_or_default() as u8
 }
