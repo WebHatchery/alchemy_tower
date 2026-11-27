@@ -127,13 +127,22 @@ fn beat_title(data: &GameData, beat_id: &str) -> String {
         .unwrap_or_else(|| beat_id.to_owned())
 }
 
-/// Exercise the authored mastery and journal gates independently.
+/// Exercise the authored mastery, standing, and journal gates independently.
 pub(super) fn validate_quest_availability(data: &GameData) -> Result<(), String> {
+    let confidant_request = data
+        .quest("board_confidant_coldread_for_ione")
+        .ok_or_else(|| "missing the archivist confidant request".to_owned())?;
+    if confidant_request.required_rapport_npc_id != "ione_archivist"
+        || confidant_request.required_rapport != data.config.balance.rapport.confidant
+    {
+        return Err("the archivist request must require confidant standing with Ione".to_owned());
+    }
     let mastery_threshold = crate::alchemy::mastery_threshold(&data.config.balance.alchemy);
     for quest in &data.quests {
         let recipe_id = &quest.required_mastered_recipe;
         let beat = &quest.required_journal_milestone;
-        if recipe_id.is_empty() && beat.is_empty() {
+        let rapport_npc = &quest.required_rapport_npc_id;
+        if recipe_id.is_empty() && beat.is_empty() && rapport_npc.is_empty() {
             continue;
         }
 
@@ -200,6 +209,28 @@ pub(super) fn validate_quest_availability(data: &GameData) -> Result<(), String>
                 ));
             }
             state.push_journal_milestone(beat, &title, "");
+        }
+        if !rapport_npc.is_empty() {
+            let below_required = quest.required_rapport.checked_sub(1).ok_or_else(|| {
+                format!(
+                    "{} has no attainable standing below its requirement",
+                    quest.id
+                )
+            })?;
+            state
+                .progression
+                .relationships
+                .insert(rapport_npc.clone(), below_required);
+            if state.quest_is_available(quest) {
+                return Err(format!(
+                    "{} is available below its required standing with {rapport_npc}",
+                    quest.id
+                ));
+            }
+            state
+                .progression
+                .relationships
+                .insert(rapport_npc.clone(), quest.required_rapport);
         }
         if !state.quest_is_available(quest) {
             return Err(format!(

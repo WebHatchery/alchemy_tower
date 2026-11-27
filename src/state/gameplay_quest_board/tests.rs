@@ -113,32 +113,3 @@ fn a_board_delivery_earns_standing_with_whoever_it_was_for() {
         "the infirmary learned nothing from being supplied"
     );
 }
-
-/// A request can now wait on standing rather than on progress. Without the
-/// gate being read, a confidant-only order would sit on the board from the
-/// first day and the upper rapport tiers would go back to being labels.
-#[test]
-fn a_confidant_order_waits_until_the_standing_is_there() {
-    let data = crate::data::load_embedded().expect("embedded game data should load");
-    let mut state = GameplayState::new(&data);
-    let quest = data
-        .quest("board_confidant_coldread_for_ione")
-        .expect("the confidant order should exist");
-    assert_eq!(
-        quest.required_rapport,
-        data.config.balance.rapport.confidant
-    );
-
-    // Everything but the standing.
-    state
-        .progression
-        .unlocked_warps
-        .insert(quest.required_unlocked_warp.clone());
-    assert!(!state.quest_is_available(quest));
-
-    state.progression.relationships.insert(
-        quest.required_rapport_npc_id.clone(),
-        quest.required_rapport,
-    );
-    assert!(state.quest_is_available(quest));
-}
