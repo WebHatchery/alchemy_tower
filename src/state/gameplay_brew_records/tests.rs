@@ -73,18 +73,4 @@ fn an_overcharge_collapse_is_logged_as_the_failure_it_was() {
         !logged.stable,
         "a collapse filed as a stable brew in the archive"
     );
-
-    // What a save/load does: memories are dropped and rebuilt from the log.
-    let logged_output = logged.output_item_id.clone();
-    state.progression.potion_memories.clear();
-    state.rebuild_memory_state(&data);
-    assert_eq!(
-        state
-            .progression
-            .potion_memories
-            .get(&logged_output)
-            .map(|memory| memory.successful_brews),
-        Some(0),
-        "reloading turned a collapse into a successful brew"
-    );
 }

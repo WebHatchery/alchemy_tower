@@ -54,3 +54,24 @@ fn a_save_round_trip_preserves_world_and_progression_records() {
         }
     }
 }
+
+#[test]
+fn restoring_a_collapsed_brew_does_not_give_it_a_successful_memory() {
+    let mut saved: Value = serde_json::from_str(include_str!("fixtures/progression_save.json"))
+        .expect("the progression fixture should be JSON");
+    saved["version"] = save_version();
+    saved["potion_memories"] = json!([]);
+    saved["inventory"] = json!([]);
+    saved["experiment_log"][0]["stable"] = json!(false);
+    saved["experiment_log"][0]["output_item_id"] = json!("soothing_tonic");
+
+    let restored = restore(&saved);
+    assert_eq!(restored["experiment_log"][0]["stable"], false);
+    let memory = restored["potion_memories"]
+        .as_array()
+        .expect("restoring should rebuild potion memories")
+        .iter()
+        .find(|memory| memory["item_id"] == "soothing_tonic")
+        .expect("the collapsed output should have a memory");
+    assert_eq!(memory["successful_brews"], 0);
+}
