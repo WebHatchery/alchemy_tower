@@ -15,6 +15,8 @@ mod input;
 mod inventory_layout;
 mod journal_layout;
 mod pause_layout;
+mod quest_traits;
+pub use quest_traits::matches_trait_requirements;
 mod save;
 pub use save::restore_save_json;
 mod state;

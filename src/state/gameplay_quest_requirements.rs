@@ -2,16 +2,10 @@
 
 use crate::data::{GameData, QuestDefinition};
 
+pub(super) use crate::quest_traits::{matching_requirement_count, requirement_target};
+
 pub(super) fn quest_required_traits(quest: &QuestDefinition) -> Vec<&str> {
-    let mut traits = quest
-        .required_traits
-        .iter()
-        .map(String::as_str)
-        .collect::<Vec<_>>();
-    if !quest.required_trait.is_empty() && !traits.contains(&quest.required_trait.as_str()) {
-        traits.push(&quest.required_trait);
-    }
-    traits
+    crate::quest_traits::required_traits(&quest.required_trait, &quest.required_traits)
 }
 
 pub(super) fn quest_required_effect_kinds(quest: &QuestDefinition) -> Vec<&str> {
@@ -26,27 +20,6 @@ pub(super) fn quest_required_effect_kinds(quest: &QuestDefinition) -> Vec<&str> 
         effects.push(&quest.required_effect_kind);
     }
     effects
-}
-
-pub(super) fn requirement_target(requirement_count: usize, configured_minimum: u32) -> usize {
-    if requirement_count == 0 {
-        return 0;
-    }
-    if configured_minimum == 0 {
-        return requirement_count;
-    }
-    (configured_minimum as usize).min(requirement_count)
-}
-
-pub(super) fn matching_requirement_count(required: &[&str], actual: &[String]) -> usize {
-    required
-        .iter()
-        .filter(|required_value| {
-            actual
-                .iter()
-                .any(|actual_value| actual_value == *required_value)
-        })
-        .count()
 }
 
 pub(super) fn trait_requirement_target(quest: &QuestDefinition) -> usize {
@@ -64,9 +37,12 @@ pub(super) fn effect_requirement_target(quest: &QuestDefinition) -> usize {
 }
 
 pub(super) fn trait_requirement_met(quest: &QuestDefinition, actual_traits: &[String]) -> bool {
-    let required_traits = quest_required_traits(quest);
-    let target = trait_requirement_target(quest);
-    matching_requirement_count(&required_traits, actual_traits) >= target
+    crate::quest_traits::matches_trait_requirements(
+        &quest.required_trait,
+        &quest.required_traits,
+        quest.minimum_trait_matches,
+        actual_traits,
+    )
 }
 
 pub(super) fn effect_requirement_met(
@@ -94,7 +70,3 @@ pub(super) fn effect_requirement_met(
 
     matching_requirement_count(&required_effects, &owned_effects) >= target
 }
-
-#[cfg(test)]
-#[path = "gameplay_quest_requirements/tests.rs"]
-mod tests;
