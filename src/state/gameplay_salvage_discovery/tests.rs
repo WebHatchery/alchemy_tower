@@ -91,50 +91,6 @@ fn the_same_reagents_in_another_order_are_the_same_mixture() {
     );
 }
 
-/// Familiarity has to reach the brewer, or the discovery is a journal line
-/// about nothing. A mixture the player has worked out comes out better than
-/// the first blind attempt at it.
-#[test]
-fn a_formula_you_worked_out_brews_better_than_a_blind_attempt() {
-    let data = crate::data::load_embedded().expect("embedded game data should load");
-    let mut state = GameplayState::new(&data);
-    let (station, selected) = an_off_book_mixture(&data);
-    let ingredients = state.brew_ingredients(&data, &selected);
-
-    let blind = resolve_brew(
-        &data,
-        station,
-        &selected,
-        &ingredients,
-        None,
-        2,
-        2,
-        "steady",
-        0,
-    );
-    for _ in 0..data.config.balance.salvage.discovery_attempts {
-        brew(&mut state, &data);
-    }
-    let practised = resolve_brew(
-        &data,
-        station,
-        &selected,
-        &ingredients,
-        None,
-        2,
-        2,
-        "steady",
-        state.salvage_familiarity(station, &selected),
-    );
-
-    assert!(
-        practised.quality_score > blind.quality_score,
-        "working a mixture out changed nothing: {} vs {}",
-        practised.quality_score,
-        blind.quality_score
-    );
-}
-
 /// Tuning that lives in a file but is not actually read is worse than a
 /// constant, because the file says it is configurable and turning the knob
 /// does nothing. Move the numbers and check the game moves with them.

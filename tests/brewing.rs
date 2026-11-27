@@ -142,3 +142,27 @@ fn mastery_clamps_poor_reagents_to_the_recipe_quality_floor() {
         "mastery leaves process requirements in force"
     );
 }
+
+#[test]
+fn familiarity_raises_the_quality_of_an_off_book_brew() {
+    let brew = |completed_brews| {
+        preview_brew(BrewSetup {
+            station: "entry_cauldron",
+            reagents: &["sunleaf", "sunleaf"],
+            catalyst: None,
+            heat: 2,
+            stirs: 2,
+            timing: "steady",
+            completed_brews,
+        })
+        .expect("the salvage setup should resolve")
+    };
+    let blind = brew(0);
+    let familiar = brew(3);
+    assert!(
+        !blind.stable && !familiar.stable,
+        "the setup should use salvage"
+    );
+    assert_eq!(familiar.item_id, blind.item_id);
+    assert!(familiar.quality > blind.quality);
+}
