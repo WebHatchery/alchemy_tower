@@ -104,6 +104,7 @@ pub(crate) fn validate_world_sources(data: &GameData) -> Result<(), String> {
     validate_quest_availability(data)?;
     validate_warp_progression(data)?;
     validate_compound_brew_quality(data)?;
+    validate_gathering_light(data)?;
     validate_glow_reagent_sources(data)?;
     validate_formula_hints(data)?;
     validate_gather_node_spawns(data)
@@ -140,6 +141,41 @@ fn validate_resale_prices(data: &GameData) -> Result<(), String> {
             return Err(format!(
                 "{} costs {cost} to duplicate and sells for {resale}",
                 item.id
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// Check configured gathering visibility with and without a glow effect.
+fn validate_gathering_light(data: &GameData) -> Result<(), String> {
+    let dark = &data.config.balance.gathering.dark_time_windows;
+    let mut without_glow = GameplayState::new(data);
+    let mut with_glow = GameplayState::new(data);
+    if !dark.is_empty() {
+        let effect = data
+            .item("glow_potion")
+            .and_then(|potion| {
+                potion.effects.iter().find(|effect| {
+                    effect.kind == crate::data::EffectKind::Glow && effect.duration_seconds > 0.0
+                })
+            })
+            .ok_or_else(|| "dark gathering windows need a usable Glow Potion".to_owned())?;
+        with_glow.apply_effect(effect);
+    }
+    for minutes in [480.0, 780.0, 1080.0, 1380.0] {
+        without_glow.set_clock_minutes(minutes);
+        with_glow.set_clock_minutes(minutes);
+        let window = without_glow.current_time_window();
+        let is_dark = dark.iter().any(|configured| configured == window);
+        if without_glow.can_see_to_gather(data) == is_dark {
+            return Err(format!(
+                "gathering visibility disagrees with the configured {window} window"
+            ));
+        }
+        if !with_glow.can_see_to_gather(data) {
+            return Err(format!(
+                "Glow Potion does not restore gathering visibility in {window}"
             ));
         }
     }

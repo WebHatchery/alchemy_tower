@@ -89,7 +89,3 @@ fn feedback_color(values: [u8; 4]) -> [f32; 4] {
         values[3] as f32 / 255.0,
     ]
 }
-
-#[cfg(test)]
-#[path = "gameplay_gathering/tests.rs"]
-mod tests;
