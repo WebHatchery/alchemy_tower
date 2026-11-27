@@ -8,10 +8,7 @@ use crate::view_models::journal::{
     JournalMilestoneStatusView, JournalNoteRowView, JournalNotesTabView,
 };
 
-/// Titles are one line each, with the selected beat's paragraph beneath them.
-/// Six leaves room for the longest beat in the game underneath — see
-/// `the_longest_recorded_beat_fits_the_panel`, which does that arithmetic
-/// against the renderer's own numbers.
+/// Number of note titles shown alongside the selected note.
 pub(crate) const VISIBLE_NOTE_ROWS: usize = 6;
 
 impl GameplayState {

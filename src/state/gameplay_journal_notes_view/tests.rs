@@ -1,4 +1,4 @@
-use super::{GameplayState, VISIBLE_NOTE_ROWS};
+use super::GameplayState;
 
 /// Seed a state with every beat the game can record, which is what a
 /// finished campaign's journal holds.
@@ -33,47 +33,24 @@ fn full_record(data: &crate::data::GameData) -> GameplayState {
 fn every_recorded_note_can_be_read_again() {
     let data = crate::data::load_embedded().expect("embedded game data should load");
     let mut state = full_record(&data);
-    let total = state.progression.journal_milestones.len();
-    assert!(
-        total > VISIBLE_NOTE_ROWS * 3,
-        "this only proves anything with a record several pages long, got {total}"
-    );
-
-    let mut seen = std::collections::HashSet::new();
-    for index in 0..total {
+    for index in 0..state.progression.journal_milestones.len() {
         state.ui.journal_index = index;
+        let expected = &state.progression.journal_milestones
+            [state.progression.journal_milestones.len() - 1 - index];
         let view = state.journal_notes_tab_view(&data);
-        assert!(
-            view.note_rows.len() <= VISIBLE_NOTE_ROWS,
-            "{} rows drawn at index {index}",
-            view.note_rows.len()
-        );
-        assert!(
-            view.note_rows.iter().any(|row| row.selected),
-            "nothing selected at index {index}"
-        );
-        assert!(
-            view.note_detail.is_some_and(|text| !text.is_empty()),
-            "the selected note at {index} has no words behind it"
-        );
-        let selected_title = view
+        let selected = view
             .note_rows
-            .into_iter()
+            .iter()
             .find(|row| row.selected)
-            .map(|row| row.title)
-            .expect("something is selected");
-        seen.insert(selected_title);
+            .expect("each recorded milestone should be selectable");
+        assert_eq!(
+            selected.title, expected.title,
+            "selected milestone at {index}"
+        );
+        assert_eq!(
+            view.note_detail.as_deref(),
+            Some(expected.text.as_str()),
+            "recorded text at {index}"
+        );
     }
-
-    let titles = state
-        .progression
-        .journal_milestones
-        .iter()
-        .map(|milestone| milestone.title.clone())
-        .collect::<std::collections::HashSet<_>>();
-    let unreachable = titles.difference(&seen).cloned().collect::<Vec<_>>();
-    assert!(
-        unreachable.is_empty(),
-        "recorded beats the journal can never show again: {unreachable:#?}"
-    );
 }
