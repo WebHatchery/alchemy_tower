@@ -2,7 +2,7 @@
 
 use super::GameplayState;
 use crate::content::narrative_text;
-use crate::data::{GameData, RuneRecipeDefinition, StationDefinition};
+use crate::data::{BottleBatchEntry, GameData, RuneRecipeDefinition, StationDefinition};
 
 #[path = "gameplay_rune_recipe_text.rs"]
 mod rune_recipe_text;
@@ -47,6 +47,87 @@ impl GameplayState {
     }
 }
 
-#[cfg(test)]
-#[path = "gameplay_rune_recipes/tests.rs"]
-mod tests;
+fn prove_graded_story_delivery(
+    data: &GameData,
+    recipe_id: &str,
+    quest_id: &str,
+    score: u32,
+    band: &str,
+) -> Result<(), String> {
+    let recipe = data
+        .rune_recipes
+        .iter()
+        .find(|recipe| recipe.id == recipe_id)
+        .ok_or_else(|| format!("missing story rune recipe {recipe_id}"))?;
+    let quest = data
+        .quests
+        .iter()
+        .find(|quest| quest.id == quest_id)
+        .ok_or_else(|| format!("missing story delivery {quest_id}"))?;
+    let mut state = GameplayState::new(data);
+    state
+        .inventory
+        .insert(recipe.input_item_id.clone(), quest.required_amount);
+    state
+        .inventory
+        .insert(recipe.rune_item_id.clone(), quest.required_amount);
+    state.progression.bottle_stock.insert(
+        recipe.input_item_id.clone(),
+        vec![BottleBatchEntry {
+            item_id: recipe.input_item_id.clone(),
+            quality_score: score,
+            quality_band: band.to_owned(),
+            traits: vec!["carefully_brewed".to_owned()],
+            count: quest.required_amount,
+        }],
+    );
+
+    for _ in 0..quest.required_amount {
+        state.apply_rune_recipe(data, recipe);
+    }
+
+    let output = state.live_batches(&recipe.output_item_id);
+    let output_item = data
+        .item(&recipe.output_item_id)
+        .ok_or_else(|| format!("unknown rune output {}", recipe.output_item_id))?;
+    let [batch] = output.as_slice() else {
+        return Err(format!("{recipe_id} did not produce one graded batch"));
+    };
+    if batch.quality_score != score
+        || batch.quality_band != band
+        || batch.count != quest.required_amount
+        || !batch.traits.iter().any(|value| value == "carefully_brewed")
+        || !output_item
+            .traits
+            .iter()
+            .all(|value| batch.traits.contains(value))
+    {
+        return Err(format!(
+            "{recipe_id} lost quantity, quality, or traits during imbuing"
+        ));
+    }
+    if !state.quest_requirements_met(data, quest) {
+        return Err(format!(
+            "{quest_id} cannot be completed with {band} {recipe_id} output"
+        ));
+    }
+    Ok(())
+}
+
+/// Check that authored graded rune deliveries can advance the story.
+pub(super) fn validate_graded_story_deliveries(data: &GameData) -> Result<(), String> {
+    prove_graded_story_delivery(
+        data,
+        "splash_poultice_recipe",
+        "wellside_relief_for_mira",
+        50,
+        "Fine",
+    )?;
+    prove_graded_story_delivery(
+        data,
+        "delay_emberglass_recipe",
+        "nightwatch_for_elric",
+        70,
+        "Excellent",
+    )
+}
