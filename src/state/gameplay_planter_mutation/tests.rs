@@ -82,32 +82,3 @@ fn a_bed_eats_the_cheapest_bottle_that_fits() {
         "the bed reached past the cheap bottle for the expensive one"
     );
 }
-
-/// The murky concoction is the one bottle in the game worth two coins and
-/// wanted by nothing: it is the misfire, and no formula asked for one. It
-/// has a home now, and the ordering is the design — a bed prefers a proper
-/// brew and takes the unlabelled one only when that is all there is, which
-/// is what `mutation_formulas_for_seed` returning data order means.
-#[test]
-fn the_bottle_nobody_can_identify_is_still_worth_something_to_a_bed() {
-    let data = crate::data::load_embedded().expect("embedded game data should load");
-    let mut state = GameplayState::new(&data);
-
-    state.inventory.insert("murky_concoction".to_owned(), 1);
-    let (formula_id, taken) = state
-        .planter_mutation_candidate(&data, "moon_fern")
-        .expect("a misfire should be worth something to a bed");
-    assert_eq!(taken, "murky_concoction");
-    assert!(
-        formula_id.contains("misfire"),
-        "the murky bottle matched {formula_id} rather than a misfire strain"
-    );
-
-    // Hand the bed a proper glow brew as well and it takes that instead.
-    state.inventory.insert("glow_potion".to_owned(), 1);
-    let (formula_id, taken) = state
-        .planter_mutation_candidate(&data, "moon_fern")
-        .expect("a glow brew should still satisfy the clean formula");
-    assert_eq!(taken, "glow_potion");
-    assert!(!formula_id.contains("misfire"));
-}

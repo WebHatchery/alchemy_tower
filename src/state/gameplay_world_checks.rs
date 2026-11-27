@@ -11,6 +11,7 @@ use super::gameplay_duplication::{
 };
 use super::gameplay_formula_hint::validate_formula_hints;
 use super::gameplay_npc_area_paths::validate_npc_area_paths;
+use super::gameplay_planter_mutation::validate_moon_fern_mutations;
 use super::gameplay_planters::planter_accepts;
 use super::gameplay_quest_availability::validate_quest_availability;
 use super::gameplay_reagent_bottles::validate_compound_brew_quality;
@@ -116,6 +117,7 @@ pub(crate) fn validate_world_sources(data: &GameData) -> Result<(), String> {
     validate_glow_reagent_sources(data)?;
     validate_formula_hints(data)?;
     validate_roost_treatment(data)?;
+    validate_moon_fern_mutations(data)?;
     validate_gather_node_spawns(data)
 }
 

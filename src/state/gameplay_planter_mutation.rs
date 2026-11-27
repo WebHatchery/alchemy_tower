@@ -87,6 +87,31 @@ impl GameplayState {
     }
 }
 
+/// Verify the moon fern's authored misfire fallback and preferred glow recipe.
+pub(super) fn validate_moon_fern_mutations(data: &GameData) -> Result<(), String> {
+    let mut state = GameplayState::new(data);
+    state.inventory.clear();
+    state.inventory.insert("murky_concoction".to_owned(), 1);
+    let matches = |state: &GameplayState, expected_formula: &str, expected_potion: &str| {
+        state
+            .planter_mutation_candidate(data, "moon_fern")
+            .is_some_and(|(formula, potion)| {
+                formula == expected_formula && potion == expected_potion
+            })
+    };
+    if !matches(&state, "moon_fern_misfire_mutation", "murky_concoction") {
+        return Err(
+            "the moon fern needs its misfire fallback when only Murky Concoction is held"
+                .to_owned(),
+        );
+    }
+    state.inventory.insert("glow_potion".to_owned(), 1);
+    if !matches(&state, "moon_fern_glow_mutation", "glow_potion") {
+        return Err("the moon fern should prefer Glow Potion over its misfire fallback".to_owned());
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 #[path = "gameplay_planter_mutation/tests.rs"]
 mod tests;
