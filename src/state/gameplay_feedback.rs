@@ -1,3 +1,5 @@
+//! Records audiovisual feedback when gameplay events occur.
+
 use super::gameplay_feedback_primitives::rgba;
 use super::gameplay_runtime_types::GameSound;
 use super::GameplayState;

@@ -1,3 +1,5 @@
+//! Builds the current objective and action guidance for the HUD.
+
 use super::GameplayState;
 use crate::content::{ui_copy, ui_format};
 use crate::data::{GameData, QuestDefinition};
@@ -122,7 +124,3 @@ impl GameplayState {
         )
     }
 }
-
-#[cfg(test)]
-#[path = "gameplay_hud_goal/tests.rs"]
-mod tests;

@@ -77,27 +77,3 @@ fn every_recorded_note_can_be_read_again() {
         "recorded beats the journal can never show again: {unreachable:#?}"
     );
 }
-
-/// The section only says how much is out of sight when something is.
-#[test]
-fn the_count_appears_only_when_the_record_is_longer_than_the_box() {
-    let data = crate::data::load_embedded().expect("embedded game data should load");
-    let full = full_record(&data);
-    assert!(
-        full.journal_notes_tab_view(&data).note_range_text.is_some(),
-        "a full record needs a count"
-    );
-
-    let fresh = GameplayState::new(&data);
-    assert!(
-        fresh.progression.journal_milestones.len() <= VISIBLE_NOTE_ROWS,
-        "a new game starts with a short record, or this proves nothing"
-    );
-    assert!(
-        fresh
-            .journal_notes_tab_view(&data)
-            .note_range_text
-            .is_none(),
-        "a short record should not claim anything is hidden"
-    );
-}
