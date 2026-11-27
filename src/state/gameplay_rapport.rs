@@ -134,6 +134,41 @@ impl GameplayState {
     }
 }
 
+/// Verify authored relationship arcs, including the transition to Kin.
+pub(super) fn validate_trusted_arcs(data: &GameData) -> Result<(), String> {
+    let kin = data.config.balance.rapport.kin;
+    for npc in data
+        .npcs
+        .iter()
+        .filter(|npc| npc.id != "crow_guide" && !npc.trusted_line.is_empty())
+    {
+        let mut state = GameplayState::new(data);
+        state.progression.relationships.insert(npc.id.clone(), kin);
+        if state.rapport_tier_label(data, &npc.id, kin) != ui_copy("rapport_tier_confidant")
+            || state.try_grant_trusted_gift(data, npc)
+        {
+            return Err(format!(
+                "{} reaches Kin before completing their arc",
+                npc.id
+            ));
+        }
+        state
+            .progression
+            .completed_quests
+            .extend(npc.quest_chain().iter().cloned());
+        if !state.try_grant_trusted_gift(data, npc)
+            || state.rapport_tier_label(data, &npc.id, kin) != ui_copy("rapport_tier_kin")
+            || state.rapport_tier_label(data, &npc.id, kin - 1) != ui_copy("rapport_tier_confidant")
+        {
+            return Err(format!(
+                "{} does not correctly unlock Kin after their arc",
+                npc.id
+            ));
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 #[path = "gameplay_rapport/tests.rs"]
 mod tests;

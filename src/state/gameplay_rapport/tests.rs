@@ -97,39 +97,3 @@ fn the_parting_gift_waits_for_the_whole_arc() {
     // Once only.
     assert!(!state.try_grant_trusted_gift(&data, &npc));
 }
-
-/// Board orders now pay rapport, so the number alone can be carried to the
-/// top of the ladder by supply runs. The top tier is supposed to mean the
-/// player saw everything this person asked for through, so it wants the arc
-/// finished as well — a reliable supplier is a confidant, not kin.
-#[test]
-fn the_top_tier_is_only_reachable_by_finishing_an_arc() {
-    let data = crate::data::load_embedded().expect("embedded game data should load");
-    let mut state = GameplayState::new(&data);
-    let npc = data
-        .npc("rowan_herbalist")
-        .expect("rowan should exist")
-        .clone();
-
-    // Accepting and completing three beats is +1 and +2 apiece.
-    assert_eq!(
-        state.rapport_tier_label(&data, &npc.id, data.config.balance.rapport.kin - 1),
-        state.rapport_tier_label(&data, &npc.id, data.config.balance.rapport.confidant)
-    );
-    // The number on its own does not buy the top tier.
-    assert_eq!(
-        state.rapport_tier_label(&data, &npc.id, data.config.balance.rapport.kin),
-        state.rapport_tier_label(&data, &npc.id, data.config.balance.rapport.confidant),
-        "supply runs alone should not make somebody kin"
-    );
-
-    // Seeing the arc through does.
-    for quest_id in npc.quest_chain() {
-        state.progression.completed_quests.insert(quest_id.clone());
-    }
-    assert!(state.try_grant_trusted_gift(&data, &npc));
-    assert_ne!(
-        state.rapport_tier_label(&data, &npc.id, data.config.balance.rapport.kin),
-        state.rapport_tier_label(&data, &npc.id, data.config.balance.rapport.confidant)
-    );
-}

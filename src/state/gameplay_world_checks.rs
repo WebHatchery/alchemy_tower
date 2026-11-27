@@ -15,6 +15,7 @@ use super::gameplay_npc_dialogue::validate_earned_reactions;
 use super::gameplay_planter_mutation::validate_moon_fern_mutations;
 use super::gameplay_planters::planter_accepts;
 use super::gameplay_quest_availability::validate_quest_availability;
+use super::gameplay_rapport::validate_trusted_arcs;
 use super::gameplay_reagent_bottles::validate_compound_brew_quality;
 use super::gameplay_rune_recipes::validate_graded_story_deliveries;
 use super::gameplay_warps::validate_warp_progression;
@@ -113,6 +114,7 @@ pub(crate) fn validate_world_sources(data: &GameData) -> Result<(), String> {
     validate_graded_story_deliveries(data)?;
     validate_archive_record(data)?;
     validate_quest_availability(data)?;
+    validate_trusted_arcs(data)?;
     validate_warp_progression(data)?;
     validate_compound_brew_quality(data)?;
     validate_gathering_light(data)?;
