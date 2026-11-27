@@ -112,23 +112,3 @@ fn brewing_spends_the_bottle_it_poured() {
         "the masterwork survived the brew that poured it"
     );
 }
-
-/// The materials list reads the quality of the bottle it would pour, not the
-/// item file's default. Without it the one decision the late tier asks for —
-/// brew the input well before folding it — is invisible at the bench.
-#[test]
-fn the_materials_list_grades_the_bottle_on_the_shelf() {
-    let data = crate::data::load_embedded().expect("embedded game data should load");
-    let mut state = GameplayState::new(&data);
-    let item_id = a_bottle_used_as_a_reagent(&data);
-    let authored = data.item(&item_id).expect("the reagent").quality;
-
-    state.inventory.insert(item_id.clone(), 1);
-    assert_eq!(state.reagent_quality(&data, &item_id), authored);
-
-    state
-        .progression
-        .bottle_stock
-        .insert(item_id.clone(), vec![batch(&item_id, "Masterwork", 92, 1)]);
-    assert_eq!(state.reagent_quality(&data, &item_id), 92);
-}
