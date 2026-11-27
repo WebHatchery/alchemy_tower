@@ -284,6 +284,43 @@ impl GameplayState {
     }
 }
 
+/// Check that every authored reaction remains reachable when several become
+/// eligible together, including reactions with the same order.
+pub(super) fn validate_earned_reactions(data: &GameData) -> Result<(), String> {
+    let mut state = GameplayState::new(data);
+    state
+        .progression
+        .completed_quests
+        .extend(data.quests.iter().map(|quest| quest.id.clone()));
+    let reactions = &narrative_text().reactions;
+    for reaction in reactions {
+        if !reaction.after_milestone.is_empty() {
+            state.push_journal_milestone(&reaction.after_milestone, "", "");
+        }
+    }
+    for npc in &data.npcs {
+        let authored = reactions
+            .iter()
+            .filter(|reaction| reaction.npc_id == npc.id);
+        for _ in 0..authored.clone().count() {
+            state.mark_followup_spoken(&npc.id);
+        }
+        for reaction in authored {
+            if !state
+                .progression
+                .spoken_reactions
+                .contains(&reaction.spoken_key())
+            {
+                return Err(format!(
+                    "{} never offers earned reaction at order {}",
+                    npc.id, reaction.order
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 #[path = "gameplay_npc_dialogue/tests.rs"]
 mod tests;

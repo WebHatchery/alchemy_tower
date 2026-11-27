@@ -128,52 +128,6 @@ fn town_wrap_up_reactions_use_the_same_tie_order_every_run() {
     assert_eq!(first_lines, second_lines);
 }
 
-/// Thirty-six of the hundred and sixty authored reactions could never be
-/// spoken: the selector took the highest-order earned line, and earning is
-/// monotonic, so anything that came due alongside a later beat lost forever.
-/// With every gate satisfied, a townsperson should work through all of their
-/// lines rather than repeating their last one.
-#[test]
-fn every_reaction_a_townsperson_has_earned_eventually_gets_said() {
-    use crate::content::narrative_text;
-
-    let data = crate::data::load_embedded().expect("embedded game data should load");
-    let mut state = GameplayState::new(&data);
-
-    // Satisfy everything: every quest done, every recordable beat recorded.
-    for quest in &data.quests {
-        state.progression.completed_quests.insert(quest.id.clone());
-    }
-    for reaction in &narrative_text().reactions {
-        if !reaction.after_milestone.is_empty() {
-            state.push_journal_milestone(&reaction.after_milestone, "", "");
-        }
-    }
-
-    let npc_id = "ione_archivist";
-    let authored = narrative_text()
-        .reactions
-        .iter()
-        .filter(|reaction| reaction.npc_id == npc_id)
-        .count();
-    assert!(authored >= 4, "ione should have several lines");
-
-    let mut heard = std::collections::HashSet::new();
-    for _ in 0..authored {
-        let line = state
-            .npc_phase1_followup_line(npc_id)
-            .expect("an earned line should be on offer");
-        heard.insert(line);
-        state.mark_followup_spoken(npc_id);
-    }
-
-    assert_eq!(
-        heard.len(),
-        authored,
-        "ione repeated herself instead of working through her {authored} lines"
-    );
-}
-
 /// `quest_ids` is the arc; `quest_id` is the older single-request field that
 /// givers without an arc still use. Test the fallback on a stripped clone
 /// rather than on whichever townsperson happens not to have an arc yet —

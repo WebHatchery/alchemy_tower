@@ -11,6 +11,7 @@ use super::gameplay_duplication::{
 };
 use super::gameplay_formula_hint::validate_formula_hints;
 use super::gameplay_npc_area_paths::validate_npc_area_paths;
+use super::gameplay_npc_dialogue::validate_earned_reactions;
 use super::gameplay_planter_mutation::validate_moon_fern_mutations;
 use super::gameplay_planters::planter_accepts;
 use super::gameplay_quest_availability::validate_quest_availability;
@@ -102,6 +103,7 @@ pub(crate) fn validate_world_sources(data: &GameData) -> Result<(), String> {
         }
     }
     validate_reachable_dialogue(data)?;
+    validate_earned_reactions(data)?;
     validate_away_dialogue(data)?;
     validate_npc_area_paths(data)?;
     validate_resale_prices(data)?;
