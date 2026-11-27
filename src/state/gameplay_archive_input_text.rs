@@ -1,3 +1,5 @@
+//! Formats archive navigation and timeline restoration feedback.
+
 use crate::content::{narrative_text, ui_copy, ui_text};
 
 pub(super) fn closed() -> String {

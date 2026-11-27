@@ -1,3 +1,5 @@
+//! Formats dialogue feedback for accepting and completing quests.
+
 use crate::content::ui_format;
 use crate::data::{GameData, QuestDefinition};
 

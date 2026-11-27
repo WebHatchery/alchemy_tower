@@ -1,3 +1,5 @@
+//! Formats leads that point to ingredient sources and brewing stations.
+
 use crate::content::{ui_copy, ui_format};
 
 pub(super) fn out_of(place: &str) -> String {

@@ -1,3 +1,5 @@
+//! Builds the archive view of formulas available for disassembly.
+
 use super::gameplay_overlay_window::paged_window;
 use super::GameplayState;
 use crate::content::{ui_copy, ui_format};

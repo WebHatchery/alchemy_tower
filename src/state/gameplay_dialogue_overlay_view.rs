@@ -1,3 +1,5 @@
+//! Builds the dialogue panel from the current conversation.
+
 use super::GameplayState;
 use crate::data::GameData;
 use crate::view_models::dialogue::DialogueOverlayView;

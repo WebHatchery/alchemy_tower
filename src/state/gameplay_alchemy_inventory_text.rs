@@ -1,3 +1,5 @@
+//! Formats brew records and greenhouse unlock notifications.
+
 use crate::content::{narrative_text, ui_format};
 use crate::data::GameData;
 

@@ -1,3 +1,5 @@
+//! Formats the title and details of a proposed brew.
+
 use crate::alchemy::BrewResolution;
 use crate::content::{ui_copy, ui_format};
 use crate::data::GameData;

@@ -1,3 +1,5 @@
+//! Formats feedback for heat, stirring, timing, and bench actions.
+
 use crate::content::{ui_format, ui_text};
 
 pub(super) fn closed_alchemy() -> String {

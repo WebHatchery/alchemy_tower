@@ -1,3 +1,5 @@
+//! Formats the predicted brew output, quality, instability, and traits.
+
 use crate::alchemy::BrewResolution;
 use crate::content::{ui_copy, ui_format};
 use crate::data::GameData;

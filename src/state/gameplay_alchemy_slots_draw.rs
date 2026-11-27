@@ -1,3 +1,5 @@
+//! Draws the bench reagent slots and catalyst display.
+
 use super::GameplayState;
 use crate::art::ArtAssets;
 use crate::data::GameData;

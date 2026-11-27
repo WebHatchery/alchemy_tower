@@ -1,3 +1,5 @@
+//! Selects dialogue body and footer text for the active NPC.
+
 use super::GameplayState;
 use crate::content::ui_format;
 use crate::data::{GameData, NpcDefinition};

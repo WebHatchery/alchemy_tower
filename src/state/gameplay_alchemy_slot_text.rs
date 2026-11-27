@@ -1,3 +1,5 @@
+//! Formats reagent and catalyst selection feedback.
+
 use crate::content::ui_format;
 use crate::data::GameData;
 

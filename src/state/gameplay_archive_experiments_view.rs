@@ -1,3 +1,5 @@
+//! Builds the archive experiment log from recorded brews.
+
 use super::gameplay_overlay_window::paged_window;
 use super::GameplayState;
 use crate::alchemy::mastery_stage;

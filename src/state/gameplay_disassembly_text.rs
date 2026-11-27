@@ -1,3 +1,5 @@
+//! Formats archive disassembly results and returned reagents.
+
 use crate::content::ui_format;
 use crate::data::GameData;
 

@@ -1,3 +1,5 @@
+//! Draws the bench material list from the prepared view.
+
 use super::GameplayState;
 use crate::art::ArtAssets;
 use crate::data::GameData;

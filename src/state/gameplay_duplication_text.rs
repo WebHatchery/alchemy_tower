@@ -1,3 +1,5 @@
+//! Formats archive duplication costs, requirements, and results.
+
 use crate::content::ui_format;
 use crate::data::GameData;
 

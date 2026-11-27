@@ -1,3 +1,5 @@
+//! Builds the archive timeline from recorded progression.
+
 use super::GameplayState;
 use crate::content::{narrative_text, ui_copy, ui_format};
 use crate::data::GameData;

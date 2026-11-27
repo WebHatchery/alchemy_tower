@@ -1,3 +1,5 @@
+//! Draws the NPC dialogue panel and its available actions.
+
 use super::GameplayState;
 use crate::data::GameData;
 

@@ -1,3 +1,5 @@
+//! Formats messages about resolved brews and recipe discoveries.
+
 use crate::alchemy::BrewResolution;
 use crate::content::{ui_copy, ui_format};
 use crate::data::GameData;

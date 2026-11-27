@@ -1,3 +1,5 @@
+//! Formats known conditions for gathering materials.
+
 use crate::content::ui_format;
 use std::collections::BTreeSet;
 

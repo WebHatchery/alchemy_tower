@@ -1,3 +1,5 @@
+//! Formats feedback from restoring the last brew setup.
+
 use crate::content::ui_format;
 use crate::data::GameData;
 
