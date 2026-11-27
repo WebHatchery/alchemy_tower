@@ -63,32 +63,11 @@ fn a_mixture_made_three_times_becomes_a_formula_you_found() {
 
     assert!(brew(&mut state, &data), "the third attempt should land");
     assert!(state.salvage_is_discovered(&data, station, &selected));
-    let signature = GameplayState::salvage_signature(station, &selected);
+    let signature = crate::alchemy::salvage_signature(&station.id, &selected);
     assert!(state.has_journal_milestone(&format!("found_formula_{signature}")));
 
     // And it is a find once, not every time afterwards.
     assert!(!brew(&mut state, &data));
-}
-
-/// Reagent order is how the player loads the pot, not what they made.
-#[test]
-fn the_same_reagents_in_another_order_are_the_same_mixture() {
-    let data = crate::data::load_embedded().expect("embedded game data should load");
-    let station = data
-        .stations
-        .iter()
-        .find(|station| station.id == "entry_cauldron")
-        .expect("bench");
-    assert_eq!(
-        GameplayState::salvage_signature(
-            station,
-            &["whisper_moss".to_owned(), "sunleaf".to_owned()]
-        ),
-        GameplayState::salvage_signature(
-            station,
-            &["sunleaf".to_owned(), "whisper_moss".to_owned()]
-        )
-    );
 }
 
 /// Tuning that lives in a file but is not actually read is worse than a

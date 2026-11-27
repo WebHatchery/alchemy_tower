@@ -30,6 +30,8 @@ pub struct BrewPreview {
     pub stable: bool,
     pub instability: u32,
     pub destabilized: bool,
+    /// The discovery key used for tracking repeat attempts at an off-book brew.
+    pub salvage_signature: Option<String>,
 }
 
 /// Resolve a setup using embedded base item definitions and brewing rules.
@@ -108,5 +110,9 @@ pub fn preview_stock_brew(
         stable,
         instability: resolution.instability,
         destabilized: resolution.destabilized,
+        salvage_signature: resolution
+            .recipe
+            .is_none()
+            .then(|| alchemy::salvage_signature(&station.id, &selected)),
     })
 }

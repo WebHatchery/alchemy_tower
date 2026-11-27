@@ -111,3 +111,10 @@ pub(super) fn infer_trait_output<'a>(data: &'a GameData, selected_items: &[Strin
         _ => DEFAULT_SALVAGE,
     }
 }
+
+/// Persistent identity of an off-book mixture, independent of slot order.
+pub(crate) fn salvage_signature(station_id: &str, selected: &[String]) -> String {
+    let mut reagents = selected.to_vec();
+    reagents.sort_unstable();
+    format!("{station_id}|{}", reagents.join("+"))
+}

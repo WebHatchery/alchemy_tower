@@ -13,22 +13,11 @@
 //! the bookkeeping.
 
 use super::GameplayState;
-use crate::alchemy::BrewResolution;
+use crate::alchemy::{salvage_signature, BrewResolution};
 use crate::content::ui_format;
 use crate::data::{GameData, StationDefinition};
 
 impl GameplayState {
-    /// What makes two off-book brews "the same thing": the bench and the
-    /// reagents, regardless of the order they went in. Heat, stirs and timing
-    /// are deliberately excluded — salvage does not read them, and requiring
-    /// them to match would make the discovery depend on something the player
-    /// cannot see going wrong.
-    pub(super) fn salvage_signature(station: &StationDefinition, selected: &[String]) -> String {
-        let mut reagents = selected.to_vec();
-        reagents.sort();
-        format!("{}|{}", station.id, reagents.join("+"))
-    }
-
     /// How many times this exact off-book mixture has been made before.
     pub(super) fn salvage_familiarity(
         &self,
@@ -37,7 +26,7 @@ impl GameplayState {
     ) -> u32 {
         self.progression
             .salvage_familiarity
-            .get(&Self::salvage_signature(station, selected))
+            .get(&salvage_signature(&station.id, selected))
             .copied()
             .unwrap_or_default()
     }
@@ -70,7 +59,7 @@ impl GameplayState {
             return false;
         }
 
-        let signature = Self::salvage_signature(station, selected);
+        let signature = salvage_signature(&station.id, selected);
         let attempts = self
             .progression
             .salvage_familiarity

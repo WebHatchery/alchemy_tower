@@ -166,3 +166,28 @@ fn familiarity_raises_the_quality_of_an_off_book_brew() {
     assert_eq!(familiar.item_id, blind.item_id);
     assert!(familiar.quality > blind.quality);
 }
+
+#[test]
+fn reordering_off_book_reagents_preserves_mixture_identity() {
+    let brew = |reagents| {
+        preview_brew(BrewSetup {
+            station: "entry_cauldron",
+            reagents,
+            catalyst: None,
+            heat: 2,
+            stirs: 2,
+            timing: "steady",
+            completed_brews: 0,
+        })
+        .expect("the setup should resolve")
+    };
+    let first = brew(&["sunleaf", "sunleaf", "whisper_moss"]);
+    let reordered = brew(&["whisper_moss", "sunleaf", "sunleaf"]);
+    let fewer_units = brew(&["sunleaf", "whisper_moss"]);
+    assert_eq!(
+        first.salvage_signature.as_deref(),
+        Some("entry_cauldron|sunleaf+sunleaf+whisper_moss")
+    );
+    assert_eq!(first.salvage_signature, reordered.salvage_signature);
+    assert_eq!(fewer_units.salvage_signature, None);
+}
