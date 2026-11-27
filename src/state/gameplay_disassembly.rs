@@ -99,6 +99,39 @@ impl GameplayState {
     }
 }
 
+/// Check that authored batches cannot generate reagents through disassembly
+/// and that the archive only offers formulas with a recoverable input.
+pub(super) fn validate_disassembly(data: &GameData) -> Result<(), String> {
+    let mut stock = GameplayState::new(data);
+    for recipe in &data.recipes {
+        for ingredient in &recipe.ingredients {
+            let returned = u64::from(recipe.output_amount)
+                * u64::from(salvage_share(recipe, ingredient.amount));
+            if returned > u64::from(ingredient.amount) {
+                return Err(format!(
+                    "{} disassembles into {returned} {} from an input of {}",
+                    recipe.id, ingredient.item_id, ingredient.amount
+                ));
+            }
+        }
+        stock.progression.known_recipes.insert(recipe.id.clone());
+        stock.inventory.insert(recipe.output_item_id.clone(), 1);
+    }
+    for recipe in stock.available_disassembly_recipes(data) {
+        if recipe
+            .ingredients
+            .iter()
+            .all(|ingredient| salvage_share(recipe, ingredient.amount) == 0)
+        {
+            return Err(format!(
+                "{} is offered for disassembly without a recoverable input",
+                recipe.id
+            ));
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 #[path = "gameplay_disassembly/tests.rs"]
 mod tests;
