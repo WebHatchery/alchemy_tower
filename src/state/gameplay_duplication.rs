@@ -133,6 +133,41 @@ pub(super) fn duplication_cost(item: &ItemDefinition) -> u32 {
     item.base_value + u32::from(item.rarity) * 10
 }
 
+/// Compare duplication and resale at every authored grade for every potion.
+pub(super) fn validate_graded_duplication_prices(data: &GameData) -> Result<(), String> {
+    let mut state = GameplayState::new(data);
+    for item in data
+        .items
+        .iter()
+        .filter(|item| item.category == ItemCategory::Potion)
+    {
+        state.inventory.insert(item.id.clone(), 1);
+        for band in &data.config.balance.alchemy.quality_bands {
+            let quality_band = crate::content::ui_copy(&band.label_key);
+            state.progression.bottle_stock.insert(
+                item.id.clone(),
+                vec![crate::data::BottleBatchEntry {
+                    item_id: item.id.clone(),
+                    quality_score: band.minimum_score,
+                    quality_band: quality_band.to_owned(),
+                    traits: item.traits.clone(),
+                    count: 1,
+                }],
+            );
+            let sale = state.sell_price(data, &item.id);
+            let cost = state.duplication_cost_for_item(data, &item.id);
+            if cost <= sale {
+                return Err(format!(
+                    "{} at {quality_band} costs {cost} to copy and sells for {sale}",
+                    item.id
+                ));
+            }
+        }
+        state.take_from_inventory(&item.id, 1);
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 #[path = "gameplay_duplication/tests.rs"]
 mod tests;
