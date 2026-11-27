@@ -1,3 +1,5 @@
+//! Updates NPC standing and awards relationship milestones.
+
 use super::GameplayState;
 use crate::content::{ui_copy, ui_format};
 use crate::data::{GameData, NpcDefinition};

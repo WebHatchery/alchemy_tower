@@ -98,35 +98,6 @@ fn the_parting_gift_waits_for_the_whole_arc() {
     assert!(!state.try_grant_trusted_gift(&data, &npc));
 }
 
-/// Every townsperson who can be befriended should also have somewhere for
-/// that to end, and the gift should be something their own arc produced.
-#[test]
-fn everyone_with_a_friendship_has_a_parting_gift_too() {
-    let data = crate::data::load_embedded().expect("embedded game data should load");
-    let mut missing = Vec::new();
-    for npc in &data.npcs {
-        if npc.friendship_line.is_empty() {
-            continue;
-        }
-        if npc.trusted_line.is_empty() {
-            missing.push(format!("{} befriends but never parts", npc.id));
-        }
-        if !npc.trusted_reward_item_id.is_empty()
-            && data.item(&npc.trusted_reward_item_id).is_none()
-        {
-            missing.push(format!(
-                "{} gives {}, which is not an item",
-                npc.id, npc.trusted_reward_item_id
-            ));
-        }
-    }
-    assert!(
-        missing.is_empty(),
-        "incomplete rapport arcs:
-{missing:#?}"
-    );
-}
-
 /// Board orders now pay rapport, so the number alone can be carried to the
 /// top of the ladder by supply runs. The top tier is supposed to mean the
 /// player saw everything this person asked for through, so it wants the arc

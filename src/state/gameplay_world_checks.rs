@@ -87,7 +87,43 @@ pub(crate) fn validate_world_sources(data: &GameData) -> Result<(), String> {
             ));
         }
     }
+    validate_glow_reagent_sources(data)?;
     validate_gather_node_spawns(data)
+}
+
+/// The first glow recipe must avoid a reagent that needs its own light to gather.
+fn validate_glow_reagent_sources(data: &GameData) -> Result<(), String> {
+    let dark = &data.config.balance.gathering.dark_time_windows;
+    let nodes = data.areas.iter().flat_map(|area| &area.gather_nodes);
+    let always_dark = |node: &crate::data::GatherNodeDefinition| {
+        !node.time_windows.is_empty()
+            && node.time_windows.iter().all(|window| dark.contains(window))
+    };
+    let glow = data
+        .recipes
+        .iter()
+        .find(|recipe| recipe.id == "glow_potion_recipe")
+        .ok_or_else(|| "the glow potion recipe is missing".to_owned())?;
+    for ingredient in &glow.ingredients {
+        let sources = nodes
+            .clone()
+            .filter(|node| node.item_id == ingredient.item_id);
+        let sold = data
+            .stations
+            .iter()
+            .flat_map(|station| &station.stock)
+            .any(|stock| stock.item_id == ingredient.item_id);
+        if !sold
+            && sources.clone().any(always_dark)
+            && !sources.clone().any(|node| !always_dark(node))
+        {
+            return Err(format!(
+                "the glow potion needs {} from a light-gated gather node",
+                ingredient.item_id
+            ));
+        }
+    }
+    Ok(())
 }
 
 /// Check that nodes spawn and variants win the runtime condition match on

@@ -12,6 +12,7 @@ pub(crate) fn validate_authored_references(data: &GameData) -> Result<(), String
     validate_rune_patterns(data)?;
     validate_quest_gates(data)?;
     validate_rapport_sources(data)?;
+    validate_rapport_dialogue(data)?;
     super::authored_progression::validate_progression(data)
 }
 
@@ -358,6 +359,38 @@ fn validate_gathering_routes(data: &GameData) -> Result<(), String> {
             "gathering route {} in {} has no nodes",
             route.id, route.area_id
         ));
+    }
+    Ok(())
+}
+
+/// Check that friendship arcs conclude and each quest recipient can acknowledge
+/// an exceptional delivery. Item and NPC references are checked by the loader.
+fn validate_rapport_dialogue(data: &GameData) -> Result<(), String> {
+    for npc in &data.npcs {
+        if !npc.friendship_line.trim().is_empty() && npc.trusted_line.trim().is_empty() {
+            return Err(format!("{} has no closing friendship dialogue", npc.id));
+        }
+    }
+
+    let mut recipients = data
+        .quests
+        .iter()
+        .flat_map(|quest| {
+            [&quest.giver_npc_id, &quest.rapport_npc_id]
+                .into_iter()
+                .filter(|id| !id.is_empty() && id.as_str() != "quest_board")
+        })
+        .peekable();
+    if recipients.peek().is_none() {
+        return Err("no NPCs receive quest deliveries".to_owned());
+    }
+    for id in recipients {
+        if data
+            .npc(id)
+            .is_none_or(|npc| npc.exceptional_delivery_line.trim().is_empty())
+        {
+            return Err(format!("{id} has no exceptional delivery dialogue"));
+        }
     }
     Ok(())
 }

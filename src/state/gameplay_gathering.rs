@@ -1,3 +1,5 @@
+//! Handles gathering actions and the resulting changes to stock and world state.
+
 use super::gameplay_feedback_types::{FieldDiscoveryFeedback, GatherFeedback};
 use super::GameplayState;
 use crate::data::{EffectKind, GameData, GatherNodeDefinition};

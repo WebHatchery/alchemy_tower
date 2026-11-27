@@ -232,37 +232,3 @@ fn beating_the_bar_is_remarked_on_and_meeting_it_is_not() {
         "the board is not a person and has no opinion"
     );
 }
-
-/// Everyone who can receive a delivery needs one, or the remark is a thing
-/// that happens for some townsfolk and silently does not for others. Both
-/// paths matter: an arc request handed over face to face, and a board order
-/// whose beneficiary the prose names.
-#[test]
-fn everyone_who_takes_a_delivery_has_something_to_say_about_good_work() {
-    let data = crate::data::load_embedded().expect("embedded game data should load");
-    let mut receivers = std::collections::BTreeSet::new();
-    for quest in &data.quests {
-        if quest.giver_npc_id != "quest_board" {
-            receivers.insert(quest.giver_npc_id.clone());
-        }
-        if !quest.rapport_npc_id.is_empty() {
-            receivers.insert(quest.rapport_npc_id.clone());
-        }
-    }
-
-    let silent = receivers
-        .iter()
-        .filter(|npc_id| {
-            data.npcs
-                .iter()
-                .find(|npc| &&npc.id == npc_id)
-                .is_none_or(|npc| npc.exceptional_delivery_line.is_empty())
-        })
-        .collect::<Vec<_>>();
-
-    assert!(!receivers.is_empty(), "nobody receives deliveries at all");
-    assert!(
-        silent.is_empty(),
-        "townsfolk who take deliveries and never remark on good work: {silent:?}"
-    );
-}
