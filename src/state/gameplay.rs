@@ -331,7 +331,7 @@ mod gameplay_tutorial;
 #[path = "gameplay_tutorial_conditions.rs"]
 mod gameplay_tutorial_conditions;
 #[path = "gameplay_tutorial_hint_selection.rs"]
-mod gameplay_tutorial_hint_selection;
+pub(super) mod gameplay_tutorial_hint_selection;
 #[path = "gameplay_types.rs"]
 mod gameplay_types;
 #[path = "gameplay_ui_text.rs"]

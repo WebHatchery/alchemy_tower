@@ -36,7 +36,7 @@ impl GameplayState {
         self.progression
             .shown_tutorial_hints
             .insert(hint.key.to_owned());
-        Some((self.tutorial_hint_text(hint.key), hint.tone))
+        Some((ui_copy(hint.key).to_owned(), hint.tone))
     }
 
     /// The next hint whose moment has come and which has not been shown.
@@ -103,12 +103,6 @@ impl GameplayState {
         .find(|(key, _, due)| *due && !self.progression.shown_tutorial_hints.contains(*key))
         .map(|(key, tone, _)| TutorialHint { key, tone })
     }
-
-    /// A hint's words, written against the visible touch controls rather than
-    /// whichever keyboard bindings happen to be configured.
-    pub(super) fn tutorial_hint_text(&self, key: &str) -> String {
-        ui_copy(key).to_owned()
-    }
 }
 
 pub(super) const TUTORIAL_CROW_INTRO: &str = "tutorial_crow_intro";
@@ -124,9 +118,8 @@ pub(super) const TUTORIAL_QUEST: &str = "tutorial_quest";
 pub(super) const TUTORIAL_DELIVERY_READY: &str = "tutorial_delivery_ready";
 pub(super) const TUTORIAL_ROUTE_READY: &str = "tutorial_route_ready";
 
-/// Every hint the game can raise, for the guards that walk them.
-#[cfg(test)]
-pub(super) const TUTORIAL_HINT_KEYS: [&str; 12] = [
+/// Keys used by the opening tutorial.
+const TUTORIAL_HINT_KEYS: [&str; 12] = [
     TUTORIAL_CROW_INTRO,
     TUTORIAL_SAVE,
     TUTORIAL_JOURNAL,
@@ -140,6 +133,21 @@ pub(super) const TUTORIAL_HINT_KEYS: [&str; 12] = [
     TUTORIAL_DELIVERY_READY,
     TUTORIAL_ROUTE_READY,
 ];
+
+/// Tutorial hints are displayed directly, so every key needs complete copy.
+pub(crate) fn validate_tutorial_hint_copy(
+    copy: &std::collections::HashMap<String, String>,
+) -> Result<(), String> {
+    for key in TUTORIAL_HINT_KEYS {
+        let text = copy.get(key).map(String::as_str).unwrap_or_default();
+        if text.trim().is_empty() || text.contains(['{', '}']) {
+            return Err(format!(
+                "tutorial hint {key} needs complete text without placeholders"
+            ));
+        }
+    }
+    Ok(())
+}
 
 #[cfg(test)]
 #[path = "gameplay_tutorial_hint_selection/tests.rs"]

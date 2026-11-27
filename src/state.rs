@@ -4,6 +4,7 @@ mod gameplay;
 mod menu;
 mod pause;
 
+pub(crate) use gameplay::gameplay_tutorial_hint_selection::validate_tutorial_hint_copy;
 pub(crate) use gameplay::gameplay_world_checks::{
     validate_world_placement, validate_world_sources,
 };

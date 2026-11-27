@@ -27,6 +27,7 @@ pub(crate) fn validate_embedded(data: &crate::data::GameData) -> Result<(), Stri
     validate_quality_labels(data, &ui)?;
     validate_item_copy_keys(data, &ui)?;
     ui_text::validate_touch_prompts(&ui)?;
+    crate::state::validate_tutorial_hint_copy(&ui.copy)?;
     let narrative = narrative_text::load_narrative_text()?;
     if narrative.epilogue_beats.is_empty() || narrative.reactions.is_empty() {
         return Err("Embedded narrative is missing epilogue beats or reactions".to_owned());
