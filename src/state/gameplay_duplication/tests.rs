@@ -31,37 +31,6 @@ fn duplication_consumes_catalyst_and_coins() {
     assert_eq!(state.coins, 63);
 }
 
-/// Duplication reads nothing from a catalyst's quality — the shard is spent,
-/// not measured — and it used to take the *best* one held. Mira's
-/// `counterkept_shard` is a friendship gift, sold nowhere and gathered
-/// nowhere, and the console burned it in preference to a 24-coin shard two
-/// counters sell, for exactly the same result.
-#[test]
-fn duplication_spends_the_shard_you_can_replace() {
-    let data = crate::data::load_embedded().expect("embedded game data should load");
-    let mut state = GameplayState::new(&data);
-
-    let gift = data
-        .item("counterkept_shard")
-        .expect("Mira's gift catalyst should exist");
-    let stock = data
-        .item("starlight_shard")
-        .expect("the buyable starlight shard should exist");
-    assert!(
-        gift.quality > stock.quality && gift.base_value > stock.base_value,
-        "the gift has to be both better and dearer for this to mean anything"
-    );
-
-    state.inventory.insert(gift.id.clone(), 1);
-    state.inventory.insert(stock.id.clone(), 1);
-
-    assert_eq!(
-        state.duplication_catalyst_item_id(&data).as_deref(),
-        Some(stock.id.as_str()),
-        "the console reached past the replaceable shard for the gift"
-    );
-}
-
 #[test]
 fn duplication_copies_the_worst_live_bottle_without_flattening_its_grade() {
     let data = GameData::fallback();

@@ -168,6 +168,50 @@ pub(super) fn validate_graded_duplication_prices(data: &GameData) -> Result<(), 
     Ok(())
 }
 
+/// Verify the authored gift catalyst survives when shop stock is available.
+pub(super) fn validate_duplication_catalysts(data: &GameData) -> Result<(), String> {
+    let gift = data
+        .item("counterkept_shard")
+        .ok_or_else(|| "missing the counterkept shard gift".to_owned())?;
+    let stock = data
+        .item("starlight_shard")
+        .ok_or_else(|| "missing the starlight shard".to_owned())?;
+    if gift.quality <= stock.quality || gift.base_value <= stock.base_value {
+        return Err(
+            "the counterkept shard should be stronger and more valuable than shop stock".to_owned(),
+        );
+    }
+    if !data
+        .stations
+        .iter()
+        .flat_map(|station| &station.stock)
+        .any(|entry| entry.item_id == stock.id)
+    {
+        return Err("the starlight shard needs a shop source".to_owned());
+    }
+    if !gift.catalyst_tags.iter().any(|tag| tag == "starlight") {
+        return Err("the counterkept shard should qualify for duplication".to_owned());
+    }
+
+    let mut state = GameplayState::new(data);
+    let source = "glow_potion";
+    state.inventory.clear();
+    state.inventory.insert(source.to_owned(), 1);
+    state.inventory.insert(gift.id.clone(), 1);
+    state.inventory.insert(stock.id.clone(), 1);
+    state.coins = state.duplication_cost_for_item(data, source);
+    state.duplicate_item(data, source);
+    if state.inventory.get(source) != Some(&2)
+        || state.inventory.get(&gift.id) != Some(&1)
+        || state.inventory.get(&stock.id).copied().unwrap_or_default() != 0
+    {
+        return Err(
+            "duplication should spend the shop shard and preserve the counterkept shard".to_owned(),
+        );
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 #[path = "gameplay_duplication/tests.rs"]
 mod tests;

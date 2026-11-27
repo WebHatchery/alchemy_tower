@@ -5,7 +5,8 @@ use crate::data::{AreaDefinition, GameData, StationKind};
 use super::gameplay_archive_progress::validate_archive_record;
 use super::gameplay_disassembly::validate_disassembly;
 use super::gameplay_duplication::{
-    duplication_cost, duplication_item_allowed, validate_graded_duplication_prices,
+    duplication_cost, duplication_item_allowed, validate_duplication_catalysts,
+    validate_graded_duplication_prices,
 };
 use super::gameplay_formula_hint::validate_formula_hints;
 use super::gameplay_npc_area_paths::validate_npc_area_paths;
@@ -103,6 +104,7 @@ pub(crate) fn validate_world_sources(data: &GameData) -> Result<(), String> {
     validate_npc_area_paths(data)?;
     validate_resale_prices(data)?;
     validate_graded_duplication_prices(data)?;
+    validate_duplication_catalysts(data)?;
     validate_disassembly(data)?;
     validate_graded_story_deliveries(data)?;
     validate_archive_record(data)?;
