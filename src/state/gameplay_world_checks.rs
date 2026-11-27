@@ -179,6 +179,7 @@ fn validate_glow_reagent_sources(data: &GameData) -> Result<(), String> {
 /// a day when a source node is actually available.
 fn validate_gather_node_spawns(data: &GameData) -> Result<(), String> {
     let mut state = GameplayState::new(data);
+    let mut before_quests = GameplayState::new(data);
     state
         .progression
         .completed_quests
@@ -195,9 +196,16 @@ fn validate_gather_node_spawns(data: &GameData) -> Result<(), String> {
         .collect::<std::collections::BTreeSet<_>>();
     for area in &data.areas {
         state.world.current_area_id.clone_from(&area.id);
+        before_quests.world.current_area_id.clone_from(&area.id);
+        let quest_gated = area
+            .gather_nodes
+            .iter()
+            .filter(|node| !node.required_completed_quest.is_empty())
+            .collect::<Vec<_>>();
         for node in &area.gather_nodes {
             if !node.required_journal_milestone.is_empty() {
                 state.push_journal_milestone(&node.required_journal_milestone, "", "");
+                before_quests.push_journal_milestone(&node.required_journal_milestone, "", "");
             }
         }
         let mut unseen: std::collections::HashSet<_> = area
@@ -210,6 +218,20 @@ fn validate_gather_node_spawns(data: &GameData) -> Result<(), String> {
             for fraction in [0.30, 0.50, 0.75, 0.95] {
                 state.world.day_clock_seconds = day_length * fraction;
                 state.refresh_available_nodes(data);
+                if !quest_gated.is_empty() {
+                    before_quests.world.day_index = day;
+                    before_quests.world.day_clock_seconds = state.world.day_clock_seconds;
+                    before_quests.refresh_available_nodes(data);
+                    if let Some(node) = quest_gated
+                        .iter()
+                        .find(|node| before_quests.world.available_nodes.contains(&node.id))
+                    {
+                        return Err(format!(
+                            "gather node {} spawns before quest {}",
+                            node.id, node.required_completed_quest
+                        ));
+                    }
+                }
                 unseen.retain(|id| !state.world.available_nodes.contains(*id));
                 for node in area
                     .gather_nodes
