@@ -4,6 +4,7 @@ use crate::data::{AreaDefinition, GameData, StationKind};
 
 use super::gameplay_duplication::{duplication_cost, duplication_item_allowed};
 use super::gameplay_planters::planter_accepts;
+use super::gameplay_reagent_bottles::validate_compound_brew_quality;
 use super::gameplay_world_types::PLAYER_RADIUS;
 use super::GameplayState;
 
@@ -89,6 +90,7 @@ pub(crate) fn validate_world_sources(data: &GameData) -> Result<(), String> {
         }
     }
     validate_resale_prices(data)?;
+    validate_compound_brew_quality(data)?;
     validate_glow_reagent_sources(data)?;
     validate_gather_node_spawns(data)
 }

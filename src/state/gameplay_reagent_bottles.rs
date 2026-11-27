@@ -21,6 +21,7 @@
 use std::collections::BTreeMap;
 
 use super::GameplayState;
+use crate::alchemy::resolve_brew;
 use crate::data::{BottleBatchEntry, GameData, ItemCategory, ItemDefinition};
 
 /// The bottles a brew could pour, per item id, best last so a pour can take
@@ -118,6 +119,84 @@ pub(super) fn pour_bottle(item: &ItemDefinition, pour: &mut BottlePour) -> ItemD
     best.count = best.count.saturating_sub(1);
     batches.retain(|batch| batch.count > 0);
     poured
+}
+
+/// Run each compound recipe through stocked reagents and the brewing resolver.
+pub(super) fn validate_compound_brew_quality(data: &GameData) -> Result<(), String> {
+    let mut checked = false;
+
+    for recipe in &data.recipes {
+        let bottles = recipe
+            .ingredients
+            .iter()
+            .filter(|ingredient| {
+                data.item(&ingredient.item_id)
+                    .is_some_and(|item| item.category == ItemCategory::Potion)
+            })
+            .map(|ingredient| ingredient.item_id.clone())
+            .collect::<Vec<_>>();
+        if bottles.is_empty() {
+            continue;
+        }
+        let station = data
+            .stations
+            .iter()
+            .find(|station| station.id == recipe.station_id)
+            .ok_or_else(|| format!("recipe {} has no bench", recipe.id))?;
+        let selected = recipe
+            .ingredients
+            .iter()
+            .flat_map(|ingredient| {
+                std::iter::repeat_n(ingredient.item_id.clone(), ingredient.amount as usize)
+            })
+            .collect::<Vec<_>>();
+
+        let mut state = GameplayState::new(data);
+        for item_id in &selected {
+            *state.inventory.entry(item_id.clone()).or_insert(0) += 1;
+        }
+        let brew = |state: &GameplayState| {
+            resolve_brew(
+                data,
+                station,
+                &selected,
+                &state.brew_ingredients(data, &selected),
+                None,
+                recipe.required_heat,
+                recipe.required_stirs,
+                &recipe.required_timing,
+                0,
+            )
+            .quality_score
+        };
+
+        let ordinary = brew(&state);
+        for item_id in &bottles {
+            state.progression.bottle_stock.insert(
+                item_id.clone(),
+                vec![BottleBatchEntry {
+                    item_id: item_id.clone(),
+                    quality_score: 92,
+                    quality_band: "Masterwork".to_owned(),
+                    traits: vec!["luminous".to_owned()],
+                    count: 1,
+                }],
+            );
+        }
+        let well_made = brew(&state);
+
+        if well_made <= ordinary {
+            return Err(format!(
+                "{} scored {well_made} on graded reagents against {ordinary} on plain ones",
+                recipe.id
+            ));
+        }
+        checked = true;
+    }
+    if !checked {
+        return Err("no recipe uses a finished potion as a reagent".to_owned());
+    }
+    Ok(())
 }
 
 #[cfg(test)]
