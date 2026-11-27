@@ -127,6 +127,86 @@ fn beat_title(data: &GameData, beat_id: &str) -> String {
         .unwrap_or_else(|| beat_id.to_owned())
 }
 
-#[cfg(test)]
-#[path = "gameplay_quest_availability/tests.rs"]
-mod tests;
+/// Exercise the authored mastery and journal gates independently.
+pub(super) fn validate_quest_availability(data: &GameData) -> Result<(), String> {
+    let mastery_threshold = crate::alchemy::mastery_threshold(&data.config.balance.alchemy);
+    for quest in &data.quests {
+        let recipe_id = &quest.required_mastered_recipe;
+        let beat = &quest.required_journal_milestone;
+        if recipe_id.is_empty() && beat.is_empty() {
+            continue;
+        }
+
+        let mut state = GameplayState::new(data);
+        state.progression.total_brews = quest.minimum_total_brews;
+        state
+            .progression
+            .completed_quests
+            .extend(quest.prerequisite_quests.iter().cloned());
+        if !quest.required_unlocked_warp.is_empty() {
+            state
+                .progression
+                .unlocked_warps
+                .insert(quest.required_unlocked_warp.clone());
+        }
+        if !quest.required_rapport_npc_id.is_empty() {
+            state.progression.relationships.insert(
+                quest.required_rapport_npc_id.clone(),
+                quest.required_rapport,
+            );
+        }
+        if !beat.is_empty() {
+            state.push_journal_milestone(beat, &beat_title(data, beat), "");
+        }
+        if !recipe_id.is_empty() {
+            let below_mastery = mastery_threshold
+                .checked_sub(1)
+                .ok_or_else(|| format!("{} needs a positive mastery threshold", quest.id))?;
+            state
+                .progression
+                .recipe_mastery
+                .insert(recipe_id.clone(), below_mastery);
+            let recipe = data
+                .recipe(recipe_id)
+                .ok_or_else(|| format!("{} needs unknown recipe {recipe_id}", quest.id))?;
+            if state.quest_is_available(quest)
+                || !state
+                    .quest_unlock_summary(data, quest)
+                    .contains(&recipe.name)
+            {
+                return Err(format!(
+                    "{} does not correctly wait for mastery of {}",
+                    quest.id, recipe.name
+                ));
+            }
+            state
+                .progression
+                .recipe_mastery
+                .insert(recipe_id.clone(), mastery_threshold);
+        }
+        if !beat.is_empty() {
+            let title = beat_title(data, beat);
+            state
+                .progression
+                .journal_milestones
+                .retain(|entry| entry.id != *beat);
+            if title == *beat
+                || state.quest_is_available(quest)
+                || !state.quest_unlock_summary(data, quest).contains(&title)
+            {
+                return Err(format!(
+                    "{} does not correctly wait for journal milestone {beat}",
+                    quest.id
+                ));
+            }
+            state.push_journal_milestone(beat, &title, "");
+        }
+        if !state.quest_is_available(quest) {
+            return Err(format!(
+                "{} remains unavailable after its requirements are met",
+                quest.id
+            ));
+        }
+    }
+    Ok(())
+}
