@@ -130,6 +130,61 @@ impl GameplayState {
     }
 }
 
+/// Verify that the forest treatment immediately makes its gathering node available.
+pub(super) fn validate_roost_treatment(data: &GameData) -> Result<(), String> {
+    let mut state = GameplayState::new(data);
+    let area = data
+        .area("moonlit_forest")
+        .ok_or_else(|| "missing Moonlit Forest".to_owned())?;
+    let target = area
+        .apply_targets
+        .iter()
+        .find(|target| target.id == "forest_startled_roost")
+        .ok_or_else(|| "missing the startled roost treatment".to_owned())?;
+    let milestone = "forest_roost_settled";
+    let node_id = "forest_settled_roost_01";
+    state.world.current_area_id = area.id.clone();
+    state.set_clock_minutes(1320.0);
+
+    // Find a day on which season, weather and daily roll all allow the node;
+    // then remove the temporary gate so the treatment is the only change.
+    state.push_journal_milestone(milestone, "", "");
+    let day = (0..40)
+        .find(|day| {
+            state.world.day_index = *day;
+            state.refresh_available_nodes(data);
+            state.world.available_nodes.contains(node_id)
+        })
+        .ok_or_else(|| "the settled roost has no valid spawn day".to_owned())?;
+    state
+        .progression
+        .journal_milestones
+        .retain(|entry| entry.id != milestone);
+    state.world.day_index = day;
+    state.refresh_available_nodes(data);
+    if state.world.available_nodes.contains(node_id) {
+        return Err("the settled roost is available before treatment".to_owned());
+    }
+
+    let bottle = data
+        .items
+        .iter()
+        .find(|item| {
+            item.category == crate::data::ItemCategory::Potion
+                && item
+                    .effects
+                    .iter()
+                    .any(|effect| effect.kind.as_str() == target.required_effect_kind)
+        })
+        .ok_or_else(|| "no potion can settle the roost".to_owned())?;
+    state.inventory.insert(bottle.id.clone(), 1);
+
+    if !state.treat_target(data, target) || !state.world.available_nodes.contains(node_id) {
+        return Err("treating the roost does not immediately open its gathering node".to_owned());
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 #[path = "gameplay_apply_targets/tests.rs"]
 mod tests;

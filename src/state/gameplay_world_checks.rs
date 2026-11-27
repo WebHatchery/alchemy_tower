@@ -2,6 +2,7 @@
 
 use crate::data::{AreaDefinition, GameData, StationKind};
 
+use super::gameplay_apply_targets::validate_roost_treatment;
 use super::gameplay_archive_progress::validate_archive_record;
 use super::gameplay_disassembly::validate_disassembly;
 use super::gameplay_duplication::{
@@ -114,6 +115,7 @@ pub(crate) fn validate_world_sources(data: &GameData) -> Result<(), String> {
     validate_gathering_light(data)?;
     validate_glow_reagent_sources(data)?;
     validate_formula_hints(data)?;
+    validate_roost_treatment(data)?;
     validate_gather_node_spawns(data)
 }
 
