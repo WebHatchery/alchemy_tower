@@ -134,6 +134,91 @@ impl GameplayState {
     }
 }
 
-#[cfg(test)]
-#[path = "gameplay_warps/tests.rs"]
-mod tests;
+/// Check the authored quest and recipe gates through the travel interaction.
+pub(super) fn validate_warp_progression(data: &GameData) -> Result<(), String> {
+    let warps = data.areas.iter().flat_map(|area| &area.warps);
+    if !warps.clone().any(|warp| {
+        warp.id == "containment_to_rune_workshop"
+            && warp.required_mastered_recipe == "glow_potion_recipe"
+    }) {
+        return Err("the rune workshop must require Glow Potion mastery".to_owned());
+    }
+    if !warps.clone().any(|warp| {
+        warp.id == "town_to_pass"
+            && warp.required_completed_quest == "nightwatch_for_elric"
+            && warp
+                .unlock_milestones
+                .iter()
+                .any(|entry| entry.id == "pass_road_open")
+    }) {
+        return Err(
+            "the Southern Pass must require Elric's quest and record its opening".to_owned(),
+        );
+    }
+
+    for warp in warps.filter(|warp| {
+        !warp.required_completed_quest.is_empty() || !warp.required_mastered_recipe.is_empty()
+    }) {
+        let mut state = GameplayState::new(data);
+        state.coins = warp.required_coins;
+        state.progression.total_brews = warp.required_total_brews;
+        if !warp.required_item_id.is_empty() {
+            state
+                .inventory
+                .insert(warp.required_item_id.clone(), warp.required_item_amount);
+        }
+        if !warp.required_journal_milestone.is_empty() {
+            state.push_journal_milestone(&warp.required_journal_milestone, "", "");
+        }
+        if state.warp_is_unlocked(warp) {
+            return Err(format!(
+                "{} starts unlocked despite its progression gate",
+                warp.id
+            ));
+        }
+        let recipe = &warp.required_mastered_recipe;
+        if !recipe.is_empty() {
+            state
+                .progression
+                .recipe_mastery
+                .insert(recipe.clone(), state.mastery_threshold);
+        }
+        let quest = &warp.required_completed_quest;
+        if !quest.is_empty() {
+            if state.can_unlock_warp(warp) {
+                return Err(format!("{} can unlock before completing {quest}", warp.id));
+            }
+            state.progression.completed_quests.insert(quest.clone());
+        }
+        if !recipe.is_empty() {
+            let below_mastery = state
+                .mastery_threshold
+                .checked_sub(1)
+                .ok_or_else(|| format!("{} has no positive mastery threshold", warp.id))?;
+            state
+                .progression
+                .recipe_mastery
+                .insert(recipe.clone(), below_mastery);
+            if state.can_unlock_warp(warp) {
+                return Err(format!("{} can unlock before mastering {recipe}", warp.id));
+            }
+            state
+                .progression
+                .recipe_mastery
+                .insert(recipe.clone(), state.mastery_threshold);
+        }
+        state.handle_warp_interaction(data, warp);
+        if !state.warp_is_unlocked(warp) || state.world.current_area_id != warp.target_area {
+            return Err(format!(
+                "{} does not open after meeting its requirements",
+                warp.id
+            ));
+        }
+        for entry in &warp.unlock_milestones {
+            if !state.has_journal_milestone(&entry.id) {
+                return Err(format!("{} opens without recording {}", warp.id, entry.id));
+            }
+        }
+    }
+    Ok(())
+}
