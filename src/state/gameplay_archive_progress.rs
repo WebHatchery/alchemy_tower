@@ -54,6 +54,54 @@ impl GameplayState {
     }
 }
 
-#[cfg(test)]
-#[path = "gameplay_archive_progress/tests.rs"]
-mod tests;
+/// Verify the archive requires Ione's delivery and each recovered record.
+pub(super) fn validate_archive_record(data: &GameData) -> Result<(), String> {
+    const QUEST: &str = "restored_record_for_ione";
+    const RECORDS: [&str; 3] = [
+        "record_reconciled",
+        "eleven_months_restored",
+        "the_previous_hand",
+    ];
+    let mut state = GameplayState::new(data);
+    state.progression.completed_quests.extend(
+        data.config
+            .archive_required_completed_quests
+            .iter()
+            .filter(|id| id.as_str() != QUEST)
+            .cloned(),
+    );
+    for id in &data.config.archive_required_journal_milestones {
+        if !RECORDS.contains(&id.as_str()) {
+            state.push_journal_milestone(id, "", "");
+        }
+    }
+    for missing in RECORDS {
+        for id in RECORDS {
+            if id != missing {
+                state.push_journal_milestone(id, "", "");
+            }
+        }
+        state.progression.completed_quests.insert(QUEST.to_owned());
+        if state.can_reconstruct_archive(data) {
+            return Err(format!(
+                "the archive opens without recovered record {missing}"
+            ));
+        }
+        state
+            .progression
+            .journal_milestones
+            .retain(|entry| !RECORDS.contains(&entry.id.as_str()));
+    }
+    for id in RECORDS {
+        state.push_journal_milestone(id, "", "");
+    }
+    state.progression.completed_quests.remove(QUEST);
+    if state.can_reconstruct_archive(data) {
+        return Err(format!("the archive opens before {QUEST}"));
+    }
+    state.progression.completed_quests.insert(QUEST.to_owned());
+    if !state.can_reconstruct_archive(data) {
+        return Err("the archive stays closed with its complete recovered record".to_owned());
+    }
+    Ok(())
+}
