@@ -4,6 +4,7 @@ use crate::data::{AreaDefinition, GameData, StationKind};
 
 use super::gameplay_disassembly::validate_disassembly;
 use super::gameplay_duplication::{duplication_cost, duplication_item_allowed};
+use super::gameplay_formula_hint::validate_formula_hints;
 use super::gameplay_planters::planter_accepts;
 use super::gameplay_reagent_bottles::validate_compound_brew_quality;
 use super::gameplay_world_types::PLAYER_RADIUS;
@@ -96,6 +97,7 @@ pub(crate) fn validate_world_sources(data: &GameData) -> Result<(), String> {
     validate_disassembly(data)?;
     validate_compound_brew_quality(data)?;
     validate_glow_reagent_sources(data)?;
+    validate_formula_hints(data)?;
     validate_gather_node_spawns(data)
 }
 

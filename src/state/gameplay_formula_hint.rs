@@ -195,6 +195,47 @@ impl GameplayState {
     }
 }
 
+/// Verify that new-game formula leads point to valid, usable sources.
+pub(super) fn validate_formula_hints(data: &GameData) -> Result<(), String> {
+    let state = GameplayState::new(data);
+    for item in &data.items {
+        if data.recipes.iter().any(|recipe| {
+            recipe
+                .ingredients
+                .iter()
+                .any(|ingredient| ingredient.item_id == item.id)
+        }) && state.undiscovered_formula_hint(data, &item.id).is_none()
+        {
+            return Err(format!("no undiscovered formula hint for {}", item.id));
+        }
+
+        if state.area_growing(data, &item.id, true).is_none() {
+            continue;
+        }
+        let Some(ReagentOrigin::Ground(named)) = state.reagent_origin(data, &item.id) else {
+            continue;
+        };
+        let workable = data
+            .areas
+            .iter()
+            .filter(|area| area.name == named)
+            .any(|area| {
+                area.gather_nodes.iter().any(|node| {
+                    node.item_id == item.id
+                        && state.story_gate_is_open(&node.required_completed_quest, true)
+                        && state.story_gate_is_open(&node.required_journal_milestone, false)
+                })
+            });
+        if !workable {
+            return Err(format!(
+                "{} points to unavailable gathering ground {named}",
+                item.id
+            ));
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 #[path = "gameplay_formula_hint/tests.rs"]
 mod tests;
