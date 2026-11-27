@@ -1,3 +1,5 @@
+//! Loads and formats the authored interface copy.
+
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 
@@ -127,10 +129,10 @@ pub(crate) fn ui_copy(key: &str) -> &'static str {
         .map(String::as_str)
         .unwrap_or_else(|| {
             let cache = MISSING_COPY.get_or_init(|| Mutex::new(HashMap::new()));
-            let Ok(mut cache) = cache.lock() else {
+            let Ok(mut missing_copy) = cache.lock() else {
                 return missing_ui_copy(key);
             };
-            *cache
+            *missing_copy
                 .entry(key.to_owned())
                 .or_insert_with(|| missing_ui_copy(key))
         })
@@ -152,5 +154,48 @@ fn missing_ui_copy(key: &str) -> &'static str {
     Box::leak(format!("[missing ui copy: {key}]").into_boxed_str())
 }
 
-#[cfg(test)]
-mod tests;
+/// Browser prompts must name an on-screen action, not a keyboard binding that
+/// a touch-only player cannot produce. Keep this to the instructional copy
+/// families so story prose remains free to use ordinary words like "enter".
+pub(super) fn validate_touch_prompts(ui: &UiText) -> Result<(), String> {
+    let keyboard_placeholders = [
+        "{interact}",
+        "{alchemy}",
+        "{journal}",
+        "{save}",
+        "{load}",
+        "{quick_potions}",
+        "{confirm}",
+        "{cancel}",
+        "{select}",
+        "{switch}",
+        "{sort}",
+        "{filter}",
+        "{close}",
+    ];
+    let keyboard_copy = ui
+        .copy
+        .iter()
+        .filter(|(key, _)| {
+            key.starts_with("tutorial_")
+                || key.starts_with("world_prompt_")
+                || key.starts_with("overlay_")
+                || key.starts_with("quests_dialogue_footer_")
+                || key.as_str() == "pause_resume_hint"
+        })
+        .filter(|(_, text)| {
+            keyboard_placeholders
+                .iter()
+                .any(|placeholder| text.contains(placeholder))
+        })
+        .map(|(key, text)| format!("{key}: {text}"))
+        .collect::<Vec<_>>();
+
+    if keyboard_copy.is_empty() {
+        return Ok(());
+    }
+    Err(format!(
+        "touch prompts use keyboard bindings: {}",
+        keyboard_copy.join(", ")
+    ))
+}

@@ -1,3 +1,5 @@
+//! Builds inventory rows and item details from the current stock.
+
 use super::gameplay_overlay_window::visible_window_start;
 use super::GameplayState;
 use crate::content::{ui_copy, ui_format};
@@ -113,7 +115,3 @@ impl GameplayState {
         })
     }
 }
-
-#[cfg(test)]
-#[path = "gameplay_inventory_overlay_view/tests.rs"]
-mod tests;

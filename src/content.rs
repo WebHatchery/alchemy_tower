@@ -25,6 +25,8 @@ pub(crate) fn validate_embedded(data: &crate::data::GameData) -> Result<(), Stri
         return Err("ui_text.json is missing hud_vitality_label".to_owned());
     }
     validate_quality_labels(data, &ui)?;
+    validate_item_copy_keys(data, &ui)?;
+    ui_text::validate_touch_prompts(&ui)?;
     let narrative = narrative_text::load_narrative_text()?;
     if narrative.epilogue_beats.is_empty() || narrative.reactions.is_empty() {
         return Err("Embedded narrative is missing epilogue beats or reactions".to_owned());
@@ -65,6 +67,22 @@ fn validate_quality_labels(
     for (id, band) in requirements {
         if !band.is_empty() && !labels.contains(band.as_str()) {
             return Err(format!("{id} requires an unknown bottle quality {band}"));
+        }
+    }
+    Ok(())
+}
+
+/// Check item IDs embedded in dynamically composed journal keys.
+fn validate_item_copy_keys(
+    data: &crate::data::GameData,
+    ui: &ui_text::UiText,
+) -> Result<(), String> {
+    for key in ui.copy.keys() {
+        let item = key
+            .strip_prefix("journal_herb_summary_")
+            .or_else(|| key.strip_prefix("journal_potion_recap_"));
+        if item.is_some_and(|id| data.item(id).is_none()) {
+            return Err(format!("UI copy key {key} refers to an unknown item"));
         }
     }
     Ok(())

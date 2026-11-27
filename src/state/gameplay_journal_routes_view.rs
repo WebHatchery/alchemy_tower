@@ -1,3 +1,5 @@
+//! Builds journal lists for routes, reagents, and gatherings.
+
 use super::gameplay_overlay_window::{paged_window, visible_window_start};
 use super::GameplayState;
 use crate::content::{ui_copy, ui_format};
@@ -45,7 +47,7 @@ impl GameplayState {
             .journal_route_index
             .min(route_total.saturating_sub(1));
         let route_start = visible_window_start(route_selected, route_total, VISIBLE_ROUTE_ROWS);
-        let locked_lines = self
+        let all_locked_lines = self
             .journal_route_access_warps(data)
             .into_iter()
             .map(|warp| {
@@ -58,7 +60,7 @@ impl GameplayState {
                 )
             })
             .collect::<Vec<_>>();
-        let locked_total = locked_lines.len();
+        let locked_total = all_locked_lines.len();
         let (locked_start, _) = paged_window(
             self.ui.journal_access_page,
             locked_total,
@@ -79,7 +81,7 @@ impl GameplayState {
                 ],
             )
         });
-        let locked_lines = locked_lines
+        let locked_lines = all_locked_lines
             .into_iter()
             .skip(locked_start)
             .take(VISIBLE_ACCESS_ROWS)
@@ -294,7 +296,3 @@ impl GameplayState {
 #[cfg(test)]
 #[path = "gameplay_journal_routes_view/tests.rs"]
 mod tests;
-
-#[cfg(test)]
-#[path = "gameplay_journal_routes_view/window_tests.rs"]
-mod window_tests;

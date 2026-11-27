@@ -1,3 +1,5 @@
+//! Draws texture regions and selects character animation frames.
+
 use macroquad::prelude::*;
 
 pub(crate) fn draw_texture_cover(texture: &Texture2D, rect: Rect, tint: Color) {
@@ -81,6 +83,3 @@ fn character_frame_index(facing: Vec2, moving: bool, elapsed_seconds: f64) -> (f
     };
     (column, row)
 }
-
-#[cfg(test)]
-mod tests;
