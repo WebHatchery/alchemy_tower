@@ -353,3 +353,13 @@ mod gameplay_world_prompt;
 #[path = "gameplay_world_types.rs"]
 mod gameplay_world_types;
 pub(crate) use self::gameplay_types::GameplayState;
+
+/// Restore through the gameplay loaders and return the resulting snapshot.
+pub(crate) fn restore_save_data(
+    data: &crate::data::GameData,
+    save: crate::data::SaveData,
+) -> Result<crate::data::SaveData, String> {
+    let mut state = GameplayState::new(data);
+    gameplay_save_restore::apply_save_snapshot(&mut state, data, save)?;
+    Ok(gameplay_save_snapshot::build_save_snapshot(&state, data))
+}

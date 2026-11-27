@@ -16,3 +16,5 @@ mod save_native_path;
 
 pub(crate) use self::platform::{exists, load, save};
 pub(crate) use self::save_errors::SAVE_ERROR_USER_DATA_DIR_MISSING;
+
+pub(super) use self::save_codec::{decode_save, encode_save};

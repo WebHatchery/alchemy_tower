@@ -16,6 +16,7 @@ mod inventory_layout;
 mod journal_layout;
 mod pause_layout;
 mod save;
+pub use save::restore_save_json;
 mod state;
 mod ui;
 mod ui_scale;

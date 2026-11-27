@@ -8,7 +8,7 @@ pub(crate) use gameplay::gameplay_tutorial_hint_selection::validate_tutorial_hin
 pub(crate) use gameplay::gameplay_world_checks::{
     validate_world_placement, validate_world_sources,
 };
-pub(crate) use gameplay::GameplayState;
+pub(crate) use gameplay::{restore_save_data, GameplayState};
 pub(crate) use menu::MenuState;
 pub(crate) use pause::PauseState;
 
