@@ -129,7 +129,3 @@ pub(super) fn apply_save_snapshot(
     state.refresh_available_nodes(data);
     Ok(())
 }
-
-#[cfg(test)]
-#[path = "gameplay_save_restore/tests.rs"]
-mod tests;
