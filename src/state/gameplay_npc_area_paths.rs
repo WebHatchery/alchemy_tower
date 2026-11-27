@@ -45,3 +45,38 @@ impl GameplayState {
         Some(path)
     }
 }
+
+/// Check that scheduled stops are linked by paths the NPC travel system can use.
+pub(super) fn validate_npc_area_paths(data: &GameData) -> Result<(), String> {
+    let state = GameplayState::new(data);
+    for npc in &data.npcs {
+        let mut stops = npc.schedule.iter().collect::<Vec<_>>();
+        stops.sort_by(|left, right| {
+            super::gameplay_npc_pathing::schedule_start_minutes(&left.time_window).total_cmp(
+                &super::gameplay_npc_pathing::schedule_start_minutes(&right.time_window),
+            )
+        });
+        for (from, to) in stops.iter().zip(stops.iter().cycle().skip(1)) {
+            if state.area_path(data, &from.area_id, &to.area_id).is_none() {
+                return Err(format!(
+                    "{} has no scheduled path from {} to {}",
+                    npc.id, from.area_id, to.area_id
+                ));
+            }
+        }
+    }
+    for (destination, expected) in [
+        ("tower_entry", ["town_to_plains", "plains_to_entry"]),
+        ("moonlit_forest", ["town_to_plains", "plains_to_forest"]),
+    ] {
+        let path = state
+            .area_path(data, "town_square", destination)
+            .ok_or_else(|| format!("town has no path to {destination}"))?;
+        if !path.iter().map(String::as_str).eq(expected) {
+            return Err(format!(
+                "the path from town to {destination} should lead through the plains"
+            ));
+        }
+    }
+    Ok(())
+}

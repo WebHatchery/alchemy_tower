@@ -6,6 +6,7 @@ use super::gameplay_archive_progress::validate_archive_record;
 use super::gameplay_disassembly::validate_disassembly;
 use super::gameplay_duplication::{duplication_cost, duplication_item_allowed};
 use super::gameplay_formula_hint::validate_formula_hints;
+use super::gameplay_npc_area_paths::validate_npc_area_paths;
 use super::gameplay_planters::planter_accepts;
 use super::gameplay_quest_availability::validate_quest_availability;
 use super::gameplay_reagent_bottles::validate_compound_brew_quality;
@@ -97,6 +98,7 @@ pub(crate) fn validate_world_sources(data: &GameData) -> Result<(), String> {
     }
     validate_reachable_dialogue(data)?;
     validate_away_dialogue(data)?;
+    validate_npc_area_paths(data)?;
     validate_resale_prices(data)?;
     validate_disassembly(data)?;
     validate_graded_story_deliveries(data)?;

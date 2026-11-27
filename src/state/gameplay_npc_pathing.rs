@@ -2,8 +2,6 @@
 
 use macroquad::prelude::{vec2, Vec2};
 
-#[cfg(test)]
-use super::GameplayState;
 use crate::data::{GameData, WarpDefinition};
 
 pub(super) fn schedule_start_minutes(time_window: &str) -> f32 {
@@ -42,7 +40,3 @@ pub(super) fn npc_motion_seed(id: &str) -> f32 {
     }
     (value % 360) as f32 * 0.017453292
 }
-
-#[cfg(test)]
-#[path = "gameplay_npc_pathing/tests.rs"]
-mod tests;
