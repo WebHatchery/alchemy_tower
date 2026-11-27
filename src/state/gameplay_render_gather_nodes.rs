@@ -1,3 +1,5 @@
+//! Draws gathering nodes and their current availability.
+
 use super::gameplay_render_color::render_color;
 use super::GameplayState;
 use crate::art::ArtAssets;

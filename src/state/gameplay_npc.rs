@@ -1,3 +1,5 @@
+//! Owns initialization and per-frame updates of NPC motion.
+
 use super::GameplayState;
 use crate::data::GameData;
 use macroquad::prelude::{vec2, Vec2};

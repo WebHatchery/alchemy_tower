@@ -1,3 +1,5 @@
+//! Finds paths around obstacles within an area.
+
 use super::gameplay_path_geometry::{
     clamp_npc_point, point_outside_path_blockers, segment_is_clear,
 };

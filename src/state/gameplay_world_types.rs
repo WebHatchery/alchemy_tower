@@ -1,3 +1,5 @@
+//! Defines the player avatar and mutable world state.
+
 use std::collections::HashSet;
 
 use macroquad::prelude::vec2;

@@ -1,3 +1,5 @@
+//! Builds world labels for stations and NPCs.
+
 use super::GameplayState;
 use crate::content::ui_copy;
 use crate::data::{GameData, NpcDefinition, StationDefinition, StationKind};

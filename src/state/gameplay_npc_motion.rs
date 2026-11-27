@@ -1,3 +1,5 @@
+//! Initializes and advances individual NPC travel trackers.
+
 use super::gameplay_npc_types::NpcMotionTracker;
 use super::GameplayState;
 use crate::data::{GameData, NpcDefinition};

@@ -1,3 +1,5 @@
+//! Draws travel exits and their current access state.
+
 use super::GameplayState;
 use crate::art::ArtAssets;
 use crate::data::AreaDefinition;

@@ -1,3 +1,5 @@
+//! Draws NPCs in the current area from their runtime positions.
+
 use super::gameplay_render_color::render_color;
 use super::GameplayState;
 use crate::art::ArtAssets;

@@ -1,3 +1,5 @@
+//! Builds local and cross-area travel segments for NPC schedules.
+
 use super::gameplay_npc_pathing::{matching_arrival_position, warp_center};
 use super::gameplay_npc_types::TravelSegment;
 use super::GameplayState;

@@ -1,3 +1,5 @@
+//! Draws environment overlays for the current area.
+
 use super::GameplayState;
 use crate::data::AreaDefinition;
 use crate::ui::draw_environment_overlay_view;

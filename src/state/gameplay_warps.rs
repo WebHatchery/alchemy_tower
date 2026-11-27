@@ -1,3 +1,5 @@
+//! Evaluates exit requirements and applies travel and unlock actions.
+
 use super::GameplayState;
 use crate::data::{GameData, WarpDefinition};
 

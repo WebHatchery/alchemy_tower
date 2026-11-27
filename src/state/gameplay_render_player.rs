@@ -1,3 +1,5 @@
+//! Draws the player avatar and its current animation.
+
 use super::gameplay_world_types::PLAYER_RADIUS;
 use super::GameplayState;
 use crate::art::ArtAssets;

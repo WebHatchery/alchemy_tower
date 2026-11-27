@@ -1,3 +1,5 @@
+//! Draws world objects that can receive potion treatments.
+
 use super::GameplayState;
 use crate::data::AreaDefinition;
 use macroquad::prelude::{

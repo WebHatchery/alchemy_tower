@@ -1,3 +1,5 @@
+//! Resolves schedule boundaries and arrival points for NPC travel.
+
 use macroquad::prelude::{vec2, Vec2};
 
 #[cfg(test)]

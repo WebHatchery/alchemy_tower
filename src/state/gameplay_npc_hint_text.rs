@@ -1,3 +1,5 @@
+//! Formats clues about where an NPC is or will be.
+
 use crate::content::{ui_copy, ui_format};
 
 pub(super) fn somewhere() -> &'static str {

@@ -1,3 +1,5 @@
+//! Finds routes between areas for scheduled NPC travel.
+
 use super::GameplayState;
 use crate::data::GameData;
 use std::collections::BTreeMap;

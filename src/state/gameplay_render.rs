@@ -1,3 +1,5 @@
+//! Coordinates the draw order for the current area.
+
 use super::GameplayState;
 use crate::art::ArtAssets;
 use crate::data::{AreaDefinition, GameData};

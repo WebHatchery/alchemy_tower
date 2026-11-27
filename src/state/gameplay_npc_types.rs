@@ -1,3 +1,5 @@
+//! Defines NPC motion trackers, travel segments, and runtime positions.
+
 use macroquad::prelude::Vec2;
 
 #[derive(Clone, Debug)]

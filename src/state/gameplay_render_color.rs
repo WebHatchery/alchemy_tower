@@ -1,3 +1,5 @@
+//! Converts authored color channels into renderer colors.
+
 use macroquad::prelude::Color;
 
 pub(super) fn render_color(values: [u8; 4]) -> Color {

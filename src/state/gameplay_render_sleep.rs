@@ -1,3 +1,5 @@
+//! Draws the screen flash for sleep transitions.
+
 use super::GameplayState;
 
 impl GameplayState {

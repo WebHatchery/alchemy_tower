@@ -1,3 +1,5 @@
+//! Queries season and weather and computes daily gathering rolls.
+
 use super::gameplay_planter_actions::{planter_growth_days, planter_growth_target};
 use super::GameplayState;
 use crate::data::{GameData, JournalMilestoneEntry};

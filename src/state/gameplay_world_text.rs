@@ -1,3 +1,5 @@
+//! Formats notifications for new journal notes.
+
 use crate::content::ui_format;
 
 pub(super) fn new_journal_note(title: &str) -> String {

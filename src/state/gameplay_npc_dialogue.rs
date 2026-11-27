@@ -1,3 +1,5 @@
+//! Selects NPC dialogue and quest responses from current progression.
+
 use super::GameplayState;
 use crate::content::{narrative_text, NarrativeReaction};
 use crate::data::{GameData, NpcDefinition, QuestDefinition};

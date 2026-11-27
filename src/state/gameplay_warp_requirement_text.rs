@@ -1,3 +1,5 @@
+//! Formats the requirements and progress shown for locked exits.
+
 use crate::content::{ui_copy, ui_format};
 use crate::data::{GameData, WarpDefinition};
 

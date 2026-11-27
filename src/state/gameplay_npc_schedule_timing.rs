@@ -1,3 +1,5 @@
+//! Computes schedule progress and travel duration.
+
 use super::gameplay_npc_pathing::schedule_start_minutes;
 use super::gameplay_npc_types::TravelSegment;
 use super::GameplayState;

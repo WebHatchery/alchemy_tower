@@ -1,3 +1,5 @@
+//! Draws interactive stations in the current area.
+
 use super::gameplay_render_color::render_color;
 use super::GameplayState;
 use crate::art::ArtAssets;

@@ -1,3 +1,5 @@
+//! Derives NPC location and travel clues from schedules and motion.
+
 use super::GameplayState;
 use crate::data::{GameData, NpcDefinition, QuestDefinition};
 

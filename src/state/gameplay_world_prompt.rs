@@ -1,3 +1,5 @@
+//! Selects the interaction prompt for the current nearby target.
+
 use super::gameplay_station_prompt::{alchemy_prompt_text, station_prompt_text};
 use super::GameplayState;
 use crate::content::ui_copy;

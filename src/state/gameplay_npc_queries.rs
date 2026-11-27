@@ -1,3 +1,5 @@
+//! Queries visible and nearby NPCs and their current motion state.
+
 use super::gameplay_npc_pathing::schedule_start_minutes;
 use super::gameplay_npc_types::NpcRuntimeState;
 use super::GameplayState;

@@ -1,3 +1,5 @@
+//! Draws world flourishes gated by story progress.
+
 use super::GameplayState;
 use crate::data::AreaDefinition;
 use crate::ui::draw_phase1_story_flourishes_view;
