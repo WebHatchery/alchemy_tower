@@ -2,6 +2,7 @@
 
 use crate::data::{AreaDefinition, GameData, StationKind};
 
+use super::gameplay_duplication::{duplication_cost, duplication_item_allowed};
 use super::gameplay_planters::planter_accepts;
 use super::gameplay_world_types::PLAYER_RADIUS;
 use super::GameplayState;
@@ -87,8 +88,46 @@ pub(crate) fn validate_world_sources(data: &GameData) -> Result<(), String> {
             ));
         }
     }
+    validate_resale_prices(data)?;
     validate_glow_reagent_sources(data)?;
     validate_gather_node_spawns(data)
+}
+
+/// Use the live resale calculation with one ungraded unit in stock.
+fn validate_resale_prices(data: &GameData) -> Result<(), String> {
+    let mut stock = GameplayState::new(data);
+    let mut price_of = |item_id: &str| {
+        stock.inventory.insert(item_id.to_owned(), 1);
+        let price = stock.sell_price(data, item_id);
+        stock.take_from_inventory(item_id, 1);
+        price
+    };
+    for station in &data.stations {
+        for entry in &station.stock {
+            let resale = price_of(&entry.item_id);
+            if resale >= entry.price {
+                return Err(format!(
+                    "{} sells {} for {} and buys it back for {resale}",
+                    station.id, entry.item_id, entry.price
+                ));
+            }
+        }
+    }
+    for item in data
+        .items
+        .iter()
+        .filter(|item| duplication_item_allowed(item))
+    {
+        let resale = price_of(&item.id);
+        let cost = duplication_cost(item);
+        if resale >= cost {
+            return Err(format!(
+                "{} costs {cost} to duplicate and sells for {resale}",
+                item.id
+            ));
+        }
+    }
+    Ok(())
 }
 
 /// The first glow recipe must avoid a reagent that needs its own light to gather.

@@ -1,3 +1,5 @@
+//! Quotes and executes item duplication at the archive console.
+
 use super::GameplayState;
 use crate::data::{GameData, ItemCategory, ItemDefinition};
 
@@ -120,7 +122,7 @@ impl GameplayState {
     }
 }
 
-fn duplication_item_allowed(item: &ItemDefinition) -> bool {
+pub(super) fn duplication_item_allowed(item: &ItemDefinition) -> bool {
     matches!(
         item.category,
         ItemCategory::Ingredient | ItemCategory::Catalyst | ItemCategory::Potion

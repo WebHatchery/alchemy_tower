@@ -1,3 +1,5 @@
+//! Builds inventory and potion lists and calculates resale prices.
+
 use super::GameplayState;
 use crate::data::{GameData, ItemCategory};
 
