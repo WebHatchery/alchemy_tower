@@ -1,9 +1,9 @@
 //! Combines process, quality, and instability checks into a matched recipe outcome.
 
-use crate::data::{GameData, ItemDefinition, RecipeDefinition, StationDefinition};
+use crate::data::{GameData, ItemDefinition, MorphDefinition, RecipeDefinition, StationDefinition};
 
 use super::super::matching::{sequence_matches, total_elements};
-use super::super::morphs::{morph_output, morph_trigger_hint};
+use super::super::morphs::{morph_process_matches, morph_trigger_hint};
 use super::super::quality::{calculate_quality, mastery_stage, quality_band, room_bonus_applies};
 use super::super::traits::inherited_traits;
 use super::super::volatility::{brew_instability, is_destabilized};
@@ -24,90 +24,76 @@ pub(super) fn resolve_known_recipe_brew<'a>(
 ) -> BrewResolution<'a> {
     let ingredient_items = ingredients.iter().collect::<Vec<_>>();
     let catalyst = catalyst_item.and_then(|item_id| data.item(item_id));
-    let timing_match = recipe.required_timing.is_empty() || recipe.required_timing == timing;
-    let sequence_match = sequence_matches(ingredients, &recipe.required_sequence);
-    let catalyst_match = recipe.catalyst_tag.is_empty()
-        || catalyst
-            .map(|item| {
-                item.catalyst_tags
-                    .iter()
-                    .any(|tag| tag == &recipe.catalyst_tag)
-            })
-            .unwrap_or(false);
-    let elements = total_elements(&ingredient_items, catalyst);
-    let minimum_elements_met = elements.meets(&recipe.minimum_elements);
     let room_bonus_applied = room_bonus_applies(station, &ingredient_items, catalyst);
-    let quality_score = calculate_quality(
-        recipe,
-        station,
-        &ingredient_items,
-        catalyst,
-        heat,
-        stirs,
-        timing_match,
-        sequence_match,
-        catalyst_match,
-        room_bonus_applied,
-        minimum_elements_met,
-        mastery_brews,
-        &data.config.balance.alchemy,
-    );
-    let minimum_quality_met = quality_score >= recipe.minimum_quality;
-    // Heat and stirs at or *above* the requirement satisfy the process — going
-    // over is a deliberate overcharge (more quality, more instability) rather
-    // than a mistake. Only underfiring/understirring breaks the process here.
-    let process_match = heat >= recipe.required_heat
-        && stirs >= recipe.required_stirs
-        && timing_match
-        && sequence_match
-        && catalyst_match;
-    let instability = brew_instability(
-        recipe,
-        &ingredient_items,
-        catalyst,
-        catalyst_match,
-        heat,
-        stirs,
-        mastery_brews,
-        super::super::quality::mastery_threshold(&data.config.balance.alchemy),
-        &data.config.balance.alchemy.volatility,
-    );
-    let destabilized = is_destabilized(
-        instability,
-        data.config.balance.alchemy.volatility.instability_limit,
-    );
-    let stable = stable_brew(
-        process_match,
-        minimum_quality_met,
-        minimum_elements_met,
-        destabilized,
-    );
-    let inherited_traits = inherited_traits(recipe, &ingredient_items, catalyst);
-    let morph_output_item_id = if stable {
-        morph_output(
-            recipe,
-            quality_score,
+    let score = |process: &RecipeDefinition| {
+        score_process(
+            data,
+            station,
+            &ingredient_items,
+            ingredients,
+            catalyst,
+            heat,
+            stirs,
+            timing,
+            mastery_brews,
+            process,
+            room_bonus_applied,
+        )
+    };
+    let base = score(recipe);
+    let morph = recipe.morph_targets.iter().find_map(|target| {
+        if !morph_process_matches(
+            target,
             catalyst,
             heat,
             stirs,
             timing,
             ingredients,
             room_bonus_applied,
-        )
-    } else {
-        None
+        ) {
+            return None;
+        }
+
+        if base.stable() && base.quality_score >= target.minimum_quality {
+            return Some((target, base));
+        }
+
+        let branch = score(&morph_process(recipe, target));
+        (branch.stable() && branch.quality_score >= target.minimum_quality)
+            .then_some((target, branch))
+    });
+    let (morph_output_item_id, result) = match morph {
+        Some((target, branch)) => (Some(target.output_item_id.clone()), branch),
+        None => (None, base),
     };
-    let failure_reasons = brew_failure_reasons(
-        recipe,
-        heat,
-        stirs,
+    let ProcessScore {
         timing_match,
         sequence_match,
         catalyst_match,
+        quality_score,
+        process_match,
         minimum_quality_met,
         minimum_elements_met,
+        instability,
         destabilized,
-    );
+    } = result;
+    let stable = result.stable();
+    let inherited_traits = inherited_traits(recipe, &ingredient_items, catalyst);
+    let failure_reasons = if stable {
+        Vec::new()
+    } else {
+        brew_failure_reasons(
+            recipe,
+            heat,
+            stirs,
+            timing_match,
+            sequence_match,
+            catalyst_match,
+            minimum_quality_met,
+            minimum_elements_met,
+            destabilized,
+        )
+    };
     let morph_hint = if stable && morph_output_item_id.is_none() {
         morph_trigger_hint(
             recipe,
@@ -149,6 +135,129 @@ pub(super) fn resolve_known_recipe_brew<'a>(
         destabilized,
         failure_reasons,
         morph_hint,
+    }
+}
+
+/// Explicit branch requirements replace their base counterparts. Empty branch
+/// fields inherit the base requirement, and compatible overcharge still uses
+/// the original heat and stir targets.
+fn morph_process(recipe: &RecipeDefinition, target: &MorphDefinition) -> RecipeDefinition {
+    let mut process = recipe.clone();
+    process.required_heat = recipe.required_heat.min(target.required_heat);
+    process.required_stirs = recipe.required_stirs.min(target.required_stirs);
+    if !target.required_timing.is_empty() {
+        process.required_timing.clone_from(&target.required_timing);
+    }
+    if !target.required_sequence.is_empty() {
+        process
+            .required_sequence
+            .clone_from(&target.required_sequence);
+    }
+    if !target.catalyst_tag.is_empty() {
+        process.catalyst_tag.clone_from(&target.catalyst_tag);
+    }
+    process
+}
+
+#[derive(Clone, Copy)]
+struct ProcessScore {
+    timing_match: bool,
+    sequence_match: bool,
+    catalyst_match: bool,
+    quality_score: u32,
+    process_match: bool,
+    minimum_quality_met: bool,
+    minimum_elements_met: bool,
+    instability: u32,
+    destabilized: bool,
+}
+
+impl ProcessScore {
+    fn stable(self) -> bool {
+        stable_brew(
+            self.process_match,
+            self.minimum_quality_met,
+            self.minimum_elements_met,
+            self.destabilized,
+        )
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn score_process(
+    data: &GameData,
+    station: &StationDefinition,
+    ingredients: &[&ItemDefinition],
+    reagents: &[ItemDefinition],
+    catalyst: Option<&ItemDefinition>,
+    heat: i32,
+    stirs: u32,
+    timing: &str,
+    mastery_brews: u32,
+    process: &RecipeDefinition,
+    room_bonus_applied: bool,
+) -> ProcessScore {
+    let timing_match = process.required_timing.is_empty() || process.required_timing == timing;
+    let sequence_match = sequence_matches(reagents, &process.required_sequence);
+    let catalyst_match = process.catalyst_tag.is_empty()
+        || catalyst
+            .map(|item| {
+                item.catalyst_tags
+                    .iter()
+                    .any(|tag| tag == &process.catalyst_tag)
+            })
+            .unwrap_or(false);
+    let elements = total_elements(ingredients, catalyst);
+    let minimum_elements_met = elements.meets(&process.minimum_elements);
+    let quality_score = calculate_quality(
+        process,
+        station,
+        ingredients,
+        catalyst,
+        heat,
+        stirs,
+        timing_match,
+        sequence_match,
+        catalyst_match,
+        room_bonus_applied,
+        minimum_elements_met,
+        mastery_brews,
+        &data.config.balance.alchemy,
+    );
+    let minimum_quality_met = quality_score >= process.minimum_quality;
+    // Heat and stirs at or *above* the requirement satisfy the process — going
+    // over is a deliberate overcharge (more quality, more instability) rather
+    // than a mistake. Only underfiring/understirring breaks the process here.
+    let process_match = heat >= process.required_heat
+        && stirs >= process.required_stirs
+        && timing_match
+        && sequence_match
+        && catalyst_match;
+    let instability = brew_instability(
+        process,
+        ingredients,
+        catalyst,
+        catalyst_match,
+        heat,
+        stirs,
+        mastery_brews,
+        super::super::quality::mastery_threshold(&data.config.balance.alchemy),
+        &data.config.balance.alchemy.volatility,
+    );
+    let destabilized = is_destabilized(
+        instability,
+        data.config.balance.alchemy.volatility.instability_limit,
+    );
+    ProcessScore {
+        timing_match,
+        sequence_match,
+        catalyst_match,
+        quality_score,
+        process_match,
+        minimum_quality_met,
+        minimum_elements_met,
+        instability,
+        destabilized,
     }
 }
 

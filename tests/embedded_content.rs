@@ -41,3 +41,22 @@ fn rejects_invalid_replacement_balance() {
         .expect_err("missing alchemy label should fail");
     assert!(error.contains("threshold labels"), "{error}");
 }
+
+#[test]
+fn rejects_a_morph_with_no_resolvable_reagent_order() {
+    let mut draft: Value = serde_json::from_str(include_str!(
+        "../assets/data/crafting/recipes_restore_entry_cauldron.json"
+    ))
+    .expect("recipe source should be JSON");
+    draft["recipes"][0]["morph_targets"][0]["required_sequence"] =
+        json!(["sunleaf", "sunleaf", "sunleaf"]);
+    let error = validate_content_replacement(
+        "crafting/recipes_restore_entry_cauldron",
+        &draft.to_string(),
+    )
+    .expect_err("the branch has only two reagent slots filled");
+    assert!(
+        error.contains("cannot brew morph clearspring_draught"),
+        "{error}"
+    );
+}

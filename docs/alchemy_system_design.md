@@ -162,6 +162,13 @@ The system checks, in order:
 4. trait transfer rules
 5. morph trigger conditions
 
+A morph can use its own bench process. Its heat and stir count are exact,
+and its authored timing, reagent order, and catalyst can override the base
+requirements. If a branch leaves any of those three fields empty, it inherits
+the base requirement. A compatible overcharge still scores from the base
+heat and stir targets. The branch must meet the recipe's element and quality
+floors, its own quality and room requirements, and the instability limit.
+
 If all requirements pass:
 - create stable item
 
