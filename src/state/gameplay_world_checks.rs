@@ -89,6 +89,8 @@ pub(crate) fn validate_world_sources(data: &GameData) -> Result<(), String> {
             ));
         }
     }
+    validate_reachable_dialogue(data)?;
+    validate_away_dialogue(data)?;
     validate_resale_prices(data)?;
     validate_compound_brew_quality(data)?;
     validate_glow_reagent_sources(data)?;
@@ -251,6 +253,114 @@ fn check_interaction_reach(
                 area.id
             ));
         }
+    }
+    Ok(())
+}
+
+/// Verify authored lines are reachable across schedule windows and quest states.
+fn validate_reachable_dialogue(data: &GameData) -> Result<(), String> {
+    let mut silent = Vec::new();
+
+    for npc in &data.npcs {
+        if npc.id == "crow_guide" {
+            continue;
+        }
+        let chain = npc.quest_chain().to_vec();
+        let mut heard = std::collections::HashSet::new();
+
+        // Before anything; after a brew; then each arc beat accepted and
+        // finished in turn; with and without the town having recovered.
+        // Every hour band, because where somebody is standing is now part
+        // of what they say.
+        for minutes in [8.0 * 60.0, 13.0 * 60.0, 18.0 * 60.0, 23.0 * 60.0] {
+            for recovered in [false, true] {
+                let mut state = GameplayState::new(data);
+                state.set_clock_minutes(minutes);
+                if recovered {
+                    state.push_journal_milestone("greenhouse_repaired", "", "");
+                }
+                let collect =
+                    |state: &GameplayState, heard: &mut std::collections::HashSet<String>| {
+                        let selection = state.npc_dialogue_selection(data, npc);
+                        heard.insert(selection.start.to_owned());
+                        heard.insert(selection.progress.to_owned());
+                        heard.insert(selection.complete.to_owned());
+                    };
+
+                collect(&state, &mut heard);
+                state.progression.total_brews = 1;
+                collect(&state, &mut heard);
+                for quest_id in &chain {
+                    state.progression.started_quests.insert(quest_id.clone());
+                    collect(&state, &mut heard);
+                    state.progression.started_quests.remove(quest_id);
+                    state.progression.completed_quests.insert(quest_id.clone());
+                    collect(&state, &mut heard);
+                }
+            }
+        }
+
+        let phase1 = &npc.phase1_dialogue;
+        for (label, line) in [
+            ("dialogue_complete", npc.dialogue_complete.as_str()),
+            ("intro", phase1.intro.as_str()),
+            ("pre_help_concern", phase1.pre_help_concern.as_str()),
+            ("active_request", phase1.active_request.as_str()),
+            ("post_help_relief", phase1.post_help_relief.as_str()),
+            (
+                "town_recovery_observation",
+                phase1.town_recovery_observation.as_str(),
+            ),
+        ] {
+            if !line.is_empty() && !heard.contains(line) {
+                silent.push(format!("{}: {label}", npc.id));
+            }
+        }
+        for entry in &npc.schedule {
+            if !entry.while_here_line.is_empty() && !heard.contains(&entry.while_here_line) {
+                silent.push(format!("{}: while_here_line/{}", npc.id, entry.time_window));
+            }
+        }
+    }
+
+    if !silent.is_empty() {
+        silent.sort();
+        return Err(format!("unreachable NPC dialogue: {}", silent.join(", ")));
+    }
+    Ok(())
+}
+
+/// Each away stop needs a line explaining that NPC's presence.
+fn validate_away_dialogue(data: &GameData) -> Result<(), String> {
+    let mut unexplained = Vec::new();
+    let mut away = 0usize;
+
+    for npc in &data.npcs {
+        if npc.id == "crow_guide" {
+            continue;
+        }
+        for entry in &npc.schedule {
+            if entry.area_id == npc.area_id {
+                continue;
+            }
+            away += 1;
+            if entry.while_here_line.is_empty() {
+                unexplained.push(format!(
+                    "{} is in {} at {} for no stated reason",
+                    npc.id, entry.area_id, entry.time_window
+                ));
+            }
+        }
+    }
+
+    if away == 0 {
+        return Err("no NPCs have an away stop".to_owned());
+    }
+    if !unexplained.is_empty() {
+        return Err(format!(
+            "unexplained NPC schedule stops: {}",
+            unexplained.join(", ")
+        ));
     }
     Ok(())
 }
