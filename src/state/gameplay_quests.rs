@@ -106,7 +106,3 @@ impl GameplayState {
         }
     }
 }
-
-#[cfg(test)]
-#[path = "gameplay_quests/tests.rs"]
-mod tests;

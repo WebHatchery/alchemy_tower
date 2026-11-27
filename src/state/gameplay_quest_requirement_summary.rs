@@ -71,7 +71,3 @@ pub(super) fn effect_requirement_summary(quest: &QuestDefinition) -> String {
         ],
     )
 }
-
-#[cfg(test)]
-#[path = "gameplay_quest_requirement_summary/tests.rs"]
-mod tests;

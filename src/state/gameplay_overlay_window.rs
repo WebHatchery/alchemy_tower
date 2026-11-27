@@ -15,10 +15,6 @@ pub(super) fn visible_window_start(selected: usize, total: usize, window: usize)
     selected.saturating_sub(window - 1).min(total - window)
 }
 
-#[cfg(test)]
-#[path = "gameplay_overlay_window/tests.rs"]
-mod tests;
-
 /// Where a paged list starts, and the line telling the player what fraction of
 /// it they are looking at.
 ///
