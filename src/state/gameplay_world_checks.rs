@@ -4,6 +4,7 @@ use crate::data::{AreaDefinition, GameData, StationKind};
 
 use super::gameplay_apply_targets::validate_roost_treatment;
 use super::gameplay_archive_progress::validate_archive_record;
+use super::gameplay_brew_outcome::validate_recipe_discoveries;
 use super::gameplay_disassembly::validate_disassembly;
 use super::gameplay_duplication::{
     duplication_cost, duplication_item_allowed, validate_duplication_catalysts,
@@ -117,6 +118,7 @@ pub(crate) fn validate_world_sources(data: &GameData) -> Result<(), String> {
     validate_trusted_arcs(data)?;
     validate_warp_progression(data)?;
     validate_compound_brew_quality(data)?;
+    validate_recipe_discoveries(data)?;
     validate_gathering_light(data)?;
     validate_glow_reagent_sources(data)?;
     validate_formula_hints(data)?;
