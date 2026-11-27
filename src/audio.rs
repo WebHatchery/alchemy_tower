@@ -1,3 +1,5 @@
+//! Owns runtime sound loading and playback for game events.
+
 use crate::data::AreaDefinition;
 use macroquad::audio::Sound;
 
@@ -11,25 +13,10 @@ mod audio_playback;
 use self::audio_loading::{load_generated_asset_pack, load_variations};
 use self::audio_playback::play_random;
 
-#[cfg(test)]
-const REQUIRED_VARIATION_SETS: &[(&str, usize)] = &[
-    ("footstep_stone", 6),
-    ("footstep_dirt_path", 6),
-    ("footstep_greenhouse", 5),
-    ("footstep_sand", 5),
-    ("footstep_shore", 5),
-    ("footstep_gravel", 5),
-    ("footstep_leaf", 5),
-    ("gather_herb_pickup", 5),
-    ("alchemy_station_open", 2),
-    ("alchemy_stir", 4),
-    ("brew_success", 3),
-    ("brew_collapse", 3),
-    ("journal_note", 4),
-    ("work_landed", 3),
-    ("route_restored", 2),
-    ("collapse_home", 2),
-];
+#[path = "audio_manifest.rs"]
+mod audio_manifest;
+
+pub(crate) use self::audio_manifest::{validate_audio_files, validate_footstep_sets};
 
 pub(crate) struct AudioAssets {
     footstep_stone: Vec<Sound>,
@@ -86,24 +73,46 @@ impl AudioAssets {
         };
 
         Ok(Self {
-            footstep_stone: load_variations("footstep_stone", 6, asset_pack.as_ref()).await?,
-            footstep_dirt_path: load_variations("footstep_dirt_path", 6, asset_pack.as_ref())
+            footstep_stone: load_variations(audio_manifest::FOOTSTEP_STONE, asset_pack.as_ref())
                 .await?,
-            footstep_sand: load_variations("footstep_sand", 5, asset_pack.as_ref()).await?,
-            footstep_shore: load_variations("footstep_shore", 5, asset_pack.as_ref()).await?,
-            footstep_gravel: load_variations("footstep_gravel", 5, asset_pack.as_ref()).await?,
-            footstep_leaf: load_variations("footstep_leaf", 5, asset_pack.as_ref()).await?,
-            footstep_greenhouse: load_variations("footstep_greenhouse", 5, asset_pack.as_ref())
+            footstep_dirt_path: load_variations(
+                audio_manifest::FOOTSTEP_DIRT_PATH,
+                asset_pack.as_ref(),
+            )
+            .await?,
+            footstep_sand: load_variations(audio_manifest::FOOTSTEP_SAND, asset_pack.as_ref())
                 .await?,
-            gather_pickup: load_variations("gather_herb_pickup", 5, asset_pack.as_ref()).await?,
-            alchemy_open: load_variations("alchemy_station_open", 2, asset_pack.as_ref()).await?,
-            alchemy_stir: load_variations("alchemy_stir", 4, asset_pack.as_ref()).await?,
-            brew_success: load_variations("brew_success", 3, asset_pack.as_ref()).await?,
-            brew_collapse: load_variations("brew_collapse", 3, asset_pack.as_ref()).await?,
-            journal_note: load_variations("journal_note", 4, asset_pack.as_ref()).await?,
-            work_landed: load_variations("work_landed", 3, asset_pack.as_ref()).await?,
-            route_restored: load_variations("route_restored", 2, asset_pack.as_ref()).await?,
-            collapse_home: load_variations("collapse_home", 2, asset_pack.as_ref()).await?,
+            footstep_shore: load_variations(audio_manifest::FOOTSTEP_SHORE, asset_pack.as_ref())
+                .await?,
+            footstep_gravel: load_variations(audio_manifest::FOOTSTEP_GRAVEL, asset_pack.as_ref())
+                .await?,
+            footstep_leaf: load_variations(audio_manifest::FOOTSTEP_LEAF, asset_pack.as_ref())
+                .await?,
+            footstep_greenhouse: load_variations(
+                audio_manifest::FOOTSTEP_GREENHOUSE,
+                asset_pack.as_ref(),
+            )
+            .await?,
+            gather_pickup: load_variations(audio_manifest::GATHER_HERB_PICKUP, asset_pack.as_ref())
+                .await?,
+            alchemy_open: load_variations(
+                audio_manifest::ALCHEMY_STATION_OPEN,
+                asset_pack.as_ref(),
+            )
+            .await?,
+            alchemy_stir: load_variations(audio_manifest::ALCHEMY_STIR, asset_pack.as_ref())
+                .await?,
+            brew_success: load_variations(audio_manifest::BREW_SUCCESS, asset_pack.as_ref())
+                .await?,
+            brew_collapse: load_variations(audio_manifest::BREW_COLLAPSE, asset_pack.as_ref())
+                .await?,
+            journal_note: load_variations(audio_manifest::JOURNAL_NOTE, asset_pack.as_ref())
+                .await?,
+            work_landed: load_variations(audio_manifest::WORK_LANDED, asset_pack.as_ref()).await?,
+            route_restored: load_variations(audio_manifest::ROUTE_RESTORED, asset_pack.as_ref())
+                .await?,
+            collapse_home: load_variations(audio_manifest::COLLAPSE_HOME, asset_pack.as_ref())
+                .await?,
         })
     }
 
@@ -165,6 +174,3 @@ impl AudioAssets {
         play_random(&self.collapse_home, 0.42);
     }
 }
-
-#[cfg(test)]
-mod tests;

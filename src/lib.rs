@@ -43,6 +43,7 @@ pub fn validate_content_replacement(label: &str, json: &str) -> Result<(), Strin
 
 fn validate_loaded_content(authored: &data::GameData) -> Result<(), String> {
     art::validate_embedded_catalog()?;
+    audio::validate_footstep_sets(authored)?;
     data::validate_authored_references(authored)?;
     state::validate_world_placement(authored)?;
     alchemy::validate_recipe_sequences(authored)?;
@@ -56,4 +57,9 @@ fn validate_loaded_content(authored: &data::GameData) -> Result<(), String> {
 pub fn validate_texture_files(root: &std::path::Path) -> Result<(), String> {
     art::validate_embedded_catalog()?;
     art::validate_texture_files(&data::load_embedded()?, root)
+}
+
+/// Check that every sound variation in the playback catalog exists on disk.
+pub fn validate_audio_files(root: &std::path::Path) -> Result<(), String> {
+    audio::validate_audio_files(root)
 }

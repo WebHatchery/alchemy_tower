@@ -1,6 +1,10 @@
+//! Loads registered sound variations from the pack or loose files.
+
 use macroquad::audio::Sound;
 use macroquad_toolkit::assets::AssetPack;
 use macroquad_toolkit::audio::load_sound_from_pack_or_file;
+
+use super::audio_manifest::{variation_path, VariationSet};
 
 const GENERATED_ASSET_PACK: &str = "assets.zip";
 
@@ -9,8 +13,7 @@ pub(super) async fn load_generated_asset_pack() -> Result<AssetPack, String> {
 }
 
 pub(super) async fn load_variations(
-    base_name: &str,
-    count: usize,
+    (base_name, count): VariationSet,
     asset_pack: Option<&AssetPack>,
 ) -> Result<Vec<Sound>, String> {
     let mut sounds = Vec::new();
@@ -41,8 +44,4 @@ async fn load_variation(
 ) -> Result<Sound, String> {
     let path = variation_path(base_name, index);
     load_sound_from_pack_or_file(asset_pack, &path).await
-}
-
-pub(super) fn variation_path(base_name: &str, index: usize) -> String {
-    format!("assets/generated/audio/{base_name}_{index}.wav")
 }
