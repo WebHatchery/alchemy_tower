@@ -1,3 +1,5 @@
+//! Checks quest delivery requirements and exposes their summaries.
+
 use super::gameplay_quest_requirement_summary::{
     carry_requirement_summary, effect_requirement_summary, quality_requirement_summary,
     ready_requirement_summary, trait_requirement_summary,

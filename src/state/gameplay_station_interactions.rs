@@ -1,3 +1,5 @@
+//! Opens station interfaces and handles ending interactions.
+
 use super::gameplay_overlay_types::OverlayScreen;
 use super::GameplayState;
 use crate::content::narrative_text;

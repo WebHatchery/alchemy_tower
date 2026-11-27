@@ -1,3 +1,5 @@
+//! Formats planter readiness and action feedback.
+
 use super::super::gameplay_support::planter_stage_label;
 use crate::content::ui_format;
 use crate::data::{GameData, PlanterStateEntry, StationDefinition};

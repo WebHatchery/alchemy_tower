@@ -1,3 +1,5 @@
+//! Prepares the sleep flash from its current timer.
+
 use super::GameplayState;
 use crate::content::ui_copy;
 use crate::view_models::sleep::SleepFlashOverlayView;

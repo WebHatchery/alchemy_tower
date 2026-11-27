@@ -1,3 +1,5 @@
+//! Formats errors encountered while restoring a save.
+
 use crate::content::{narrative_text, ui_format};
 
 pub(super) fn incompatible_version(found: u32, expected: u32) -> String {

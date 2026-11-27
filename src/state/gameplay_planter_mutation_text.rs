@@ -1,3 +1,5 @@
+//! Formats planter mutation feedback.
+
 use crate::content::ui_format;
 use crate::data::GameData;
 

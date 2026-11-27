@@ -1,3 +1,5 @@
+//! Derives heard and observed gathering conditions.
+
 use super::GameplayState;
 use crate::data::GameData;
 use std::collections::BTreeSet;

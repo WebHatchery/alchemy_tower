@@ -1,3 +1,5 @@
+//! Queries known recipes and prepares their memory details.
+
 use super::GameplayState;
 use crate::data::{GameData, RecipeDefinition};
 

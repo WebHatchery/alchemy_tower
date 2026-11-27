@@ -1,3 +1,5 @@
+//! Coordinates drawing the gameplay scene and interface.
+
 use super::gameplay_overlay_types::OverlayScreen;
 use super::GameplayState;
 use crate::art::ArtAssets;

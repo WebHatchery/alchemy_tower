@@ -1,3 +1,5 @@
+//! Selects earned epilogue beats and prepares pages for display.
+
 use super::GameplayState;
 use crate::content::{narrative_text, ui_copy, NarrativeEpilogueBeat};
 use crate::view_models::ending::EndingOverlayView;
@@ -42,14 +44,14 @@ impl GameplayState {
         let earned = self.earned_epilogue_beats();
         let after_first = earned.len().saturating_sub(MAX_EPILOGUE_BEATS);
         let pages = 1 + after_first.div_ceil(LATER_PAGE_BEATS);
-        let page = page.min(pages - 1);
+        let visible_page = page.min(pages - 1);
 
-        let shown = if page == 0 {
+        let shown = if visible_page == 0 {
             earned.into_iter().take(MAX_EPILOGUE_BEATS).collect()
         } else {
             earned
                 .into_iter()
-                .skip(MAX_EPILOGUE_BEATS + (page - 1) * LATER_PAGE_BEATS)
+                .skip(MAX_EPILOGUE_BEATS + (visible_page - 1) * LATER_PAGE_BEATS)
                 .take(LATER_PAGE_BEATS)
                 .collect()
         };

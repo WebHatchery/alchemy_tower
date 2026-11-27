@@ -1,3 +1,5 @@
+//! Updates player position, facing, and movement flags.
+
 use super::GameplayState;
 use macroquad::prelude::vec2;
 

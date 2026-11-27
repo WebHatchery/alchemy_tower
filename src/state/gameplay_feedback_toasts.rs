@@ -1,3 +1,5 @@
+//! Creates journal, quality, and variant notifications for gathering.
+
 use super::gameplay_feedback_primitives::rgba;
 use super::GameplayState;
 

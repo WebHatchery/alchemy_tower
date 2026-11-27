@@ -1,3 +1,5 @@
+//! Draws the rune bench view.
+
 use super::GameplayState;
 use crate::art::ArtAssets;
 use crate::data::GameData;

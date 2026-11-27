@@ -1,3 +1,5 @@
+//! Dispatches save and load shortcuts.
+
 use super::GameplayState;
 use crate::data::GameData;
 use crate::input::{load_pressed, save_pressed};

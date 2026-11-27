@@ -1,3 +1,5 @@
+//! Selects nearby world targets for interactions and prompts.
+
 use super::GameplayState;
 use crate::data::{AreaDefinition, GameData, GatherNodeDefinition, WarpDefinition};
 

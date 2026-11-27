@@ -1,3 +1,5 @@
+//! Selects feedback for closing gameplay overlays.
+
 use super::gameplay_overlay_types::OverlayScreen;
 use super::GameplayState;
 use crate::content::{ui_format, ui_text};

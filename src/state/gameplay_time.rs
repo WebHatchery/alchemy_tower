@@ -1,3 +1,5 @@
+//! Tracks the world clock and applies time transitions.
+
 use super::GameplayState;
 use crate::data::GameData;
 

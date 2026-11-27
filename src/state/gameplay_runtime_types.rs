@@ -1,3 +1,5 @@
+//! Defines transient gameplay state and queued sound events.
+
 use std::collections::BTreeMap;
 
 use super::gameplay_alchemy_types::SavedAlchemySetup;

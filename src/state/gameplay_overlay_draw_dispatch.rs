@@ -1,3 +1,5 @@
+//! Draws the active overlay or world prompt.
+
 use super::gameplay_overlay_types::OverlayScreen;
 use super::GameplayState;
 use crate::art::ArtAssets;

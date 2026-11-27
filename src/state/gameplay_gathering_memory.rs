@@ -1,3 +1,5 @@
+//! Queries remembered herbs and records gathering observations.
+
 use super::gameplay_feedback_types::FieldDiscoveryFeedback;
 use super::GameplayState;
 use crate::alchemy::quality_band;

@@ -5,7 +5,3 @@
   Continue with the remaining gameplay suites. Route authored-bundle checks
   through `validate_embedded_content`.
   Remove obsolete experimental and UI assertions under the current testing policy.
-
-- [ ] **P2 — Document extracted gameplay and presentation modules.** Add missing purpose comments
-  while completing the boundary migration, keeping ownership of state mutation, content validation,
-  and layout explicit. Resolve same-scope shadowing as those modules are touched.

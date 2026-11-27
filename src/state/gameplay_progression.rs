@@ -1,3 +1,5 @@
+//! Queries progression records and manages archive filtering.
+
 use super::gameplay_overlay_types::{ArchiveExperimentFilter, ARCHIVE_TABS};
 use super::GameplayState;
 use crate::data::{ExperimentLogEntry, GameData, RecipeDefinition};

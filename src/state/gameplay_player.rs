@@ -1,3 +1,5 @@
+//! Updates player movement and handles world interactions.
+
 use super::GameplayState;
 use crate::audio::AudioAssets;
 use crate::data::GameData;

@@ -1,3 +1,5 @@
+//! Reads and updates which gameplay overlay is open.
+
 use super::gameplay_overlay_types::{BoardTab, OverlayScreen, ARCHIVE_TABS};
 use super::gameplay_types::GameplayState;
 

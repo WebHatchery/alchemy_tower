@@ -1,3 +1,5 @@
+//! Checks world conditions that make tutorial hints relevant.
+
 use super::GameplayState;
 use crate::data::{GameData, StationKind};
 

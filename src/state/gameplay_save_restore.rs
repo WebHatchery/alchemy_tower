@@ -1,3 +1,5 @@
+//! Applies validated save data to gameplay state.
+
 use super::gameplay_alchemy_types::AlchemySession;
 use super::gameplay_overlay_types::OverlayState;
 use super::gameplay_save_migrations::{restored_herb_memories, restored_journal_milestones};

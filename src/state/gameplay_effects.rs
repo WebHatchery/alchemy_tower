@@ -1,3 +1,5 @@
+//! Applies potion effects and queries their active modifiers.
+
 use super::gameplay_feedback_types::ActiveEffect;
 use super::GameplayState;
 use crate::data::{EffectDefinition, EffectKind};

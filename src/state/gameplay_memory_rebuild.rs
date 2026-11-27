@@ -1,3 +1,5 @@
+//! Rebuilds item memories from saved progression records.
+
 use super::GameplayState;
 use crate::data::{GameData, ItemCategory};
 

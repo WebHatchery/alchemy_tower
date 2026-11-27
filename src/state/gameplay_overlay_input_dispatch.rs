@@ -1,3 +1,5 @@
+//! Dispatches input to the active overlay and routes journal selections.
+
 use super::gameplay_overlay_types::{JournalColumn, OverlayScreen};
 use super::gameplay_overlay_window;
 use super::GameplayState;

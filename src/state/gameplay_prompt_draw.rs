@@ -1,3 +1,5 @@
+//! Draws the active world interaction prompt.
+
 use super::GameplayState;
 use crate::data::{AreaDefinition, GameData};
 use crate::ui::draw_interaction_prompt;

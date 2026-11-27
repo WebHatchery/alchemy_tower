@@ -1,3 +1,5 @@
+//! Formats relationship milestone feedback.
+
 use crate::content::ui_format;
 use crate::data::{GameData, NpcDefinition};
 

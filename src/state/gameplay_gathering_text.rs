@@ -1,3 +1,5 @@
+//! Formats gathering results and discoveries.
+
 use crate::content::{ui_copy, ui_format};
 use crate::data::{GameData, GatherNodeDefinition};
 

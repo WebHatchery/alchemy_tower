@@ -1,3 +1,5 @@
+//! Handles shop selections and dispatches purchases and sales.
+
 use super::GameplayState;
 use crate::data::{GameData, StationKind};
 use crate::input::{

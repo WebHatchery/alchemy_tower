@@ -1,3 +1,5 @@
+//! Formats quest board actions and feedback.
+
 use crate::content::{ui_format, ui_text};
 use crate::data::QuestDefinition;
 

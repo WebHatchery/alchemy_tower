@@ -1,3 +1,5 @@
+//! Builds a serializable snapshot of current gameplay.
+
 use super::GameplayState;
 use crate::data::{
     BoardQuestCooldownEntry, FieldJournalEntry, GameData, InventoryEntry, RecipeMasteryEntry,

@@ -1,3 +1,5 @@
+//! Advances active effects and transient feedback.
+
 use super::GameplayState;
 
 impl GameplayState {

@@ -1,3 +1,5 @@
+//! Derives archive restoration requirements and timeline progress.
+
 use super::GameplayState;
 use crate::data::GameData;
 

@@ -1,3 +1,5 @@
+//! Checks, selects, and applies rune recipes.
+
 use super::GameplayState;
 use crate::content::narrative_text;
 use crate::data::{GameData, RuneRecipeDefinition, StationDefinition};

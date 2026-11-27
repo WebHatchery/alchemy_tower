@@ -1,3 +1,5 @@
+//! Measures distance from the player to a world point.
+
 use super::GameplayState;
 
 impl GameplayState {

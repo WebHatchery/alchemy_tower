@@ -1,3 +1,5 @@
+//! Selects and applies planter mutations.
+
 use super::GameplayState;
 use crate::data::{GameData, ItemCategory, PlanterStateEntry};
 

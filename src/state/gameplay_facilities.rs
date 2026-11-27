@@ -1,3 +1,5 @@
+//! Queries nearby and visible stations.
+
 use super::GameplayState;
 use crate::data::{GameData, StationDefinition};
 

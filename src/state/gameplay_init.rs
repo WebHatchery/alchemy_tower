@@ -1,3 +1,5 @@
+//! Initializes gameplay and seeds starter recipes.
+
 use super::gameplay_alchemy_types::AlchemySession;
 use super::gameplay_journal_support::initial_journal_milestones;
 use super::gameplay_overlay_types::OverlayState;

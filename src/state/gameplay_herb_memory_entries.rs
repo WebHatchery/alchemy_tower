@@ -1,3 +1,5 @@
+//! Builds herb memory records.
+
 use crate::content::ui_copy;
 use crate::data::HerbMemoryEntry;
 

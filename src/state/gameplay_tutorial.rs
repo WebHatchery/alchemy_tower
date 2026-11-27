@@ -1,3 +1,5 @@
+//! Queues tutorial hints as gameplay feedback.
+
 use super::gameplay_tutorial_hint_selection::TutorialHintTone;
 use super::GameplayState;
 use crate::data::GameData;

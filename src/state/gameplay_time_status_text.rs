@@ -1,3 +1,5 @@
+//! Formats feedback for sleep, fainting, and a new day.
+
 use crate::content::{ui_copy, ui_format};
 
 pub(super) fn day_begin(weather: &str, season: &str) -> String {

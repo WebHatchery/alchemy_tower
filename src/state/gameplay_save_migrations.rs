@@ -1,3 +1,5 @@
+//! Restores memory and milestones from older save data.
+
 use std::collections::BTreeMap;
 
 use super::gameplay_journal_support::initial_journal_milestones;

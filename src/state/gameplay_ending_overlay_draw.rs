@@ -1,3 +1,5 @@
+//! Draws the ending panel and its page controls.
+
 use super::GameplayState;
 
 impl GameplayState {

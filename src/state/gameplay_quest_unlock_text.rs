@@ -1,3 +1,5 @@
+//! Formats the conditions required to unlock a quest.
+
 use crate::content::ui_format;
 
 pub(super) struct QuestUnlockRequirements {

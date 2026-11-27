@@ -1,3 +1,5 @@
+//! Defines persistent gameplay progression records.
+
 use std::collections::{BTreeMap, HashSet};
 
 use crate::data::{

@@ -1,3 +1,5 @@
+//! Dispatches potion controls to gameplay actions.
+
 use super::GameplayState;
 use crate::data::GameData;
 use crate::input::{

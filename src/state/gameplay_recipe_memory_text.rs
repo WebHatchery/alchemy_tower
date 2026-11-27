@@ -1,3 +1,5 @@
+//! Formats recipe notes and brewing steps.
+
 use crate::content::ui_format;
 use crate::data::{GameData, RecipeDefinition};
 

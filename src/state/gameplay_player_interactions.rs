@@ -1,3 +1,5 @@
+//! Handles player interactions with NPCs, benches, and exits.
+
 use super::gameplay_overlay_types::OverlayScreen;
 use super::GameplayState;
 use crate::audio::AudioAssets;

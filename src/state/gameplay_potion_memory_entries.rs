@@ -1,3 +1,5 @@
+//! Builds potion memory entries and their effect summaries.
+
 use crate::content::ui_copy;
 use crate::data::PotionMemoryEntry;
 

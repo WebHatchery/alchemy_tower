@@ -1,3 +1,5 @@
+//! Prepares gameplay notifications and feedback for the HUD.
+
 use super::gameplay_feedback_primitives::TOAST_SECONDS;
 use super::GameplayState;
 use crate::data::AreaDefinition;

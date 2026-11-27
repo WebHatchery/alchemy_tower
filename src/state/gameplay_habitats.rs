@@ -1,3 +1,5 @@
+//! Applies habitat interactions and reports their current state.
+
 use super::GameplayState;
 use crate::content::narrative_text;
 use crate::data::{GameData, HabitatStateEntry, StationDefinition};

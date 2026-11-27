@@ -1,3 +1,5 @@
+//! Draws the current quest board view.
+
 use super::GameplayState;
 use crate::data::GameData;
 

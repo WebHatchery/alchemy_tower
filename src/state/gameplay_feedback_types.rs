@@ -1,3 +1,5 @@
+//! Defines runtime effects and gameplay feedback records.
+
 use crate::data::EffectKind;
 
 #[derive(Clone, Debug)]

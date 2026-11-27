@@ -1,3 +1,5 @@
+//! Computes trait and effect requirements and match counts.
+
 use crate::data::{GameData, QuestDefinition};
 
 pub(super) fn quest_required_traits(quest: &QuestDefinition) -> Vec<&str> {

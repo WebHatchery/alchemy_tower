@@ -1,3 +1,5 @@
+//! Provides shared labels and area banner updates.
+
 use super::GameplayState;
 use crate::data::GameData;
 

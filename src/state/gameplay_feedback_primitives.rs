@@ -1,3 +1,5 @@
+//! Queues event toasts and updates camera shake.
+
 use super::gameplay_feedback_types::{GatherFeedback, GatherToast};
 
 /// How long a banner stays up. Long enough to read a sentence at a glance and

@@ -1,3 +1,5 @@
+//! Draws shop stock, prices, and the selected item.
+
 use super::GameplayState;
 use crate::art::ArtAssets;
 use crate::data::GameData;

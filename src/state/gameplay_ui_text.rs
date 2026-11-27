@@ -1,3 +1,5 @@
+//! Formats shared item details and locked states.
+
 use super::GameplayState;
 use crate::content::{ui_copy, ui_format};
 use crate::data::GameData;
@@ -41,9 +43,9 @@ impl GameplayState {
         quality: u32,
     ) -> String {
         let item = data.item(item_id);
-        let quality = quality.to_string();
+        let quality_text = quality.to_string();
         let rarity = item.map(|item| item.rarity).unwrap_or_default().to_string();
-        let amount = amount.to_string();
+        let amount_text = amount.to_string();
         let base = ui_format(
             "inventory_item_meta",
             &[
@@ -51,9 +53,9 @@ impl GameplayState {
                     "category",
                     item.map(|item| item.category.as_str()).unwrap_or("?"),
                 ),
-                ("quality", &quality),
+                ("quality", &quality_text),
                 ("rarity", &rarity),
-                ("amount", &amount),
+                ("amount", &amount_text),
             ],
         );
         if extra.is_empty() {

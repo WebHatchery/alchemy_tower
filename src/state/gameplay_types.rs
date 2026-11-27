@@ -1,3 +1,5 @@
+//! Defines the main gameplay state.
+
 use std::collections::BTreeMap;
 
 use super::gameplay_alchemy_types::AlchemySession;

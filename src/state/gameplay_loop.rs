@@ -1,3 +1,5 @@
+//! Advances gameplay and dispatches exploration input.
+
 use super::gameplay_overlay_types::OverlayScreen;
 use super::GameplayState;
 use crate::audio::AudioAssets;

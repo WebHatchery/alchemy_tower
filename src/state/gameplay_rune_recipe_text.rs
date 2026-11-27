@@ -1,3 +1,5 @@
+//! Formats the result of applying a rune recipe.
+
 use crate::content::ui_format;
 use crate::data::{GameData, RuneRecipeDefinition};
 

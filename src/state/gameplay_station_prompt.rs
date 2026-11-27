@@ -1,3 +1,5 @@
+//! Builds interaction prompts for nearby stations.
+
 use super::GameplayState;
 use crate::content::ui_text;
 use crate::data::{GameData, StationDefinition, StationKind};

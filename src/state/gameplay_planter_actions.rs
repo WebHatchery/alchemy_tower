@@ -1,3 +1,5 @@
+//! Applies planting, tending, and harvesting actions.
+
 use super::GameplayState;
 use crate::data::{GameData, PlanterStateEntry, StationDefinition};
 

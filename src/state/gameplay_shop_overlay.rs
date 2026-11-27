@@ -1,3 +1,5 @@
+//! Builds the shop view from stock and inventory.
+
 use super::gameplay_overlay_window::paged_window;
 use super::GameplayState;
 use crate::content::{ui_copy, ui_format};

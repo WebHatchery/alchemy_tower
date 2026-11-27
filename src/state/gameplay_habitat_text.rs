@@ -1,3 +1,5 @@
+//! Formats habitat requirements and interaction results.
+
 use crate::content::ui_format;
 use crate::data::{GameData, StationDefinition};
 

@@ -1,3 +1,5 @@
+//! Formats planter status and missing seed messages.
+
 use super::super::gameplay_support::planter_stage_label;
 use crate::content::{ui_copy, ui_format};
 use crate::data::{GameData, PlanterStateEntry, StationDefinition};

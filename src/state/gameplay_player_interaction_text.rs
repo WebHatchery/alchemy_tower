@@ -1,3 +1,5 @@
+//! Formats feedback from player interactions.
+
 use crate::content::{ui_copy, ui_format, ui_text};
 
 pub(super) fn talking_to(npc_name: &str) -> String {

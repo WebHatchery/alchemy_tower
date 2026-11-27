@@ -1,3 +1,5 @@
+//! Defines overlay interaction and selection state.
+
 pub(super) const ARCHIVE_TABS: [&str; 6] = [
     "timeline",
     "experiments",

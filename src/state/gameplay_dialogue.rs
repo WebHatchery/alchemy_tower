@@ -1,3 +1,5 @@
+//! Handles dialogue input and records quest completion milestones.
+
 use super::GameplayState;
 use crate::data::{GameData, QuestDefinition};
 use crate::input::{

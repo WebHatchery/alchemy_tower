@@ -1,3 +1,5 @@
+//! Reads and writes the gameplay save slot.
+
 use super::gameplay_save_restore::apply_save_snapshot;
 use super::gameplay_save_snapshot::build_save_snapshot;
 use super::GameplayState;

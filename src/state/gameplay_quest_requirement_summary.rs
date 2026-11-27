@@ -1,3 +1,5 @@
+//! Formats quest requirements and delivery readiness.
+
 use super::gameplay_quest_requirements::{
     effect_requirement_target, quest_required_effect_kinds, quest_required_traits,
     trait_requirement_target,

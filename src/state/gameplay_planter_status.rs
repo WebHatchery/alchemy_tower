@@ -1,3 +1,5 @@
+//! Reports planter state and builds its interaction prompt.
+
 use super::gameplay_planter_actions::planter_growth_target;
 use super::GameplayState;
 use crate::data::{GameData, PlanterStateEntry, StationDefinition};

@@ -1,3 +1,5 @@
+//! Checks quest availability against progression requirements.
+
 use super::GameplayState;
 use crate::data::{GameData, QuestDefinition};
 

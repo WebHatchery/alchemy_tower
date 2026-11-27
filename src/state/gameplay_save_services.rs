@@ -1,3 +1,5 @@
+//! Coordinates gameplay save and load requests.
+
 use super::gameplay_persistence;
 use super::GameplayState;
 use crate::data::GameData;
