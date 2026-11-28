@@ -96,3 +96,20 @@ fn saved_bottles_supply_one_grade_and_its_traits_per_slot() {
     assert!(reagents[0].traits.iter().any(|value| value == "luminous"));
     assert_eq!(reagents[1].quality, 15);
 }
+
+#[test]
+fn saved_variant_improves_only_one_held_reagent() {
+    let mut saved: Value = serde_json::from_str(include_str!("fixtures/progression_save.json"))
+        .expect("the progression fixture should be JSON");
+    saved["version"] = save_version();
+    saved["inventory"] = json!([{"item_id": "sunleaf", "amount": 2}]);
+    saved["variant_stock"] = json!([
+        {"item_id": "sunleaf", "variant_id": "sunleaf_highsummer", "count": 1}
+    ]);
+    let reagents =
+        alchemy_tower::preview_saved_reagents(&saved.to_string(), &["sunleaf", "sunleaf"])
+            .expect("both herbs should be available");
+    assert_eq!(reagents.len(), 2);
+    assert!(reagents[0].quality > reagents[1].quality);
+    assert!(reagents[0].traits.len() >= reagents[1].traits.len());
+}
