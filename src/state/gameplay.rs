@@ -359,7 +359,21 @@ pub(crate) fn restore_save_data(
     data: &crate::data::GameData,
     save: crate::data::SaveData,
 ) -> Result<crate::data::SaveData, String> {
+    let state = gameplay_from_save(data, save)?;
+    Ok(gameplay_save_snapshot::build_save_snapshot(&state, data))
+}
+
+pub(crate) fn gameplay_from_save(
+    data: &crate::data::GameData,
+    save: crate::data::SaveData,
+) -> Result<GameplayState, String> {
     let mut state = GameplayState::new(data);
     gameplay_save_restore::apply_save_snapshot(&mut state, data, save)?;
-    Ok(gameplay_save_snapshot::build_save_snapshot(&state, data))
+    Ok(state)
+}
+
+impl GameplayState {
+    pub(crate) fn stock_count(&self, id: &str) -> u32 {
+        self.inventory.get(id).copied().unwrap_or_default()
+    }
 }

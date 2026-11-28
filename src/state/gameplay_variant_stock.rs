@@ -91,7 +91,7 @@ impl GameplayState {
     /// with the best held variant folded into each herb and the best held bottle
     /// folded into each potion. Returned owned because neither a variant-grade
     /// reagent nor a graded bottle is any `ItemDefinition` the data file holds.
-    pub(super) fn brew_ingredients(
+    pub(crate) fn brew_ingredients(
         &self,
         data: &GameData,
         selected_items: &[String],

@@ -25,63 +25,6 @@ fn batch(item_id: &str, band: &str, score: u32, count: u32) -> BottleBatchEntry 
     }
 }
 
-/// The gap the late tier shipped with: every potion leaves `quality` unset,
-/// so a poured bottle was worth the schema default of 20 whether it was
-/// Crude or Masterwork, and brewing the input well bought nothing.
-#[test]
-fn the_bottle_you_poured_is_the_bottle_the_brew_gets() {
-    let data = crate::data::load_embedded().expect("embedded game data should load");
-    let mut state = GameplayState::new(&data);
-    let item_id = a_bottle_used_as_a_reagent(&data);
-    let selected = vec![item_id.clone()];
-
-    state.inventory.insert(item_id.clone(), 1);
-    let plain = state.brew_ingredients(&data, &selected);
-
-    state
-        .progression
-        .bottle_stock
-        .insert(item_id.clone(), vec![batch(&item_id, "Masterwork", 92, 1)]);
-    let graded = state.brew_ingredients(&data, &selected);
-
-    assert!(
-        graded[0].quality > plain[0].quality,
-        "a masterwork bottle poured in at quality {} against the plain {}",
-        graded[0].quality,
-        plain[0].quality
-    );
-    assert!(
-        graded[0].traits.iter().any(|held| held == "luminous"),
-        "the traits the bottle was brewed with did not reach the pot"
-    );
-}
-
-/// The pot takes the best bottle, and only once. A recipe asking for two of
-/// the same solution when one of them is good gets the good one and then an
-/// ordinary one.
-#[test]
-fn one_good_bottle_improves_one_slot() {
-    let data = crate::data::load_embedded().expect("embedded game data should load");
-    let mut state = GameplayState::new(&data);
-    let item_id = a_bottle_used_as_a_reagent(&data);
-
-    state.inventory.insert(item_id.clone(), 2);
-    state.progression.bottle_stock.insert(
-        item_id.clone(),
-        vec![
-            batch(&item_id, "Crude", 15, 1),
-            batch(&item_id, "Masterwork", 92, 1),
-        ],
-    );
-
-    let both = state.brew_ingredients(&data, &[item_id.clone(), item_id.clone()]);
-    assert_eq!(
-        both[0].quality, 92,
-        "the first slot should get the good one"
-    );
-    assert_eq!(both[1].quality, 15, "the second slot should get the other");
-}
-
 /// Brewing has to spend the bottle it poured. `take_from_inventory` trims
 /// the *worst* batch, which is right for a sale and wrong here: pour a
 /// Masterwork and the shelf would quietly keep it and drop a Crude one, so

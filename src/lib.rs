@@ -19,7 +19,7 @@ mod pause_layout;
 mod quest_traits;
 pub use quest_traits::matches_trait_requirements;
 mod save;
-pub use save::restore_save_json;
+pub use save::{preview_saved_reagents, restore_save_json, SavedReagentPreview};
 mod state;
 mod ui;
 mod ui_scale;

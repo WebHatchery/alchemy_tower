@@ -75,3 +75,24 @@ fn restoring_a_collapsed_brew_does_not_give_it_a_successful_memory() {
         .expect("the collapsed output should have a memory");
     assert_eq!(memory["successful_brews"], 0);
 }
+
+#[test]
+fn saved_bottles_supply_one_grade_and_its_traits_per_slot() {
+    let mut saved: Value = serde_json::from_str(include_str!("fixtures/progression_save.json"))
+        .expect("the progression fixture should be JSON");
+    saved["version"] = save_version();
+    saved["inventory"] = json!([{"item_id": "healing_draught", "amount": 2}]);
+    saved["bottle_stock"] = json!([
+        {"item_id": "healing_draught", "quality_score": 15, "quality_band": "Crude", "traits": [], "count": 1},
+        {"item_id": "healing_draught", "quality_score": 92, "quality_band": "Masterwork", "traits": ["luminous"], "count": 1}
+    ]);
+    let reagents = alchemy_tower::preview_saved_reagents(
+        &saved.to_string(),
+        &["healing_draught", "healing_draught"],
+    )
+    .expect("both bottles should be available");
+    assert_eq!(reagents.len(), 2);
+    assert_eq!(reagents[0].quality, 92);
+    assert!(reagents[0].traits.iter().any(|value| value == "luminous"));
+    assert_eq!(reagents[1].quality, 15);
+}
