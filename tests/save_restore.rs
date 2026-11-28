@@ -109,7 +109,11 @@ fn saved_variant_improves_only_one_held_reagent() {
     let reagents =
         alchemy_tower::preview_saved_reagents(&saved.to_string(), &["sunleaf", "sunleaf"])
             .expect("both herbs should be available");
+    saved["variant_stock"] = json!([]);
+    let plain = alchemy_tower::preview_saved_reagents(&saved.to_string(), &["sunleaf"])
+        .expect("the plain herb should be available");
     assert_eq!(reagents.len(), 2);
-    assert!(reagents[0].quality > reagents[1].quality);
-    assert!(reagents[0].traits.len() >= reagents[1].traits.len());
+    assert!(reagents[0].quality > plain[0].quality);
+    assert_eq!(reagents[1].quality, plain[0].quality);
+    assert_eq!(reagents[1].traits, plain[0].traits);
 }
