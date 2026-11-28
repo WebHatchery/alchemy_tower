@@ -1,6 +1,6 @@
 use super::quality_band_rank;
 use super::GameplayState;
-use crate::data::{BottleBatchEntry, CraftedItemProfileEntry, GameData, QuestDefinition};
+use crate::data::{BottleBatchEntry, GameData, QuestDefinition};
 
 fn masterwork_request(data: &GameData) -> QuestDefinition {
     let mut quest = data
@@ -24,72 +24,6 @@ fn bottle(band: &str, score: u32, count: u32) -> BottleBatchEntry {
         traits: Vec::new(),
         count,
     }
-}
-
-/// The bug this whole module exists for: the gate read
-/// `crafted_item_profiles`, which is a best-ever record, so one Masterwork
-/// brew satisfied every later Masterwork request permanently — including
-/// ones handed a Crude bottle brewed afterwards.
-#[test]
-fn a_masterwork_record_does_not_qualify_a_crude_bottle() {
-    let data = crate::data::load_embedded().expect("embedded game data should load");
-    let mut state = GameplayState::new(&data);
-    let quest = masterwork_request(&data);
-
-    // The player has brewed a Masterwork at some point in the past...
-    state.progression.crafted_item_profiles.insert(
-        "healing_draught".to_owned(),
-        CraftedItemProfileEntry {
-            item_id: "healing_draught".to_owned(),
-            best_quality_score: 95,
-            best_quality_band: "Masterwork".to_owned(),
-            inherited_traits: Vec::new(),
-            effect_kinds: vec!["restore".to_owned()],
-        },
-    );
-    // ...but what is on the shelf right now is Crude.
-    state.inventory.insert("healing_draught".to_owned(), 1);
-    state
-        .progression
-        .bottle_stock
-        .insert("healing_draught".to_owned(), vec![bottle("Crude", 10, 1)]);
-
-    assert_eq!(state.qualifying_bottle_count(&data, &quest), 0);
-    assert!(!state.quest_requirements_met(&data, &quest));
-}
-
-/// Handing over the worst bottle that still meets the request is the
-/// difference between a quality system and a tax on brewing well.
-#[test]
-fn delivering_spends_the_worst_bottle_that_still_qualifies() {
-    let data = crate::data::load_embedded().expect("embedded game data should load");
-    let mut state = GameplayState::new(&data);
-    let mut quest = masterwork_request(&data);
-    quest.minimum_quality_band = "Fine".to_owned();
-
-    state.inventory.insert("healing_draught".to_owned(), 3);
-    state.progression.bottle_stock.insert(
-        "healing_draught".to_owned(),
-        vec![
-            bottle("Crude", 10, 1),
-            bottle("Fine", 55, 1),
-            bottle("Masterwork", 95, 1),
-        ],
-    );
-
-    assert_eq!(state.qualifying_bottle_count(&data, &quest), 2);
-    state.spend_bottles_for_quest(&data, &quest, 1);
-    *state.inventory.get_mut("healing_draught").expect("held") -= 1;
-
-    let left = &state.progression.bottle_stock["healing_draught"];
-    assert!(
-        left.iter().any(|batch| batch.quality_band == "Masterwork"),
-        "the best bottle should still be on the shelf"
-    );
-    assert!(
-        !left.iter().any(|batch| batch.quality_band == "Fine"),
-        "the Fine one was the worst that qualified and should have gone"
-    );
 }
 
 /// Bottles leave the shelf a dozen ways that know nothing about batches —

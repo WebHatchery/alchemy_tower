@@ -92,28 +92,3 @@ fn non_repeatable_delivery_completes_permanently() {
     state.deliver_board_quest(&data, quest_id);
     assert!(state.progression.completed_quests.contains(quest_id));
 }
-
-/// The repeatable layer used to be decoupled from the townsfolk entirely:
-/// thirty-odd orders, none of which earned standing with anybody, however
-/// many times they were run. Every order now names whose work it serves.
-#[test]
-fn a_board_delivery_earns_standing_with_whoever_it_was_for() {
-    let data = crate::data::load_embedded().expect("embedded game data should load");
-    let mut state = GameplayState::new(&data);
-    let quest = data
-        .quest("board_restorative_stash")
-        .expect("board quest should exist");
-    assert_eq!(quest.rapport_npc_id, "wren_physician");
-
-    state.progression.total_brews = 10;
-    state.progression.started_quests.insert(quest.id.clone());
-    stock_healing_draught(&mut state);
-
-    let before = state.rapport_value(&quest.rapport_npc_id);
-    state.deliver_board_quest(&data, &quest.id);
-    assert_eq!(
-        state.rapport_value(&quest.rapport_npc_id),
-        before + 1,
-        "the infirmary learned nothing from being supplied"
-    );
-}

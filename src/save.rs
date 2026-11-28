@@ -34,6 +34,16 @@ pub fn brew_saved_json(json: &str, setup: SavedBrewSetup<'_>) -> Result<String, 
     save_data::encode_save(&result)
 }
 
+/// Deliver a ready board request from a saved game, returning a new snapshot.
+/// The save slot is untouched and player proximity to the board is not checked.
+pub fn deliver_saved_board_quest(json: &str, quest_id: &str) -> Result<String, String> {
+    let data = crate::data::load_embedded()?;
+    let save = save_data::decode_save(json)?;
+    let mut state = crate::state::gameplay_from_save(&data, save)?;
+    let result = state.deliver_saved_board_quest(&data, quest_id)?;
+    save_data::encode_save(&result)
+}
+
 /// Effective quality and traits of one stocked reagent in slot order.
 pub struct SavedReagentPreview {
     pub quality: u32,

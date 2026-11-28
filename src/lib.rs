@@ -20,7 +20,8 @@ mod quest_traits;
 pub use quest_traits::matches_trait_requirements;
 mod save;
 pub use save::{
-    brew_saved_json, preview_saved_reagents, restore_save_json, SavedBrewSetup, SavedReagentPreview,
+    brew_saved_json, deliver_saved_board_quest, preview_saved_reagents, restore_save_json,
+    SavedBrewSetup, SavedReagentPreview,
 };
 mod state;
 mod ui;

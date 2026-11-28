@@ -373,6 +373,24 @@ pub(crate) fn gameplay_from_save(
 }
 
 impl GameplayState {
+    pub(crate) fn deliver_saved_board_quest(
+        &mut self,
+        data: &crate::data::GameData,
+        quest_id: &str,
+    ) -> Result<crate::data::SaveData, String> {
+        if !self
+            .board_actions(data)
+            .iter()
+            .any(|action| action.deliver && action.quest_id == quest_id)
+        {
+            return Err(format!(
+                "board request {quest_id} is not ready for delivery"
+            ));
+        }
+        self.deliver_board_quest(data, quest_id);
+        Ok(gameplay_save_snapshot::build_save_snapshot(self, data))
+    }
+
     pub(crate) fn stock_count(&self, id: &str) -> u32 {
         self.inventory.get(id).copied().unwrap_or_default()
     }

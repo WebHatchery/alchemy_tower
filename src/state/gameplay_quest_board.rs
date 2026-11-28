@@ -106,7 +106,7 @@ impl GameplayState {
     /// Hand in a finished board request at the board itself. Repeatable
     /// requests return to the board after a cooldown; one-shot requests are
     /// marked complete like any other quest.
-    fn deliver_board_quest(&mut self, data: &GameData, quest_id: &str) {
+    pub(super) fn deliver_board_quest(&mut self, data: &GameData, quest_id: &str) {
         let Some(quest) = data.quest(quest_id) else {
             return;
         };
