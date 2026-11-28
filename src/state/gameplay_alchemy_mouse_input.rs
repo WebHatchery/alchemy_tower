@@ -148,7 +148,7 @@ impl GameplayState {
             return true;
         }
         if rect_contains_point(brew_rect(), mouse) {
-            self.brew_selected(data, station, audio);
+            self.brew_selected(data, station, Some(audio));
             return true;
         }
         false

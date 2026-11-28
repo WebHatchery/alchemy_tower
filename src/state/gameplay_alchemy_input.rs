@@ -82,7 +82,7 @@ impl GameplayState {
             self.repeat_last_brew_setup(data);
         }
         if alchemy_brew_pressed() {
-            self.brew_selected(data, &station, audio);
+            self.brew_selected(data, &station, Some(audio));
         }
         if left_mouse_released() {
             self.handle_alchemy_mouse_inputs(data, &station, &items, audio);

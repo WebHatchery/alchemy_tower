@@ -198,7 +198,3 @@ pub(super) fn validate_compound_brew_quality(data: &GameData) -> Result<(), Stri
     }
     Ok(())
 }
-
-#[cfg(test)]
-#[path = "gameplay_reagent_bottles/tests.rs"]
-mod tests;

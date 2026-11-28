@@ -14,7 +14,7 @@ impl GameplayState {
         &mut self,
         data: &GameData,
         station: &StationDefinition,
-        audio: &AudioAssets,
+        audio: Option<&AudioAssets>,
     ) {
         let selected = self.selected_items();
         if selected.is_empty() {
@@ -54,7 +54,9 @@ impl GameplayState {
         if found_formula {
             self.trigger_quest_complete_feedback(narrative_text().statuses.found_formula.clone());
         }
-        audio.play_brew_result(stable_brew);
+        if let Some(audio) = audio {
+            audio.play_brew_result(stable_brew);
+        }
         let current_profile = self
             .progression
             .crafted_item_profiles

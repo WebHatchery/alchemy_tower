@@ -14,6 +14,26 @@ pub fn restore_save_json(json: &str) -> Result<String, String> {
     save_data::encode_save(&restored)
 }
 
+/// A bench setup for applying a brew to a saved game without opening a window.
+pub struct SavedBrewSetup<'a> {
+    pub station: &'a str,
+    pub reagents: &'a [&'a str],
+    pub catalyst: Option<&'a str>,
+    pub heat: i32,
+    pub stirs: u16,
+    pub timing: &'a str,
+}
+
+/// Apply the normal brew transaction to a save snapshot and return its new JSON.
+/// This does not modify a save slot or check player proximity to the bench.
+pub fn brew_saved_json(json: &str, setup: SavedBrewSetup<'_>) -> Result<String, String> {
+    let data = crate::data::load_embedded()?;
+    let save = save_data::decode_save(json)?;
+    let mut state = crate::state::gameplay_from_save(&data, save)?;
+    let result = state.brew_saved(&data, setup)?;
+    save_data::encode_save(&result)
+}
+
 /// Effective quality and traits of one stocked reagent in slot order.
 pub struct SavedReagentPreview {
     pub quality: u32,

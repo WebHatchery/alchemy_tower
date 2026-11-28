@@ -376,4 +376,63 @@ impl GameplayState {
     pub(crate) fn stock_count(&self, id: &str) -> u32 {
         self.inventory.get(id).copied().unwrap_or_default()
     }
+
+    pub(crate) fn brew_saved(
+        &mut self,
+        data: &crate::data::GameData,
+        setup: crate::save::SavedBrewSetup<'_>,
+    ) -> Result<crate::data::SaveData, String> {
+        use crate::data::{ItemCategory, StationKind};
+
+        let station = data
+            .stations
+            .iter()
+            .find(|station| station.id == setup.station && station.kind == StationKind::Alchemy)
+            .ok_or_else(|| format!("unknown alchemy station {}", setup.station))?;
+        if setup.reagents.is_empty() || setup.reagents.len() > crate::alchemy::SLOT_COUNT {
+            return Err("a brew needs one to three reagents".to_owned());
+        }
+        let tuning = &data.config.balance.alchemy;
+        if !(tuning.min_heat..=tuning.max_heat).contains(&setup.heat) {
+            return Err(format!("heat {} is outside the brewing range", setup.heat));
+        }
+        let timing = tuning
+            .timing_ids
+            .iter()
+            .position(|id| id == setup.timing)
+            .ok_or_else(|| format!("unknown brewing timing {}", setup.timing))?;
+        let mut requested = std::collections::HashMap::new();
+        for &id in setup.reagents {
+            let item = data
+                .item(id)
+                .ok_or_else(|| format!("unknown reagent {id}"))?;
+            if item.category != ItemCategory::Ingredient
+                && !(station.accepts_potions && item.category == ItemCategory::Potion)
+            {
+                return Err(format!("{id} is not a reagent for this station"));
+            }
+            let count = requested.entry(id).or_insert(0);
+            *count += 1;
+            if self.stock_count(id) < *count {
+                return Err(format!("not enough {id} in saved stock"));
+            }
+        }
+        if let Some(id) = setup.catalyst {
+            let item = data
+                .item(id)
+                .ok_or_else(|| format!("unknown catalyst {id}"))?;
+            if item.category != ItemCategory::Catalyst || self.stock_count(id) == 0 {
+                return Err(format!("{id} is not an available catalyst"));
+            }
+        }
+        for (slot, id) in self.alchemy.slots.iter_mut().zip(setup.reagents) {
+            *slot = Some((*id).to_owned());
+        }
+        self.alchemy.catalyst = setup.catalyst.map(str::to_owned);
+        self.alchemy.heat = setup.heat;
+        self.alchemy.stirs = u32::from(setup.stirs);
+        self.alchemy.timing_index = timing;
+        self.brew_selected(data, station, None);
+        Ok(gameplay_save_snapshot::build_save_snapshot(self, data))
+    }
 }

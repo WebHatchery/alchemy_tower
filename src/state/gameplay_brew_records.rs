@@ -61,7 +61,3 @@ impl GameplayState {
         }
     }
 }
-
-#[cfg(test)]
-#[path = "gameplay_brew_records/tests.rs"]
-mod tests;

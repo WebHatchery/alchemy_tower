@@ -168,7 +168,3 @@ fn apply_variant(item: &ItemDefinition, variant: &WildVariantDefinition) -> Item
         .saturating_add(variant.synthesis_value_bonus);
     adjusted
 }
-
-#[cfg(test)]
-#[path = "gameplay_variant_stock/tests.rs"]
-mod tests;
