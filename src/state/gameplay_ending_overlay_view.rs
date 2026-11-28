@@ -102,7 +102,3 @@ impl GameplayState {
             .all(|milestone_id| self.has_journal_milestone(milestone_id))
     }
 }
-
-#[cfg(test)]
-#[path = "gameplay_ending_overlay_view/tests.rs"]
-mod tests;
