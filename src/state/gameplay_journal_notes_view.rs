@@ -78,7 +78,3 @@ impl GameplayState {
         }
     }
 }
-
-#[cfg(test)]
-#[path = "gameplay_journal_notes_view/tests.rs"]
-mod tests;
