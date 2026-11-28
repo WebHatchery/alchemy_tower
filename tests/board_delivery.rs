@@ -70,3 +70,22 @@ fn past_masterwork_does_not_qualify_a_crude_bottle() {
     saved["crafted_item_profiles"] = json!([{ "item_id": "healing_draught", "best_quality_score": 95, "best_quality_band": "Masterwork", "inherited_traits": [], "effect_kinds": ["restore"] }]);
     assert!(deliver_saved_board_quest(&saved.to_string(), QUEST).is_err());
 }
+
+#[test]
+fn one_shot_delivery_is_recorded_as_completed() {
+    let mut saved = saved_game();
+    saved["started_quests"] = json!(["board_exacting_pour"]);
+    saved["inventory"] = json!([{"item_id": "purified_draught", "amount": 1}]);
+    saved["bottle_stock"] = json!([{ "item_id": "purified_draught", "quality_score": 95, "quality_band": "Masterwork", "traits": ["pure", "calm"], "count": 1 }]);
+    let result = deliver_saved_board_quest(&saved.to_string(), "board_exacting_pour")
+        .expect("the started commission should accept the qualifying draught");
+    let result: Value = serde_json::from_str(&result).expect("result should be JSON");
+    assert!(result["completed_quests"]
+        .as_array()
+        .unwrap()
+        .contains(&json!("board_exacting_pour")));
+    assert!(!result["started_quests"]
+        .as_array()
+        .unwrap()
+        .contains(&json!("board_exacting_pour")));
+}

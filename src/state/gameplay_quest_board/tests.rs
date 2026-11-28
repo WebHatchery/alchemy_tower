@@ -78,17 +78,3 @@ fn repeatable_board_request_returns_after_cooldown() {
         .available_board_quests(&data)
         .contains(&quest_id.to_owned()));
 }
-
-#[test]
-fn non_repeatable_delivery_completes_permanently() {
-    let data = crate::data::load_embedded().expect("embedded game data should load");
-    let mut state = GameplayState::new(&data);
-    // Deliver a one-shot NPC quest through the shared board delivery path
-    // to confirm the non-repeatable branch.
-    let quest_id = "healing_for_mira";
-    state.progression.started_quests.insert(quest_id.to_owned());
-    stock_healing_draught(&mut state);
-
-    state.deliver_board_quest(&data, quest_id);
-    assert!(state.progression.completed_quests.contains(quest_id));
-}
