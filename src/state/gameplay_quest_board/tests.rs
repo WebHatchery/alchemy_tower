@@ -61,7 +61,11 @@ fn repeatable_board_request_returns_after_cooldown() {
     assert!(!state.progression.completed_quests.contains(quest_id));
     assert!(!state.progression.started_quests.contains(quest_id));
     assert_eq!(
-        state.inventory.get(quest_id).copied().unwrap_or_default(),
+        state
+            .inventory
+            .get("healing_draught")
+            .copied()
+            .unwrap_or_default(),
         0
     );
 
@@ -79,8 +83,8 @@ fn repeatable_board_request_returns_after_cooldown() {
 fn non_repeatable_delivery_completes_permanently() {
     let data = crate::data::load_embedded().expect("embedded game data should load");
     let mut state = GameplayState::new(&data);
-    // star_elixir_for_ione is a one-shot NPC quest; deliver it through the
-    // shared board delivery path to confirm the non-repeatable branch.
+    // Deliver a one-shot NPC quest through the shared board delivery path
+    // to confirm the non-repeatable branch.
     let quest_id = "healing_for_mira";
     state.progression.started_quests.insert(quest_id.to_owned());
     stock_healing_draught(&mut state);
