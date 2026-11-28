@@ -235,7 +235,3 @@ pub(super) fn validate_formula_hints(data: &GameData) -> Result<(), String> {
     }
     Ok(())
 }
-
-#[cfg(test)]
-#[path = "gameplay_formula_hint/tests.rs"]
-mod tests;

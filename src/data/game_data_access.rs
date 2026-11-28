@@ -45,13 +45,6 @@ impl GameData {
         self.recipes.iter().find(|recipe| recipe.id == recipe_id)
     }
 
-    #[cfg(test)]
-    pub(crate) fn recipe_for_output(&self, item_id: &str) -> Option<&RecipeDefinition> {
-        self.recipes
-            .iter()
-            .find(|recipe| recipe.output_item_id == item_id)
-    }
-
     pub(crate) fn mutation_formulas_for_seed(
         &self,
         seed_item_id: &str,

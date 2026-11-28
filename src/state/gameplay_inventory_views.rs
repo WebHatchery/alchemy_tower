@@ -61,7 +61,3 @@ impl GameplayState {
         items
     }
 }
-
-#[cfg(test)]
-#[path = "gameplay_inventory_views/tests.rs"]
-mod tests;

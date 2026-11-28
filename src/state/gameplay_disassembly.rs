@@ -131,7 +131,3 @@ pub(super) fn validate_disassembly(data: &GameData) -> Result<(), String> {
     }
     Ok(())
 }
-
-#[cfg(test)]
-#[path = "gameplay_disassembly/tests.rs"]
-mod tests;

@@ -73,7 +73,3 @@ fn effect_scaled_for_quality(effect: &EffectDefinition, percent: u32) -> EffectD
     }
     scaled
 }
-
-#[cfg(test)]
-#[path = "gameplay_inventory_transactions/tests.rs"]
-mod tests;

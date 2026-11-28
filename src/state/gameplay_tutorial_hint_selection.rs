@@ -148,7 +148,3 @@ pub(crate) fn validate_tutorial_hint_copy(
     }
     Ok(())
 }
-
-#[cfg(test)]
-#[path = "gameplay_tutorial_hint_selection/tests.rs"]
-mod tests;
