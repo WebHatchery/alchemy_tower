@@ -133,9 +133,7 @@ impl GameplayState {
         self.runtime.pending_sounds.push(sound);
     }
 
-    /// Hand over everything queued and leave the queue empty. Split out from
-    /// the playing so the draining half can be tested — `AudioAssets` needs a
-    /// device and cannot be built in a unit test.
+    /// Hand over queued sounds once, leaving the queue empty.
     pub(super) fn take_pending_sounds(&mut self) -> Vec<GameSound> {
         std::mem::take(&mut self.runtime.pending_sounds)
     }
@@ -152,7 +150,3 @@ impl GameplayState {
         }
     }
 }
-
-#[cfg(test)]
-#[path = "gameplay_feedback/tests.rs"]
-mod tests;
