@@ -33,7 +33,7 @@ use macroquad_toolkit::capture;
 
 /// Window configuration shared by the native and browser runners.
 pub fn window_conf() -> Conf {
-    capture::capture_window_conf("ALCHEMY_TOWER", content::ui_copy("window_title"), 1280, 720)
+    capture::capture_window_conf("ALCHEMY_TOWER", content::ui_copy("window_title"), 1920, 1080)
 }
 
 /// Validate the embedded game, narrative, interface, and input data without
