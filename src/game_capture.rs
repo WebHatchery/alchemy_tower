@@ -27,8 +27,14 @@ fn build_scene(data: &GameData, scene: &str) -> GameState {
         "gameplay" => gameplay(data),
         "gameplay:female" => gameplay_with_gender(data, PlayerGender::Female),
         "gender" => GameState::Menu(MenuState::new_gender_select()),
-        "settings" => GameState::Menu(MenuState::new_settings()),
-        "paused" => GameState::pause(GameplayState::new(data)),
+        "settings" => {
+            macroquad_toolkit::menu::open_settings();
+            GameState::new_menu()
+        }
+        "paused" => {
+            macroquad_toolkit::menu::open();
+            GameState::from_gameplay(GameplayState::new(data))
+        }
         "ending" => sample(data, GameplayState::open_full_ending),
         "inventory" => sample(data, |state| state.open_inventory_sample(data)),
         "brew" => sample(data, |state| state.open_alchemy_sample_brew(data)),

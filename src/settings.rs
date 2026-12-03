@@ -1,55 +1,49 @@
-//! Persistent tower preferences backed by the toolkit settings model and storage.
-use macroquad_toolkit::{persistence, settings::GameSettings};
-use serde::{Deserialize, Serialize};
+//! Tower preferences: the shared toolkit settings plus the Quiet HUD flag,
+//! edited on the shared settings page (macroquad_toolkit::menu).
+use macroquad_toolkit::settings::{GameSettings, SettingsFeatures, SettingsToggle};
 use std::cell::RefCell;
 
 const GAME: &str = "alchemy_tower";
-#[derive(Clone, Debug, Default, Serialize, Deserialize)]
-#[serde(default)]
+const QUIET_HUD: SettingsToggle = SettingsToggle {
+    key: "quiet_hud",
+    label: "Quiet HUD",
+    default: false,
+};
+
+#[derive(Clone, Debug, Default)]
 pub struct Preferences {
-    #[serde(flatten)]
     pub common: GameSettings,
     pub quiet_hud: bool,
 }
 
-impl Preferences {
-    pub fn sanitize(&mut self) {
-        self.common.sanitize();
-    }
-    pub fn save_with(
-        &mut self,
-        save: impl FnOnce(&Self) -> Result<(), String>,
-    ) -> Result<(), String> {
-        self.sanitize();
-        save(self)
-    }
-    pub fn save(&mut self) -> Result<(), String> {
-        self.save_with(|value| persistence::save_json_key(GAME, "settings", value))
-    }
-}
 thread_local! {
     static CURRENT: RefCell<Preferences> = RefCell::new(Preferences::default());
 }
 pub fn current() -> Preferences {
     CURRENT.with(|value| value.borrow().clone())
 }
-pub fn apply(value: Preferences) {
-    value.common.apply_effects();
-    CURRENT.with(|current| *current.borrow_mut() = value);
+
+/// Adopt settings saved by the shared settings page.
+pub fn apply(common: GameSettings) {
+    common.apply_effects();
+    let quiet_hud = common.flag(QUIET_HUD.key, QUIET_HUD.default);
+    crate::ui::set_quiet_hud(quiet_hud);
+    CURRENT.with(|current| *current.borrow_mut() = Preferences { common, quiet_hud });
 }
-pub fn load() -> Result<(), String> {
-    if !persistence::json_key_exists(GAME, "settings") {
-        return Ok(());
-    }
-    let mut value: Preferences = persistence::load_json_key(GAME, "settings")?;
-    value.sanitize();
-    // Browsers require a fresh user gesture to enter fullscreen after a reload.
-    #[cfg(target_arch = "wasm32")]
-    {
-        value.common.fullscreen = false;
-    }
-    apply(value);
-    Ok(())
+
+/// Install the shared menu with this game's settings rows and apply them.
+pub fn install() {
+    let common = macroquad_toolkit::menu::install(
+        GAME,
+        SettingsFeatures {
+            fullscreen: true,
+            effects: true,
+            show_fps: true,
+            ..Default::default()
+        },
+    );
+    macroquad_toolkit::menu::set_toggles(&[QUIET_HUD]);
+    apply(common);
 }
 
 /// Freeze cosmetic animation while simulation and status changes continue.

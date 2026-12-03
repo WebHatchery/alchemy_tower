@@ -20,8 +20,9 @@ Turn the abandoned tower into a working magical home while learning the rhythms 
 
 - Use the on-screen arrows to move.
 - Tap ACT beside an object, person, or route to interact.
-- Tap BAG or JOURNAL to inspect carried items or notes, and PAUSE to save, load,
-  resume, or return to the menu.
+- Tap BAG or JOURNAL to inspect carried items or notes, and PAUSE (or press
+  Escape) for the shared menu: Resume, Settings, Save Game, Load Game, Exit to
+  Menu and Exit Game. The title screen has Settings and Exit.
 - Keyboard shortcuts are optional extras; every required action has a visible
   touch control.
 
@@ -35,27 +36,18 @@ Playable exploration, gathering, brewing, requests, tower restoration, inventory
 
 ## Player settings and toolkit review
 
-Settings shows fullscreen, Quiet HUD, screen shake, reduced motion, master and
-effects volume, FPS display and reset together. Wide windows use two columns;
-portrait windows use one stack. Tap a volume to advance by 10%, wrapping from
-100% to mute. Changes save immediately, and a failed save leaves the active
-preferences unchanged. Reset settings restores preferences only; it does not
-erase game progress.
+Settings is the shared toolkit page (`macroquad_toolkit::menu`), the same in
+every WebHatchery game: master, music and effects volume, background muting,
+fullscreen, Show FPS, screen shake, reduced motion and the game-specific Quiet
+HUD toggle (stored in `GameSettings::flags`). Apply saves; Cancel discards;
+Defaults restores preferences only, never game progress.
 
-Preferences use the toolkit `GameSettings` model and JSON persistence, with
-Quiet HUD as a game-specific extension. Reduced motion applies the toolkit
-policy and freezes local weather, marker and alchemy animation, NPC sway and
-collapse flashing. Screen shake respects both effect preferences. Native audio
-multiplies each effect's authored volume by master and effects volume. Browser
-audio remains disabled by the existing startup implementation; the settings panel
-says so. Browser fullscreen requires a new tap after reload.
-
-The toolkit also provides `SettingsPanel`, `SettingsSession`, display previews,
-UI/text scaling, autosave controls, audio groups, control preferences and camera
-preferences. The existing menu action/render separation and tower styling are
-retained. Music, voice, background muting, remapping, camera controls, autosave
-and user scaling are not exposed until the game integrates those consumers;
-showing those toolkit fields alone would create ineffective controls.
+Reduced motion applies the toolkit policy and freezes local weather, marker and
+alchemy animation, NPC sway and collapse flashing. Screen shake respects both
+effect preferences. Native audio multiplies each effect's authored volume by
+master and effects volume; browser audio remains disabled by the existing
+startup implementation, so volume rows have no audible effect there. Browser
+fullscreen requires a new tap after reload.
 
 ## UI screen briefs and support contract
 

@@ -29,7 +29,6 @@ pub(crate) struct GlobalBindings {
     pub(crate) sort: String,
     pub(crate) save: String,
     pub(crate) load: String,
-    pub(crate) fullscreen: String,
     pub(crate) quick_potions: [String; 3],
 }
 

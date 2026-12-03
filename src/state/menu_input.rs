@@ -1,20 +1,13 @@
 use crate::data::PlayerGender;
-use crate::input::{cancel_pressed, confirm_pressed, fullscreen_pressed, rect_clicked};
-use crate::menu_layout::{
-    gender_back_rect, gender_choice_rect, settings_layout, title_button_rect,
-};
+use crate::input::{cancel_pressed, confirm_pressed, rect_clicked};
+use crate::menu_layout::{gender_back_rect, gender_choice_rect, title_button_rect};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) enum TitleAction {
     NewGame,
     LoadGame,
     Settings,
-}
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) enum SettingsAction {
-    Back,
-    Row(usize),
+    Exit,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -32,22 +25,11 @@ pub(super) fn selected_title_action() -> Option<TitleAction> {
         return Some(TitleAction::LoadGame);
     }
 
-    rect_clicked(title_button_rect(2)).then_some(TitleAction::Settings)
-}
+    if rect_clicked(title_button_rect(2)) {
+        return Some(TitleAction::Settings);
+    }
 
-pub(super) fn selected_settings_action() -> Option<SettingsAction> {
-    let layout = settings_layout();
-    if cancel_pressed() || rect_clicked(layout.back_button) {
-        return Some(SettingsAction::Back);
-    }
-    if fullscreen_pressed() {
-        return Some(SettingsAction::Row(0));
-    }
-    layout
-        .controls
-        .iter()
-        .position(|rect| rect_clicked(*rect))
-        .map(SettingsAction::Row)
+    rect_clicked(title_button_rect(3)).then_some(TitleAction::Exit)
 }
 
 pub(super) fn selected_gender_action() -> Option<GenderAction> {

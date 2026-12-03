@@ -23,14 +23,14 @@ impl GameplayState {
         audio: &AudioAssets,
     ) -> Option<StateTransition> {
         let previous_status = self.runtime.status_text.clone();
-        if cancel_pressed() {
-            if let Some(overlay) = self.overlay().cloned() {
+        // Escape with nothing open is left for the shared pause menu.
+        if let Some(overlay) = self.overlay().cloned() {
+            if cancel_pressed() {
                 self.clear_overlay();
                 self.runtime.status_text = self.closed_overlay_status(&overlay);
                 self.runtime.status_text_seconds = STATUS_TEXT_SECONDS;
                 return None;
             }
-            return Some(StateTransition::Pause);
         }
 
         let frame_time = get_frame_time();
@@ -68,7 +68,8 @@ impl GameplayState {
         if left_mouse_released()
             && rect_contains_point(crate::ui::touch_pause_rect(), mouse_position_point())
         {
-            return Some(StateTransition::Pause);
+            macroquad_toolkit::menu::open();
+            return None;
         }
         if journal_pressed()
             || (left_mouse_released()

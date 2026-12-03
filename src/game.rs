@@ -38,10 +38,11 @@ impl Game {
         let Some(mut current_state) = self.state.take() else {
             return;
         };
+        macroquad_toolkit::menu::set_in_game(matches!(current_state, GameState::Gameplay(_)));
         let transition = current_state.update(&self.data, &self.audio);
 
         self.state = Some(match transition {
-            Some(next) => apply_transition(current_state, next),
+            Some(next) => apply_transition(next),
             None => current_state,
         });
     }
@@ -62,6 +63,26 @@ impl Game {
                 20.0,
                 macroquad::prelude::WHITE,
             );
+        }
+    }
+
+    /// React to the shared Escape menu.
+    pub fn handle_menu(&mut self, event: macroquad_toolkit::menu::MenuEvent) {
+        use macroquad_toolkit::menu::MenuEvent;
+        match event {
+            MenuEvent::ExitToMenu => self.state = Some(GameState::new_menu()),
+            MenuEvent::SettingsApplied(settings) => crate::settings::apply(settings),
+            MenuEvent::Action(id) => {
+                if let Some(GameState::Gameplay(gameplay)) = self.state.as_mut() {
+                    match id {
+                        "save" => gameplay.save_progress(&self.data),
+                        "load" => {
+                            gameplay.load_progress(&self.data);
+                        }
+                        _ => {}
+                    }
+                }
+            }
         }
     }
 

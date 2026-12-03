@@ -1,6 +1,6 @@
 use alchemy_tower::{game::Game, window_conf};
 use macroquad::prelude::next_frame;
-use macroquad_toolkit::capture;
+use macroquad_toolkit::{capture, menu};
 
 #[macroquad::main(window_conf)]
 async fn main() {
@@ -12,8 +12,11 @@ async fn main() {
         for config in configs {
             game.begin_capture_scene(&config.scene);
             capture::run_capture_once(&config, |_dt| {
-                game.update();
-                game.draw();
+                if menu::begin_frame() {
+                    game.update();
+                    game.draw();
+                    menu::end_frame();
+                }
             })
             .await;
         }
@@ -29,9 +32,15 @@ async fn main() {
     .await;
 
     loop {
-        game.update();
-        game.draw();
-        analytics.update(game.analytics_playing());
+        if menu::begin_frame() {
+            game.update();
+            game.draw();
+            menu::end_frame();
+        }
+        while let Some(event) = menu::take_event() {
+            game.handle_menu(event);
+        }
+        analytics.update(game.analytics_playing() && !menu::is_open());
         next_frame().await;
     }
 }

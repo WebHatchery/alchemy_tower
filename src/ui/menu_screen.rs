@@ -3,7 +3,6 @@ use super::{draw_action_button, draw_wrapped_text, truncate_text_to_width};
 use crate::art::{draw_texture_centered, ArtAssets};
 use crate::data::GameData;
 use crate::data::PlayerGender;
-use crate::menu_layout::settings_layout;
 use crate::menu_layout::{
     gender_back_rect, gender_choice_rect, gender_select_rect, status_y, title_button_rect,
 };
@@ -15,19 +14,13 @@ use macroquad_toolkit::ui::{draw_ui_text, measure_ui_text};
 pub(crate) fn draw_menu_screen(data: &GameData, art: &ArtAssets, view: &MenuScreenView) {
     let has_title_screen = draw_title_background(data, art);
     draw_title_vignette(has_title_screen);
-    if !view.showing_settings || settings_layout().show_menu_title {
-        draw_title_text(view);
-    }
-    if view.showing_settings {
-        draw_settings(view);
-    } else if view.showing_gender_select {
+    draw_title_text(view);
+    if view.showing_gender_select {
         draw_gender_select(art, view);
     } else {
         draw_title_buttons(view);
     }
-    if !view.showing_settings {
-        draw_title_status(&view.status_text);
-    }
+    draw_title_status(&view.status_text);
 }
 
 fn draw_gender_select(art: &ArtAssets, view: &MenuScreenView) {
@@ -100,96 +93,13 @@ fn draw_title_buttons(view: &MenuScreenView) {
         &view.new_game_label,
         &view.load_game_label,
         &view.settings_label,
+        &view.exit_label,
     ]
     .iter()
     .enumerate()
     {
         draw_action_button(title_button_rect(index), label, 24.0);
     }
-}
-
-fn draw_settings(view: &MenuScreenView) {
-    let layout = settings_layout();
-    let rect = layout.panel;
-    draw_rectangle(
-        rect.x,
-        rect.y,
-        rect.w,
-        rect.h,
-        Color::from_rgba(10, 12, 18, 172),
-    );
-    draw_rectangle_lines(
-        rect.x,
-        rect.y,
-        rect.w,
-        rect.h,
-        1.5,
-        Color::from_rgba(240, 218, 168, 118),
-    );
-    draw_ui_text(
-        &view.settings_title,
-        rect.x + 16.0,
-        rect.y + 30.0,
-        28.0,
-        dark::TEXT_BRIGHT,
-    );
-    draw_wrapped_text(
-        &view.settings_hint,
-        rect.x + 16.0,
-        rect.y + 50.0,
-        rect.w - 32.0,
-        16.0,
-        17.0,
-        Color::from_rgba(238, 231, 214, 224),
-    );
-
-    for (button, label) in layout.controls.iter().zip(&view.setting_labels) {
-        draw_settings_button(*button, label);
-    }
-    if !view.status_text.is_empty() {
-        let status = truncate_text_to_width(&view.status_text, rect.w - 32.0, 16.0);
-        draw_ui_text(
-            &status,
-            rect.x + 16.0,
-            layout.status_y,
-            16.0,
-            dark::TEXT_BRIGHT,
-        );
-    }
-    draw_settings_button(layout.back_button, &view.settings_back_label);
-}
-
-fn draw_settings_button(rect: Rect, label: &str) {
-    // Keep complete option names legible in both the grid and portrait stack.
-    let hovered = rect.contains(crate::input::mouse_position_vec());
-    draw_rectangle(
-        rect.x,
-        rect.y,
-        rect.w,
-        rect.h,
-        if hovered {
-            Color::from_rgba(58, 46, 30, 235)
-        } else {
-            Color::from_rgba(30, 26, 22, 225)
-        },
-    );
-    draw_rectangle_lines(
-        rect.x,
-        rect.y,
-        rect.w,
-        rect.h,
-        1.5,
-        Color::from_rgba(223, 184, 111, 150),
-    );
-    macroquad_toolkit::ui::draw_text_centered_in_box(
-        label,
-        rect.x + 8.0,
-        rect.y,
-        rect.w - 16.0,
-        rect.h,
-        20.0,
-        dark::TEXT_BRIGHT,
-    );
 }
 
 fn draw_title_status(status_text: &str) {

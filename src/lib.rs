@@ -15,7 +15,6 @@ mod data;
 mod input;
 mod inventory_layout;
 mod journal_layout;
-mod pause_layout;
 mod quest_traits;
 pub use quest_traits::matches_trait_requirements;
 mod save;
@@ -33,7 +32,12 @@ use macroquad_toolkit::capture;
 
 /// Window configuration shared by the native and browser runners.
 pub fn window_conf() -> Conf {
-    capture::capture_window_conf("ALCHEMY_TOWER", content::ui_copy("window_title"), 1920, 1080)
+    capture::capture_window_conf(
+        "ALCHEMY_TOWER",
+        content::ui_copy("window_title"),
+        1920,
+        1080,
+    )
 }
 
 /// Validate the embedded game, narrative, interface, and input data without

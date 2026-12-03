@@ -80,8 +80,13 @@ pub(crate) fn archive_filter_pressed() -> bool {
     pressed_label(&input_bindings().archive.filter)
 }
 
+/// Escape is claimed through the shared menu so an unclaimed press can open it.
 pub(crate) fn cancel_pressed() -> bool {
-    pressed_label(&input_bindings().global.cancel)
+    let label = &input_bindings().global.cancel;
+    if matches!(label.as_str(), "Esc" | "Escape") {
+        return macroquad_toolkit::menu::take_escape();
+    }
+    pressed_label(label)
 }
 
 pub(crate) fn confirm_pressed() -> bool {
@@ -91,10 +96,6 @@ pub(crate) fn confirm_pressed() -> bool {
 pub(crate) fn dialogue_advance_pressed() -> bool {
     pressed_label(&input_bindings().dialogue.advance)
         || pressed_label(&input_bindings().dialogue.advance_alternate)
-}
-
-pub(crate) fn fullscreen_pressed() -> bool {
-    pressed_label(&input_bindings().global.fullscreen)
 }
 
 pub(crate) fn interact_pressed() -> bool {

@@ -24,7 +24,6 @@ mod overlay_journal_rapport;
 mod overlay_journal_routes;
 mod overlay_layout;
 mod overlay_list_detail_layout;
-mod overlay_pause;
 mod overlay_quest_board;
 mod overlay_rune;
 mod overlay_shop;
@@ -53,7 +52,7 @@ pub(crate) use overlay_exports::{
     draw_journal_detail_box, draw_journal_footer, draw_journal_greenhouse_tab_view,
     draw_journal_notes_tab_view, draw_journal_rapport_tab_view, draw_journal_routes_tab_view,
     draw_journal_row, draw_journal_section_box, draw_journal_section_title, draw_journal_tabs,
-    draw_overlay_section_box, draw_overlay_section_title, draw_overlay_tab, draw_pause_overlay,
+    draw_overlay_section_box, draw_overlay_section_title, draw_overlay_tab,
     draw_quest_board_overlay_view, draw_rune_overlay_view, draw_shop_overlay_view,
     draw_sleep_flash_overlay_view,
 };
@@ -65,7 +64,7 @@ pub(crate) use overlay_list_detail_layout::ListDetailLayout;
 pub(crate) use overlay_shop_layout::ShopLayout;
 pub(crate) use panels::{
     draw_overlay_backdrop, draw_overlay_close_control, draw_overlay_footer,
-    draw_overlay_primary_action, draw_overlay_subtitle, draw_panel, draw_panel_frame,
+    draw_overlay_primary_action, draw_overlay_subtitle, draw_panel,
 };
 pub(crate) use prompts::{draw_interaction_prompt, interaction_prompt_rect};
 pub(crate) use text::draw_missing_area_message;

@@ -19,7 +19,6 @@ pub(crate) use super::overlay_journal_greenhouse::draw_journal_greenhouse_tab_vi
 pub(crate) use super::overlay_journal_notes::draw_journal_notes_tab_view;
 pub(crate) use super::overlay_journal_rapport::draw_journal_rapport_tab_view;
 pub(crate) use super::overlay_journal_routes::draw_journal_routes_tab_view;
-pub(crate) use super::overlay_pause::draw_pause_overlay;
 pub(crate) use super::overlay_quest_board::draw_quest_board_overlay_view;
 pub(crate) use super::overlay_rune::draw_rune_overlay_view;
 pub(crate) use super::overlay_shop::draw_shop_overlay_view;

@@ -30,12 +30,6 @@ pub(crate) fn draw_panel(x: f32, y: f32, width: f32, height: f32, title: &str) {
     );
 }
 
-pub(crate) fn draw_panel_frame(panel: Rect) {
-    let style =
-        macroquad_toolkit::ui::SurfaceStyle::new(dark::PANEL).with_border(2.0, dark::ACCENT);
-    macroquad_toolkit::ui::draw_surface(panel, &style);
-}
-
 pub(crate) fn draw_overlay_backdrop() {
     draw_rectangle(
         0.0,
