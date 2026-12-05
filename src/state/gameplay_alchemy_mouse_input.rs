@@ -51,9 +51,9 @@ impl GameplayState {
 
     pub(super) fn handle_alchemy_mouse_removals(&mut self) {
         let mouse = mouse_position_point();
-        for slot in 0..SLOT_COUNT {
+        for (slot, ingredient) in self.alchemy.slots.iter_mut().enumerate().take(SLOT_COUNT) {
             if rect_contains_point(alchemy_slot_rect(slot), mouse) {
-                self.alchemy.slots[slot] = None;
+                *ingredient = None;
                 return;
             }
         }

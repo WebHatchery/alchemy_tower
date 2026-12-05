@@ -63,9 +63,9 @@ impl GameplayState {
                 }
             }
         }
-        for slot in 0..3 {
+        for (slot, ingredient) in self.alchemy.slots.iter_mut().enumerate().take(3) {
             if alchemy_clear_slot_pressed(slot) {
-                self.alchemy.slots[slot] = None;
+                *ingredient = None;
             }
         }
         if !items.is_empty() && alchemy_catalyst_pressed() {
